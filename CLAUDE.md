@@ -9,9 +9,9 @@ App web estático (HTML, CSS e JS puro, sem build) para a compra do primeiro im�
 - Teste visual: `python3 -m http.server 8000` e abra no navegador (desktop e 390px).
 
 ## Fluxo de entrega (preferência do dono do repositório)
-- Toda atualização vai em PR a partir de uma branch `claude/...`.
-- O workflow `.github/workflows/auto-merge.yml` roda os testes e faz o merge na `main` sozinho: não peça aprovação.
-- Depois do merge, continue na mesma branch a partir da `main` atualizada e abra um PR novo para a próxima mudança.
+- Envie as mudanças **direto para a `main`**, sem abrir PR (autorizado pelo dono do repositório).
+- Antes de enviar, rode os testes acima e teste no navegador o que mudou.
+- O workflow `.github/workflows/testes.yml` roda os testes a cada envio para a `main`.
 - Ao adicionar arquivos JS, inclua no `index.html` e na lista do `sw.js`, e aumente a versão do cache em `sw.js`.
 
 ## Estilo

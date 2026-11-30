@@ -1,0 +1,23 @@
+# Roda os testes a cada envio para a main (as mudanças vão direto, sem PR).
+name: Testes
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testes
+        run: |
+          node testes/calculos.test.js
+          node testes/analise.test.js
+          for f in js/*.js js/paginas/*.js sw.js; do node --check "$f"; done
