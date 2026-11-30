@@ -77,7 +77,7 @@
           <div class="par">${c("limite", "Parcela máxima (% da renda)", d(R.limiteRenda * 100))}${c("cota", "Cota financiada (%)", d(R.cotaPadrao * 100))}</div>
           <div class="par">${c("incc", "INCC ao ano (%)", d(R.incc * 100))}${c("itbiPct", "ITBI (%)", d(R.itbiPct * 100))}</div>
           <div class="par">${c("tr", "TR prevista ao ano (%)", d(R.trAnual * 100))}${c("sbpe", "Juros fora do programa (%)", d(R.taxaForaDoPrograma * 100))}</div>
-          ${c("itbiIsencao", "Isenção de ITBI até (R$)", d(R.itbiIsencao))}
+          ${c("itbiIsencao", "Isenção de ITBI até (R$)", window.Calc.moedaExibir(R.itbiIsencao, (x) => +x))}
           <h4>Teto do imóvel por faixa (R$)</h4>
           <div class="par">${R.faixas.map((f) => c("teto" + f.id, f.nome, d(f.teto))).join("")}</div>
           <p class="nota">Deixe em branco para usar o padrão (mostrado em cinza). Regras conferidas em ${D.DATA_REVISAO}; INCC-M dos 12 meses até outubro de 2026 (FGV); TR acumulada em 12 meses; juros fora do programa pela taxa de balcão da Caixa no SBPE; ITBI da cidade de São Paulo. Nas Faixas 1 e 2, ajuste o teto para o valor da sua cidade.</p>

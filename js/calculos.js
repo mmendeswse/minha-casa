@@ -175,7 +175,24 @@
     return { mensal: r, anual: Math.pow(1 + r, 12) - 1 };
   }
 
-  const API = { faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
+  /* ---------- moeda ---------- */
+  // Enquanto digita: pontos de milhar automáticos, vírgula para centavos (até 2). "6000000" → "6.000.000".
+  function moedaDigitando(v) {
+    const s = String(v ?? "").replace(/[^\d,]/g, "");
+    const i = s.indexOf(",");
+    let int = (i < 0 ? s : s.slice(0, i)).replace(/^0+(?=\d)/, "");
+    const dec = i < 0 ? null : s.slice(i + 1).replace(/,/g, "").slice(0, 2);
+    int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return dec === null ? int : (int || "0") + "," + dec;
+  }
+  // Valor já salvo (ou colado) para exibir no formato brasileiro: 1234.5 → "1.234,5"; "R$ 280.000,00" → "280.000".
+  function moedaExibir(v, ler) {
+    if (v === undefined || v === null || String(v).trim() === "") return "";
+    const x = ler(v);
+    return x ? x.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "";
+  }
+
+  const API = { moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
     imovelMaximo, naPlanta, custosCompra, mesesParaJuntar,
     efetivaDeNominal, nominalDeEfetiva, mensalDeAnual, mipPorIdade, tabelaBanco, financiavelBanco, tirMensal, cet };
   if (typeof module !== "undefined") module.exports = API;

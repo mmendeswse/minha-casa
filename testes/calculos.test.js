@@ -102,4 +102,14 @@ perto(C.taxaSugerida(14000, true, false, R), 0.1119, 1e-12);
   }
 }
 
+// máscara de moeda
+for (const [ent, sai] of [["6000000", "6.000.000"], ["6.000.0001", "60.000.001"], ["1234,5", "1.234,5"], ["1234,567", "1.234,56"], [",5", "0,5"], ["00012", "12"], ["R$ 280.000,00", "280.000,00"], ["abc", ""], ["1,2,3", "1,23"], ["", ""]])
+  assert.strictEqual(C.moedaDigitando(ent), sai, ent);
+const lerBR = (v) => { let s = String(v).replace(/[^\d,.-]/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); return parseFloat(s) || 0; };
+assert.strictEqual(C.moedaExibir("280000", lerBR), "280.000");
+assert.strictEqual(C.moedaExibir("1234.56", lerBR), "1.234,56");
+assert.strictEqual(C.moedaExibir("6.000.000", lerBR), "6.000.000");
+assert.strictEqual(C.moedaExibir("", lerBR), "");
+// o formato digitado é lido de volta pelo mesmo valor
+assert.strictEqual(lerBR(C.moedaDigitando("6000000,5")), 6000000.5);
 console.log("Todas as contas conferem.");

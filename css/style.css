@@ -460,3 +460,7 @@ h1 { font-size: 15px; margin: 0 0 10px; }
   .abas::-webkit-scrollbar { display: none; }
   .abas button { flex: none; white-space: nowrap; }
 }
+/* Campo de moeda: R$ fixo à esquerda */
+.moeda-caixa { position: relative; }
+.moeda-caixa > span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; color: var(--dim); pointer-events: none; }
+.campo .moeda-caixa input { padding-left: 36px; font-variant-numeric: tabular-nums; }

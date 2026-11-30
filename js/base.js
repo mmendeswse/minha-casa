@@ -119,11 +119,38 @@
   /* ---------- HTML ---------- */
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function campo({ id, rotulo, valor, ajuda, dica, modo = "decimal", tipo = "text" }) {
+  // Campo de texto. Rótulo com "(R$)" (ou moeda: true) vira campo de moeda: R$ à esquerda e pontos de milhar ao digitar.
+  function campo({ id, rotulo, valor, ajuda, dica, modo = "decimal", tipo = "text", moeda }) {
+    const ehMoeda = moeda !== undefined ? moeda : /\(R\$[^)]*\)/.test(rotulo || "");
+    const v = ehMoeda ? window.Calc.moedaExibir(valor, num) : valor;
+    const input = `<input id="${id}" data-k="${id}" type="${tipo}" inputmode="${modo}" autocomplete="off" value="${esc(v)}" placeholder="${esc(dica || (ehMoeda ? "0" : ""))}"${ehMoeda ? ' class="moeda"' : ""}>`;
     return `<div class="campo"><label for="${id}">${esc(rotulo)}</label>
-      <input id="${id}" data-k="${id}" type="${tipo}" inputmode="${modo}" autocomplete="off" value="${esc(valor)}" placeholder="${esc(dica || "")}">
+      ${ehMoeda ? `<div class="moeda-caixa"><span aria-hidden="true">R$</span>${input}</div>` : input}
       ${ajuda ? `<div class="ajuda">${esc(ajuda)}</div>` : ""}</div>`;
   }
+
+  // Máscara de moeda: roda antes dos outros ouvintes (fase de captura), então o valor salvo já sai formatado.
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el.classList || !el.classList.contains("moeda")) return;
+    const antes = el.value, pos = el.selectionStart ?? antes.length;
+    const sig = antes.slice(0, pos).replace(/[^\d,]/g, "").length; // dígitos e vírgula antes do cursor
+    const novo = window.Calc.moedaDigitando(antes);
+    if (novo === antes) return;
+    el.value = novo;
+    let k = 0, p = 0;
+    while (p < novo.length && k < sig) { if (/[\d,]/.test(novo[p])) k++; p++; }
+    try { el.setSelectionRange(p, p); } catch (er) { /* campo sem seleção */ }
+  }, true);
+  // Colar "R$ 280.000,00", "280000.50" ou "280 mil reais": converte para o formato brasileiro.
+  document.addEventListener("paste", (e) => {
+    const el = e.target;
+    if (!el.classList || !el.classList.contains("moeda")) return;
+    const t = (e.clipboardData || window.clipboardData).getData("text");
+    e.preventDefault();
+    el.value = window.Calc.moedaExibir(t, num);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }, true);
   function selecao({ id, rotulo, valor, opcoes }) {
     return `<div class="campo"><label for="${id}">${esc(rotulo)}</label><select id="${id}" data-k="${id}">
       ${opcoes.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(valor) ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
