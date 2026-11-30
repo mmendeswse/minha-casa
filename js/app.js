@@ -41,8 +41,14 @@
     const pag = window.Paginas[chave];
     window.UI.fechar();
     const etapa = ETAPAS.find((e) => e[2].some(([pg]) => pg === chave)) || ETAPAS[0];
-    subnav.innerHTML = etapa[2].length > 1 ? etapa[2].map(([pg, t]) => `<a href="#${pg}"${pg === chave ? ' class="ativo" aria-current="page"' : ""}>${esc(t)}</a>`).join("") : "";
     const pos = ordem.findIndex((x) => x.pg === chave), prox = ordem[pos + 1], ant = ordem[pos - 1];
+    // Sub-abas da etapa numa linha, com setas para a seção anterior e a próxima (atravessa etapas).
+    subnav.innerHTML = pos < 0 && etapa[2].length < 2 ? "" : `${ant ? `<a class="seta" href="#${ant.pg}" title="Anterior: ${esc(ant.t)}" aria-label="Anterior: ${esc(ant.t)}">‹</a>` : '<span class="seta vazia"></span>'}
+      <div class="chips">${etapa[2].map(([pg, t]) => `<a href="#${pg}"${pg === chave ? ' class="ativo" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</div>
+      ${prox ? `<a class="seta" href="#${prox.pg}" title="Próximo: ${esc(prox.t)}" aria-label="Próximo: ${esc(prox.t)}">›</a>` : '<span class="seta vazia"></span>'}`;
+    const ativoSub = subnav.querySelector(".chips .ativo");
+    if (ativoSub) ativoSub.scrollIntoView({ block: "nearest", inline: "center" });
+    document.getElementById("tituloSecao").classList.toggle("so-leitor", etapa[2].length > 1);
     proximo.innerHTML = pos < 0 ? "" : `<div class="proximo">${ant ? `<a class="btn" href="#${ant.pg}">← ${esc(ant.t)}</a>` : "<span></span>"}
       ${prox ? `<a class="btn primario" href="#${prox.pg}">Próximo passo: ${esc(prox.t)} →</a>` : `<span class="dim">🎉 Fim do roteiro. Volte às guias sempre que algo mudar: o resumo se atualiza sozinho.</span>`}</div>`;
     nav.querySelectorAll("a").forEach((a) => {
@@ -58,6 +64,32 @@
     pag.montar(area);
     window.scrollTo(0, 0);
   }
+
+  /* Cards recolhíveis: toque no título fecha ou abre; a escolha fica guardada por página e título. */
+  const CHAVE_REC = "mc-recolhidos";
+  let recolhidos = {};
+  try { recolhidos = JSON.parse(localStorage.getItem(CHAVE_REC)) || {}; } catch (e) { recolhidos = {}; }
+  const idCard = (c) => (location.hash || "#inicio") + "|" + ((c.querySelector(":scope > header h2") || {}).textContent || "").trim();
+  function aplicar(c) {
+    const f = !!recolhidos[idCard(c)];
+    c.classList.toggle("fechado", f);
+    const b = c.querySelector(":scope > header > .recolher");
+    if (b) b.setAttribute("aria-expanded", String(!f));
+  }
+  conteudo.addEventListener("click", (e) => {
+    const h = e.target.closest(".card > header");
+    if (!h || (e.target.closest("a, input, select, textarea, label, button") && !e.target.closest(".recolher"))) return;
+    const c = h.parentElement, k = idCard(c);
+    if (recolhidos[k]) delete recolhidos[k]; else recolhidos[k] = 1;
+    try { localStorage.setItem(CHAVE_REC, JSON.stringify(recolhidos)); } catch (er) { /* sem armazenamento */ }
+    aplicar(c);
+  });
+  // As guias redesenham partes da tela sozinhas: reaplica o estado aos cards novos.
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches(".card")) aplicar(n);
+    n.querySelectorAll(".card").forEach(aplicar);
+  }))).observe(conteudo, { childList: true, subtree: true });
 
   window.addEventListener("hashchange", desenhar);
   const hoje = document.getElementById("dataTopbar");

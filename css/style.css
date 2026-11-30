@@ -377,3 +377,86 @@ pre.dossie { margin: 0; padding: 14px 18px; max-height: 520px; overflow: auto; w
 .kv-lista { list-style: none; margin: 12px 0 0; padding: 0; }
 .kv-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linha); font-size: 13px; }
 .kv-lista li span { color: var(--dim); }
+
+/* ===== Design compacto e navegação entre seções ===== */
+.so-leitor { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+main { padding: 12px 18px calc(20px + env(safe-area-inset-bottom)); }
+h1 { font-size: 15px; margin: 0 0 10px; }
+.grid { gap: 12px; margin-bottom: 12px; }
+.espaco { height: 12px; }
+.card > header { padding: 10px 14px 8px; gap: 8px; flex-wrap: nowrap; align-items: center; cursor: pointer; user-select: none; }
+.card > header .card-tit { flex: 1; min-width: 0; }
+.card > header .acoes { flex: none; cursor: default; }
+.card h2 { font-size: 12.5px; }
+.card header .sub { font-size: 11px; margin-top: 2px; }
+.card > .body.pad { padding: 2px 14px 12px; }
+.recolher { flex: none; width: 22px; height: 22px; border-radius: 6px; color: var(--dim); font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; transition: transform .15s; }
+.card > header:hover .recolher { color: var(--cy); background: var(--painel-2); }
+.card.fechado > .body { display: none; }
+.card.fechado > header { padding-bottom: 10px; }
+.card.fechado > header .recolher { transform: rotate(-90deg); }
+.card.fechado > header .sub { display: none; }
+.item, .texto, .req, .obrig, .analise, .pesq, .portao, .fatos li { padding-left: 14px; padding-right: 14px; }
+.item { padding-top: 9px; padding-bottom: 9px; }
+.texto { padding-top: 9px; padding-bottom: 9px; }
+.pesq { padding-top: 9px; padding-bottom: 9px; }
+.alerta-card { padding: 9px 11px; gap: 9px; }
+.kpi-row { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { padding: 10px 12px; }
+.kpi-rotulo { margin-bottom: 6px; font-size: 10px; }
+.kpi-valor { font-size: 17px; }
+.kpi-gauge, .kpi-gauge svg { width: 46px; height: 46px; }
+.kpi-gauge-txt { font-size: 10.5px; }
+.campo { margin-bottom: 10px; }
+.campo input, .campo select, .campo textarea, .filtros select, .nota-item { padding: 8px 10px; }
+.barra { margin-bottom: 10px; }
+.proximo { margin: 16px 0 4px; padding-top: 12px; }
+
+/* Sub-abas numa linha, presas no topo, com setas para a seção anterior e a próxima */
+.subnav { position: sticky; top: 56px; z-index: 50; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; margin: -12px -18px 12px; padding: 8px 18px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--linha); }
+.subnav .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.subnav .chips::-webkit-scrollbar { display: none; }
+.subnav .chips a { flex: none; white-space: nowrap; padding: 6px 12px; }
+.subnav .seta { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--linha-2); background: var(--painel); color: var(--texto); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; padding: 0; text-decoration: none; }
+.subnav .seta:hover { border-color: var(--cy); color: var(--cy); }
+.subnav .seta.vazia { visibility: hidden; }
+.nav a .ic { display: none; }
+
+/* Celular: etapas numa barra fixa embaixo, ao alcance do polegar */
+@media (max-width: 760px) {
+  .topo { flex-wrap: nowrap; min-height: 50px; padding-top: calc(env(safe-area-inset-top) + 4px); }
+  .logo-mark, .logo-mark svg { width: 28px; height: 28px; }
+  .logo-txt b { font-size: 13px; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: flex; justify-content: space-around; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--painel); border-top: 1px solid var(--linha-2); overflow: visible; }
+  .nav a, .nav a.nav-ajustes { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 1px; min-height: 52px; min-width: 0; padding: 4px 2px; margin: 0; font-size: 10px; letter-spacing: 0; text-transform: none; font-weight: 700; border-radius: 10px; }
+  .nav a .num { display: none; }
+  .nav a .ic { display: block; font-size: 19px; line-height: 1.1; }
+  .nav a .rot { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .nav a.ativo { box-shadow: none; background: rgba(0,229,255,.13); }
+  main { padding: 10px 12px calc(84px + env(safe-area-inset-bottom)); }
+  .subnav { top: 50px; margin: -10px -12px 10px; padding: 7px 12px; }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi { padding: 9px 10px; }
+  .kpi-gauge { display: none; }
+  .kpi-valor { font-size: 15.5px; }
+  .kpi-sub { font-size: 10.5px; }
+  .grid { gap: 10px; margin-bottom: 10px; }
+  .rodape-app { margin-top: 16px; }
+}
+@media (min-width: 761px) and (max-width: 980px) { .subnav { top: 104px; } }
+@media print { .recolher { display: none; } .card.fechado > .body { display: block; } }
+.kv { padding: 8px 14px; }
+.alertas-lista { padding: 2px 14px 12px; gap: 8px; }
+.pad2 { padding: 4px 14px 10px; }
+.mais { padding: 0 14px; }
+@media (min-width: 761px) { .nav a.nav-ajustes .ic { display: block; font-size: 17px; } .nav a.nav-ajustes .rot { display: none; } }
+/* Anotação aparece quando o item é marcado, ao tocar nele ou se já tiver texto */
+.item:not(.ok):not(.problema):not(.falta):not(.na):not(:focus-within) > .nota-item:placeholder-shown { display: none; }
+.nota-item { padding: 6px 10px; }
+@media (hover: none) { .nav a:not(.ativo):hover { background: none; color: var(--dim); } .card > header:hover .recolher { background: none; color: var(--dim); } }
+@media (max-width: 760px) {
+  .abas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .abas::-webkit-scrollbar { display: none; }
+  .abas button { flex: none; white-space: nowrap; }
+}

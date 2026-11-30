@@ -144,7 +144,7 @@
   }
 
   function card(titulo, corpo, { sub = "", acoes = "", pad = true, classe = "" } = {}) {
-    return `<section class="card ${classe}"><header><div><h2>${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div>
+    return `<section class="card ${classe}"><header><button type="button" class="recolher" aria-expanded="true" aria-label="Recolher ou abrir">▾</button><div class="card-tit"><h2>${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div>
       ${acoes ? `<div class="acoes">${acoes}</div>` : ""}</header><div class="body${pad ? " pad" : ""}">${corpo}</div></section>`;
   }
   function kpi({ rotulo, valor, sub = "", fracao = null, centro = "", cor = "var(--cy)" }) {
