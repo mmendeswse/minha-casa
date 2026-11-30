@@ -464,3 +464,6 @@ h1 { font-size: 15px; margin: 0 0 10px; }
 .moeda-caixa { position: relative; }
 .moeda-caixa > span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; color: var(--dim); pointer-events: none; }
 .campo .moeda-caixa input { padding-left: 36px; font-variant-numeric: tabular-nums; }
+/* Ícones das etapas também no computador */
+@media (min-width: 761px) { .nav a .ic { display: inline-block; font-size: 15px; line-height: 1; } .nav a { gap: 7px; } }
+@media (min-width: 761px) and (max-width: 1100px) { .nav a .num { display: none; } }
