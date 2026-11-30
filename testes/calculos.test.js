@@ -66,8 +66,10 @@ assert.ok(!C.aplica("apto&usado novo", "casa", "usado"));
 // método do banco
 perto(C.efetivaDeNominal(0.12), 0.126825, 1e-6);
 perto(C.nominalDeEfetiva(C.efetivaDeNominal(0.0816)), 0.0816, 1e-9);
-perto(C.mipPorIdade(29, global.window.Dados.SEGUROS.mip), 0.0001, 1e-12);
-perto(C.mipPorIdade(99, global.window.Dados.SEGUROS.mip), 0.0023, 1e-12);
+perto(C.mipPorIdade(29, global.window.Dados.SEGUROS.mip), 0.000293, 1e-12);
+perto(C.mipPorIdade(99, global.window.Dados.SEGUROS.mip), 0.005, 1e-12);
+perto(R.trAnual, 0.02, 1e-12); perto(R.incc, 0.0675, 1e-12); perto(R.taxaForaDoPrograma, 0.1119, 1e-12);
+perto(C.taxaSugerida(14000, true, false, R), 0.1119, 1e-12);
 {
   const o = { sistema: "SAC", valor: 200000, anual: 0.08, meses: 360, trAnual: 0, mip: 0.0002, dfi: 0.00008, valorImovel: 250000, taxaAdm: 25 };
   const t = C.tabelaBanco(o);
@@ -90,6 +92,14 @@ perto(C.mipPorIdade(99, global.window.Dados.SEGUROS.mip), 0.0023, 1e-12);
   // amortização extra reduzindo prazo encurta; reduzindo parcela mantém o prazo
   assert.ok(C.tabelaBanco({ ...o, extra: 500, modo: "prazo" }).meses < 360);
   assert.strictEqual(C.tabelaBanco({ ...o, extra: 500, modo: "parcela" }).meses <= 360, true);
+  // com TR: no SAC o saldo só cai; na Price pode subir no início, mas a parcela é recalculada e quita no prazo
+  for (const modo of ["prazo", "parcela"]) {
+    const sac = C.tabelaBanco({ ...o, trAnual: 0.03, modo });
+    assert.ok(sac.linhas.every((l, k) => k === 0 || l.saldo <= sac.linhas[k - 1].saldo + 1e-6), "SAC " + modo);
+    const pr = C.tabelaBanco({ ...o, sistema: "PRICE", trAnual: 0.03, modo });
+    assert.strictEqual(pr.meses, 360); perto(pr.linhas[359].saldo, 0, 0.01);
+    assert.ok(pr.linhas[1].parcela >= pr.linhas[0].parcela, "Price com TR: parcela acompanha a correção");
+  }
 }
 
 console.log("Todas as contas conferem.");

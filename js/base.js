@@ -60,11 +60,21 @@
     const r = { ...D.REGRAS };
     const u = estado.regras;
     const pct = (k, nome) => { const v = num(u[k]); if (u[k] !== undefined && u[k] !== "" && v >= 0) r[nome] = v / 100; };
-    pct("itbiPct", "itbiPct"); pct("incc", "incc"); pct("cota", "cotaPadrao"); pct("limite", "limiteRenda");
+    pct("itbiPct", "itbiPct"); pct("incc", "incc"); pct("cota", "cotaPadrao"); pct("limite", "limiteRenda"); pct("tr", "trAnual"); pct("sbpe", "taxaForaDoPrograma");
     if (num(u.itbiIsencao) > 0) r.itbiIsencao = num(u.itbiIsencao);
     r.cotaPadrao = Math.min(r.cotaPadrao, 1);
     r.faixas = D.REGRAS.faixas.map((f) => (num(u["teto" + f.id]) > 0 ? { ...f, teto: num(u["teto" + f.id]) } : f));
     return r;
+  }
+
+  // Encargos usados em todas as contas: TR e seguros MIP/DFI estimados pela idade.
+  // Se o usuário informou "seguros e taxas/mês" no simulador, esse valor substitui MIP e DFI.
+  function encargos(idade) {
+    const r = regras(), manual = num(estado.sim.seguro);
+    const mipTab = D.SEGUROS.mip, l = mipTab.find((t) => num(idade || 30) <= t[0]) || mipTab[mipTab.length - 1];
+    return manual > 0
+      ? { tr: r.trAnual, mip: 0, dfi: 0, taxaAdm: manual, manual: true }
+      : { tr: r.trAnual, mip: l[1] / 100, dfi: D.SEGUROS.dfi / 100, taxaAdm: D.SEGUROS.taxaAdm, manual: false };
   }
 
   /* ---------- números ---------- */
@@ -176,6 +186,6 @@
   }
 
   window.Loja = Loja;
-  window.UI = { regras, num, brl, brl0, pct, prazoTxt, esc, campo, selecao, marca, ligar, card, kpi, alerta, alertas, kv, tabela, fontes, modal, fechar, aviso, copiar };
+  window.UI = { regras, encargos, num, brl, brl0, pct, prazoTxt, esc, campo, selecao, marca, ligar, card, kpi, alerta, alertas, kv, tabela, fontes, modal, fechar, aviso, copiar };
   window.Paginas = {};
 })();

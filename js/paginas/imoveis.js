@@ -1,7 +1,7 @@
 /* Imóveis: cadastro, ficha com fotos e vídeos, prós e contras, histórico e comparação. */
 (function () {
   "use strict";
-  const { regras, num, brl, brl0, pct, esc, campo, selecao, card, kpi, kv, alertas, modal, aviso } = window.UI;
+  const { regras, encargos, num, brl, brl0, pct, esc, campo, selecao, card, kpi, kv, alertas, modal, aviso } = window.UI;
   const C = window.Calc;
   const TIPO = { apto: "🏢 Apartamento", casa: "🏡 Casa" };
   const SIT = { novo: "Novo, pronto", usado: "Usado", planta: "Na planta" };
@@ -31,7 +31,9 @@
     const preco = num(im.preco), area = num(im.area);
     const fin = Math.max(0, Math.min(preco * R.cotaPadrao, preco - num(p.dinheiro) - num(p.fgts)));
     const taxa = num(s.taxa) > 0 ? num(s.taxa) / 100 : C.taxaSugerida(num(p.renda), p.cotista, p.norte, R);
-    const parcela = fin ? C.primeiraSAC(fin, taxa, C.prazoMaximo(num(p.idade), R), num(s.seguro)) : 0;
+    const E = encargos(num(p.idade));
+    const t1 = fin ? C.tabelaBanco({ sistema: "SAC", valor: fin, anual: taxa, meses: C.prazoMaximo(num(p.idade), R), trAnual: E.tr, mip: E.mip, dfi: E.dfi, valorImovel: num(im.avaliacao) || preco, taxaAdm: E.taxaAdm }) : null;
+    const parcela = t1 && t1.linhas.length ? t1.linhas[0].parcela : 0;
     const mensal = parcela + num(im.condominio) + num(im.iptu) / 12;
     return { preco, area, m2: area ? preco / area : 0, fin, parcela, mensal };
   }

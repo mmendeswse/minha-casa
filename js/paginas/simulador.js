@@ -1,7 +1,7 @@
 /* Simulador de compra: casa ou apartamento, SAC x Price. */
 (function () {
   "use strict";
-  const { regras, num, brl, brl0, pct, prazoTxt, campo, selecao, ligar, card, kpi, alertas, tabela, kv } = window.UI;
+  const { regras, encargos, num, brl, brl0, pct, prazoTxt, campo, selecao, ligar, card, kpi, alertas, tabela, kv } = window.UI;
   const C = window.Calc;
 
   function calcular() {
@@ -11,15 +11,17 @@
     const taxa = num(s.taxa) > 0 ? num(s.taxa) / 100 : C.taxaSugerida(renda, p.cotista, p.norte, R);
     const prazoIdade = C.prazoMaximo(num(p.idade), R);
     const prazo = num(s.prazo) > 0 ? Math.min(Math.round(num(s.prazo)), prazoIdade) : prazoIdade;
-    const seguro = num(s.seguro), extra = num(s.extra);
+    const seguro = num(s.seguro), extra = num(s.extra), E = encargos(num(p.idade));
     const entrada = num(s.entrada), fgts = num(s.fgts), subsidio = num(s.subsidio);
     const precisa = Math.max(0, preco - entrada - fgts - subsidio);
     const parcelaMax = renda * R.limiteRenda;
     const ver = (sistema) => {
-      const limiteRenda = renda ? C.financiavel(sistema, parcelaMax, taxa, prazo, seguro) : 0;
+      const o = { sistema, anual: taxa, meses: prazo, trAnual: E.tr, mip: E.mip, dfi: E.dfi, valorImovel: preco, taxaAdm: E.taxaAdm };
+      const limiteRenda = renda ? C.financiavelBanco({ ...o, parcelaMax }) : 0;
       const tetoCota = preco * R.cotaPadrao;
       const limite = renda ? Math.min(limiteRenda, tetoCota) : tetoCota;
-      const t = C.tabela(sistema, precisa, taxa, prazo, seguro, extra);
+      const tb = C.tabelaBanco({ ...o, valor: precisa, extra, modo: "prazo" });
+      const t = { ...tb, totalPago: tb.pago, totalJuros: tb.juros };
       return {
         sistema, limiteRenda, limite, t,
         primeira: t.linhas.length ? t.linhas[0].parcela : 0,
@@ -28,12 +30,12 @@
         imovelMax: C.imovelMaximo({ financiavelRenda: limiteRenda, dinheiro: entrada + fgts, subsidio, cota: R.cotaPadrao, teto: faixa && faixa.teto })
       };
     };
-    return { s, p, R, renda, preco, faixa, taxa, prazo, prazoIdade, seguro, extra, entrada, fgts, subsidio, precisa, parcelaMax, SAC: ver("SAC"), PRICE: ver("PRICE") };
+    return { s, p, R, E, renda, preco, faixa, taxa, prazo, prazoIdade, seguro, extra, entrada, fgts, subsidio, precisa, parcelaMax, SAC: ver("SAC"), PRICE: ver("PRICE") };
   }
 
   function grafico(a, b) {
     const n = Math.max(a.t.linhas.length, b.t.linhas.length);
-    const topo = Math.max(a.t.linhas.length ? a.t.linhas[0].saldo : 0, b.t.linhas.length ? b.t.linhas[0].saldo : 0);
+    const topo = Math.max(0, ...a.t.linhas.map((l) => l.saldo), ...b.t.linhas.map((l) => l.saldo));
     if (!n || !topo) return "";
     const W = 640, H = 220, x0 = 52, y0 = 10, w = W - x0 - 10, h = H - y0 - 26;
     const linha = (t) => t.linhas.filter((l, i) => i % 6 === 0 || i === t.linhas.length - 1)
@@ -69,7 +71,7 @@
           ${campo({ id: "subsidio", rotulo: "Subsídio confirmado (R$)", valor: s.subsidio, ajuda: "Só Faixas 1 e 2. Use o valor da simulação do banco." })}
           <h4>Financiamento</h4>
           <div class="par">${campo({ id: "taxa", rotulo: "Juros ao ano (%)", valor: s.taxa, dica: "automático" })}${campo({ id: "prazo", rotulo: "Prazo (meses)", valor: s.prazo, dica: "máximo", modo: "numeric" })}</div>
-          <div class="par">${campo({ id: "seguro", rotulo: "Seguros e taxas/mês (R$)", valor: s.seguro })}${campo({ id: "extra", rotulo: "Amortização extra/mês (R$)", valor: s.extra })}</div>
+          <div class="par">${campo({ id: "seguro", rotulo: "Seguros e taxas/mês (R$)", valor: s.seguro, dica: "estimado pela idade" })}${campo({ id: "extra", rotulo: "Amortização extra/mês (R$)", valor: s.extra })}</div>
           ${selecao({ id: "sistema", rotulo: "Detalhar o sistema", valor: s.sistema, opcoes: [["SAC", "SAC (parcela cai)"], ["PRICE", "Price (parcela fixa)"]] })}`, { sub: "Preencha com a proposta que recebeu" })}
         <div class="espaco"></div>
         ${card("🙋 Comprador", `<div class="par">${campo({ id: "renda", rotulo: "Renda familiar bruta (R$)", valor: p.renda })}${campo({ id: "idade", rotulo: "Idade", valor: p.idade, modo: "numeric" })}</div>`, { sub: "O mesmo do seu perfil" })}
@@ -94,7 +96,10 @@
         else if (num(x.s.prazo) > x.prazoIdade) av.push(["aviso", "Prazo reduzido", `O máximo para os dados informados é ${x.prazoIdade} meses.`]);
         if (x.s.situacao === "usado") av.push(["aviso", "Imóvel usado", "A cota financiada pode ser menor, principalmente no Sul e Sudeste, e as fontes divergem sobre a regra de 2026. Confirme no banco e ajuste em Ajustes."]);
         if (x.s.situacao === "planta") av.push(["aviso", "Compra na planta", "O saldo é corrigido pelo INCC durante a obra. Use a calculadora Na planta."]);
-        if (!x.seguro) av.push(["info", "Seguros e taxas zerados", "A parcela real será maior. Peça o CET na simulação do banco."]);
+        if (!x.seguro) av.push(["info", "Seguros estimados", `Sem valor informado, usei MIP de ${pct(x.E.mip, 4)} do saldo (pela idade) e DFI de ${pct(x.E.dfi, 4)} do imóvel ao mês, mais TR de ${pct(x.E.tr, 2)} ao ano. Troque pelos valores da simulação do banco.`]);
+        if (x.PRICE.t.linhas.some((l) => l.saldo > x.precisa + 1)) av.push(["aviso", "Price com TR: saldo sobe no começo", "No início a correção pela TR é maior que a amortização da Price, e a dívida cresce por alguns anos antes de cair. No SAC isso não acontece."]);
+        else av.push(["info", "TR incluída", `O saldo é corrigido pela TR de ${pct(x.E.tr, 2)} ao ano (ajuste em Ajustes).`]);
+        if (x.preco > x.R.tetoSFH) av.push(["perigo", "Acima do teto do SFH", `Acima de ${brl0(x.R.tetoSFH)} não dá para usar FGTS e as condições são de mercado.`]);
         if (!av.some((a) => a[0] === "perigo") && x.renda) av.push(["sucesso", "Dentro dos limites informados", "Ainda depende da análise de crédito e da avaliação do imóvel."]);
 
         const col = (v) => [brl0(v.limiteRenda), brl(v.primeira), brl(v.ultima), brl0(v.t.totalJuros), brl0(v.t.totalPago), prazoTxt(v.t.meses), brl0(v.entradaNecessaria)];
@@ -108,7 +113,7 @@
           ${kpi({ rotulo: "Faixa", valor: x.faixa ? x.faixa.nome : "—", sub: `${pct(x.taxa, 2)} ao ano · ${x.prazo} meses` })}
         </div>
         ${card("🚨 Atenção", alertas(av), { pad: false })}<div class="espaco"></div>
-        ${card("⚖️ SAC x Price", tabela(["Item", "SAC", "Price"], rot.map((r, i) => [r, a[i], b[i]])), { sub: "Valores nominais, sem correção pela TR", pad: false })}<div class="espaco"></div>
+        ${card("⚖️ SAC x Price", tabela(["Item", "SAC", "Price"], rot.map((r, i) => [r, a[i], b[i]])), { sub: `Com TR de ${pct(x.E.tr, 2)} ao ano e seguros ${x.E.manual ? "informados" : "estimados"}`, pad: false })}<div class="espaco"></div>
         ${card("📉 Saldo devedor", grafico(x.SAC, x.PRICE) || `<div class="empty">Nada a financiar.</div>`)}<div class="espaco"></div>
         ${card("📅 Ano a ano", `<details><summary>Mostrar a tabela (${x.s.sistema === "PRICE" ? "Price" : "SAC"})</summary>${tabela(["Ano", "1ª parcela do ano", "Pago no ano", "Juros no ano", "Saldo no fim"], porAno(esc1.t))}</details>`, { pad: false })}<div class="espaco"></div>
         ${card("💵 Dinheiro na compra", kv([["Entrada + FGTS informados", brl(x.entrada + x.fgts)], ["Entrada necessária no " + (x.s.sistema === "PRICE" ? "Price" : "SAC"), brl(esc1.entradaNecessaria)],

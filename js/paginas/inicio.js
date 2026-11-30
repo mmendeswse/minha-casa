@@ -1,7 +1,7 @@
 /* Início: perfil, quanto cabe no bolso e andamento. */
 (function () {
   "use strict";
-  const { regras, num, brl, brl0, pct, campo, marca, ligar, card, kpi, alertas, tabela, esc } = window.UI;
+  const { regras, encargos, num, brl, brl0, pct, campo, marca, ligar, card, kpi, alertas, tabela, esc } = window.UI;
   const D = window.Dados, C = window.Calc;
 
   // Contas a partir do perfil (usadas também por outras guias).
@@ -12,13 +12,14 @@
     const parcela = renda * R.limiteRenda;
     const taxa = C.taxaSugerida(renda, p.cotista, p.norte, R);
     const prazo = C.prazoMaximo(idade, R);
-    const seguro = num(Loja.e.sim.seguro);
+    const seguro = num(Loja.e.sim.seguro), E = encargos(idade);
     const por = (sistema) => {
-      const fin = C.financiavel(sistema, parcela, taxa, prazo, seguro);
+      // DFI incide sobre o imóvel: aproximado pelo valor financiado ÷ cota.
+      const fin = C.financiavelBanco({ sistema, parcelaMax: parcela, anual: taxa, meses: prazo, trAnual: E.tr, mip: E.mip + E.dfi / R.cotaPadrao, dfi: 0, valorImovel: 0, taxaAdm: E.taxaAdm });
       const imovel = C.imovelMaximo({ financiavelRenda: fin, dinheiro: num(p.dinheiro) + num(p.fgts), subsidio: 0, cota: R.cotaPadrao, teto: faixa && faixa.teto });
       return { sistema, fin, imovel };
     };
-    return { renda, idade, faixa, parcela, taxa, prazo, seguro, sac: por("SAC"), price: por("PRICE"), R };
+    return { renda, idade, faixa, parcela, taxa, prazo, seguro, E, sac: por("SAC"), price: por("PRICE"), R };
   }
 
   window.Paginas.inicio = {
@@ -60,14 +61,15 @@
           const linha = (x) => {
             // com entrada informada, as parcelas são as do imóvel possível; sem ela, as do máximo pela renda
             const fin = x.imovel ? Math.max(0, x.imovel - proprios) : x.fin;
-            const t = C.tabela(x.sistema, fin, c.taxa, c.prazo, c.seguro, 0);
+            const tb = C.tabelaBanco({ sistema: x.sistema, valor: fin, anual: c.taxa, meses: c.prazo, trAnual: c.E.tr, mip: c.E.mip, dfi: c.E.dfi, valorImovel: x.imovel || fin / c.R.cotaPadrao, taxaAdm: c.E.taxaAdm });
+            const t = { ...tb, totalPago: tb.pago };
             const n = t.linhas.length;
             return [x.sistema === "SAC" ? "SAC (parcela cai)" : "Price (parcela fixa)", brl0(x.fin), x.imovel ? brl0(x.imovel) : "Informe a entrada", brl0(fin), brl(n ? t.linhas[0].parcela : 0), brl(n ? t.linhas[n - 1].parcela : 0), brl0(t.totalPago)];
           };
           corpo = tabela(["Sistema", "Renda permite financiar", "Imóvel até", "Valor financiado", "1ª parcela", "Última", "Total pago"], [linha(c.sac), linha(c.price)])
             + `<p class="nota pad2">"Imóvel até" considera a parcela de ${brl(c.parcela)}, a entrada com FGTS, a cota de ${pct(c.R.cotaPadrao, 0)} e o teto da faixa. Parcelas e total são os do valor financiado.</p>`;
           const avisos = [];
-          if (!c.seguro) avisos.push(["aviso", "Sem seguros e taxas", "A conta não inclui seguro obrigatório nem taxas. Informe um valor na guia Simulador para uma conta mais realista."]);
+          if (!c.seguro) avisos.push(["info", "Seguros e TR estimados", `MIP de ${pct(c.E.mip, 4)} ao mês pela idade, DFI de ${pct(c.E.dfi, 4)} e TR de ${pct(c.E.tr, 2)} ao ano. Informe o valor do banco no Simulador para trocar.`]);
           if (c.prazo < c.R.prazoMax) avisos.push(["info", "Prazo limitado pela idade", `Idade mais prazo não passam de 80 anos e 6 meses: até ${c.prazo} meses.`]);
           if (!c.idade) avisos.push(["info", "Informe a idade", "Sem ela, o prazo usado é o máximo do programa."]);
           if (num(p.liquida) && num(p.despesas)) {

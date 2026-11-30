@@ -48,4 +48,4 @@ node testes/calculos.test.js
 
 ## Aviso
 
-Os valores são estimativas educativas. Regras conferidas em 29/11/2026 mudam com frequência; juros, tetos e cota de imóvel usado vieram em parte de fontes não oficiais. Confirme no banco e, antes de assinar, consulte um profissional de sua confiança.
+Os valores são estimativas educativas. Taxas e regras conferidas em 30/11/2026 (MCMV de abril/2026, INCC-M de outubro/2026, TR de 12 meses, juros de balcão dos bancos, teto do SFH de R$ 2,25 milhões). Elas mudam com frequência e parte veio de fontes não oficiais; seguros MIP e DFI são estimativas. Confirme no banco e, antes de assinar, consulte um profissional de sua confiança.
