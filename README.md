@@ -9,7 +9,8 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 | Início | Seu perfil, parcela máxima, valor aproximado do imóvel e passo a passo |
 | 🔎 Antes de comprar | 28 pesquisas e regras legais para conferir antes do sinal (crédito, banco, vendedor, imóvel, leis), com progresso e itens essenciais |
 | Simulador | Casa ou apartamento, novo, usado ou na planta; SAC x Price, avisos e saldo devedor |
-| Imóveis | Cadastro e comparação das opções visitadas |
+| 🏠 Imóveis | Casas e apartamentos com fotos, vídeos, nota, status, pontos positivos e de atenção, histórico automático e comparação lado a lado (🏆 melhor em cada critério) |
+| 🏢 Construtoras | Site e CNPJ, buscas prontas (Receita, Reclame Aqui, Jusbrasil, notícias...), roteiro de verificação, fatos ✅/⚠️ com fonte e pedido de pesquisa para colar no Claude |
 | Calculadoras | Orçamento, compra na planta (INCC), custos, juntar a entrada, amortização, m² e aluguel |
 | MCMV | Triagem de enquadramento, faixas, regras e unidades HIS/HMP |
 | Checklist | Verificação do imóvel ou empreendimento, adaptada ao tipo e à situação |
@@ -20,7 +21,7 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 
 ## Privacidade
 
-Não há servidor nem cadastro. Os dados ficam no navegador (`localStorage`). **Não envie arquivos de backup, holerites ou documentos para este repositório.**
+Não há servidor nem cadastro. Os dados ficam no navegador (`localStorage`); fotos e vídeos ficam no IndexedDB do aparelho e não entram no arquivo de backup. **Não envie arquivos de backup, holerites ou documentos para este repositório.**
 
 ## Como usar
 

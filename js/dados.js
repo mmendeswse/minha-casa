@@ -236,6 +236,22 @@
     ]]
   ];
 
+
+  // Roteiro para investigar a construtora. Cada item: [id, emoji, o que verificar, como / por quê, essencial]
+  const CONSTRUTORA_ROTEIRO = [
+    ["r1", "🪪", "CNPJ ativo e tempo de mercado", "Consulte o CNPJ na Receita: situação ativa, data de abertura e endereço real. Empresa nova com obra grande pede mais cuidado.", 1],
+    ["r2", "⚖️", "Processos por atraso, defeitos ou distrato", "Busque o nome e o CNPJ no Tribunal de Justiça e no Jusbrasil. Muitos processos iguais indicam problema recorrente.", 1],
+    ["r3", "🆘", "Recuperação judicial ou falência", "Pesquise \"nome + recuperação judicial\". É o maior risco de obra parada.", 1],
+    ["r4", "📣", "Reclamações e respostas", "Reclame Aqui e Consumidor.gov: veja nota, índice de solução e se os problemas se repetem (atraso, infiltração, chaves).", 1],
+    ["r5", "🏘️", "Obras entregues e moradores", "Visite um prédio já entregue e converse com moradores e síndico: prazo, acabamento e assistência técnica.", 1],
+    ["r6", "📰", "Notícias recentes", "Busque \"nome + atraso\", \"obra parada\", \"interdição\", \"Procon\". Veja datas: problema antigo e resolvido pesa menos.", 0],
+    ["r7", "📜", "Registro de incorporação e patrimônio de afetação", "Confira na matrícula do terreno. Patrimônio de afetação separa o dinheiro da sua obra das dívidas da empresa.", 1],
+    ["r8", "🏦", "Obra financiada por banco", "Se a Caixa ou outro banco financia a obra (plano associativo), ela passou por análise técnica e de risco: ponto positivo.", 0],
+    ["r9", "🏅", "Certificações (PBQP-H, ISO 9001)", "O PBQP-H é exigido para obras do programa habitacional. Peça o certificado e confira a validade.", 0],
+    ["r10", "🌐", "Site, domínio e redes sociais", "Domínio com poucos meses, sem CNPJ e endereço no site ou só WhatsApp são sinais de alerta.", 0],
+    ["r11", "👷", "Engenheiro responsável (CREA) e alvará", "O nome do responsável técnico e o número do alvará devem estar na placa da obra.", 0]
+  ];
+
   const ETAPAS = [
     ["1. 💳 Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
     ["2. 🏦 Simule em 3 bancos", "Compare o CET e aprove o crédito antes de se apaixonar por um imóvel."],
@@ -286,5 +302,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();
