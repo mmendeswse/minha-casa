@@ -20,9 +20,11 @@
     const prazo = vazio("prazo") ? prazoIdade : Math.min(Math.round(v.prazo), prazoIdade);
     const mip = vazio("mip") ? C.mipPorIdade(idade || 30, D.SEGUROS.mip) : v.mip / 100;
     const dfi = vazio("dfi") ? D.SEGUROS.dfi / 100 : v.dfi / 100;
-    const cota = vazio("cota") ? R.cotaPadrao : Math.min(1, v.cota / 100);
+    // Fora do programa (SBPE), a Caixa financia até 80% no SAC e 70% na Price.
+    const cota = vazio("cota") ? (!faixa && renda > 0 && bruto.sistema === "PRICE" ? R.cotaPrice : R.cotaPadrao) : Math.min(1, v.cota / 100);
+    const tr = vazio("tr") ? R.trAnual : v.tr / 100;
     const limite = vazio("limite") ? R.limiteRenda : v.limite / 100;
-    return { R, faixa, taxa, prazo, prazoIdade, mip, dfi, cota, limite, vazio };
+    return { R, faixa, taxa, prazo, prazoIdade, mip, dfi, cota, limite, tr, vazio };
   }
 
   const CALCS = {
@@ -34,7 +36,7 @@
           "🏡 Imóvel e entrada", ["preco", "Preço de compra (R$)", s.preco], ["avaliacao", "Avaliação do banco (R$)", "", "igual ao preço"],
           ["entrada", "Entrada em dinheiro (R$)", s.entrada || p.dinheiro], ["fgts", "FGTS (R$)", s.fgts || p.fgts], ["subsidio", "Subsídio / desconto (R$)", s.subsidio],
           "📐 Condições do banco", ["taxa", "Juros nominais ao ano (%)", "", "pela faixa"], ["prazo", "Prazo (meses)", "", "pela idade"],
-          ["tr", "TR prevista ao ano (%)", "", "0"], ["cota", "Cota financiada (%)", "", "padrão"], ["limite", "Parcela máxima (% da renda)", "", "30"],
+          ["tr", "TR prevista ao ano (%)", "", dec(regras().trAnual * 100) + " (12 meses)"], ["cota", "Cota financiada (%)", "", "padrão"], ["limite", "Parcela máxima (% da renda)", "", "30"],
           "🛡️ Seguros e tarifas", ["mip", "MIP (% ao mês do saldo)", "", "pela idade"], ["dfi", "DFI (% ao mês do imóvel)", "", dec(D.SEGUROS.dfi, 4)],
           ["taxaAdm", "Taxa de administração (R$/mês)", "", "0"], ["tarifas", "Tarifas pagas no ato (R$)", "", "avaliação etc."]];
       },
@@ -44,7 +46,7 @@
         const base = v.avaliacao > 0 ? Math.min(v.preco, v.avaliacao) : v.preco;
         const precisa = Math.max(0, v.preco - v.entrada - v.fgts - v.subsidio);
         const limCota = base * a.cota, parcMax = v.renda * a.limite;
-        const o = { sistema: sis, anual: a.taxa, meses: a.prazo, trAnual: v.tr / 100, mip: a.mip, dfi: a.dfi, valorImovel: base, taxaAdm: v.taxaAdm };
+        const o = { sistema: sis, anual: a.taxa, meses: a.prazo, trAnual: a.tr, mip: a.mip, dfi: a.dfi, valorImovel: base, taxaAdm: v.taxaAdm };
         const limRenda = v.renda ? C.financiavelBanco({ ...o, parcelaMax: parcMax }) : Infinity;
         const fin = Math.max(0, Math.min(precisa, limCota, limRenda));
         const t = C.tabelaBanco({ ...o, valor: fin }), semTR = C.tabelaBanco({ ...o, valor: fin, trAnual: 0 });
@@ -63,13 +65,15 @@
           if (falta > 0) av.push(["perigo", `Faltam ${brl0(falta)} de entrada`, fin === limRenda ? "O limite de 30% da renda segurou o valor. Aumente a entrada, o prazo ou some renda." : "A cota financiada segurou o valor. Aumente a entrada ou use FGTS e subsídio."]);
           if (v.renda && comp > a.limite + 0.0001) av.push(["perigo", "Parcela acima do limite", `${pct(comp)} da renda.`]);
           if (a.prazo < a.R.prazoMax) av.push(["info", "Prazo limitado pela idade", `Até ${a.prazo} meses (idade + prazo até 80 anos e 6 meses).`]);
-          if (!v.tr) av.push(["info", "Sem TR", "A TR corrige o saldo todo mês. Com TR acima de zero, parcelas e total pago sobem. Simule com 1% a 2% ao ano para ter margem."]);
+          if (!a.tr) av.push(["info", "Sem TR", "A TR corrige o saldo todo mês. Nos últimos 12 meses ela somou cerca de 2%: com ela, parcelas e total pago sobem."]);
+          if (v.preco > a.R.tetoSFH) av.push(["perigo", "Acima do teto do SFH", `Imóveis acima de ${brl0(a.R.tetoSFH)} ficam fora do SFH: não dá para usar FGTS e as condições são outras.`]);
+          if (!a.faixa && v.renda && sis === "PRICE" && a.vazio("cota")) av.push(["info", "Price fora do programa", "Na Caixa, a cota cai para 70% na Price (80% no SAC)."]);
           if (sis === "PRICE") av.push(["info", "Price", "A parcela começa menor, mas você paga mais juros no total. Alguns bancos só oferecem SAC no programa."]);
         }
 
         const passos = [
           ["1. Faixa e juros", a.faixa ? `renda ${brl(v.renda)} → ${a.faixa.nome}` : "renda fora das faixas", `${p2(a.taxa)} ao ano (nominal)${a.vazio("taxa") ? " · automática pela faixa" : ""}`],
-          ["2. Taxa mensal e efetiva", `mensal = ${p2(a.taxa)} ÷ 12 · efetiva = (1 + mensal)¹² − 1`, `${im(a.taxa / 12)} ao mês · ${p2(C.efetivaDeNominal(a.taxa))} ao ano efetiva`],
+          ["2. Taxa mensal e efetiva", `mensal = ${p2(a.taxa)} ÷ 12 · efetiva = (1 + mensal)¹² − 1`, `${im(a.taxa / 12)} ao mês · ${p2(C.efetivaDeNominal(a.taxa))} ao ano efetiva · + TR ${p2(a.tr)} ao ano`],
           ["3. Prazo", `idade ${v.idade || "?"} anos → máx. 966 − idade × 12, limitado a 420`, `${a.prazo} meses (${prazoTxt(a.prazo)})`],
           ["4. Valor considerado", "menor entre preço e avaliação", brl(base)],
           ["5. Limite pela cota", `${brl0(base)} × ${pct(a.cota, 0)}`, brl(limCota)],
@@ -90,7 +94,7 @@
             ["1ª parcela", brl(l1.parcela)], ["Última parcela", brl(ult.parcela)], ["Comprometimento da renda", v.renda ? pct(comp) : "—", comp > a.limite + 0.0001 ? "down" : "up"],
             ["Juros: nominal · efetiva ao ano", `${p2(a.taxa)} · ${p2(C.efetivaDeNominal(a.taxa))}`], ["CET ao ano", p2(c.anual)],
             ["Total de juros", brl0(t.juros)], ["Total de seguros e taxas", brl0(t.seguros + t.adm)], ["Correção pela TR", brl0(t.correcao)], ["Total pago ao banco", brl0(t.pago)]],
-          av, passos, extra
+          av, passos, extra, rodape: fontes("juros", "tr", "caixaSbpe", "mip", "sfh", "cmn3517")
         };
       }
     },

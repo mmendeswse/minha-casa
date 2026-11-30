@@ -1,14 +1,14 @@
-/* dados.js — regras, checklists e textos. Conferido em 29/11/2026. Regras mudam: confirme no banco. */
+/* dados.js — regras, checklists e textos. Conferido em 30/11/2026. Regras mudam: confirme no banco. */
 (function () {
   "use strict";
-  const DATA_REVISAO = "29/11/2026";
+  const DATA_REVISAO = "30/11/2026";
 
   const REGRAS = {
     faixas: [
       { id: "1", nome: "Faixa 1", rendaMax: 3200, teto: 275000, juros: "4% a 5,25% ao ano", subsidio: "Sim, até R$ 55 mil, conforme renda e cidade", tetoTxt: "R$ 210 mil a R$ 275 mil, conforme a cidade", renda: "até R$ 3.200" },
       { id: "2", nome: "Faixa 2", rendaMax: 5000, teto: 275000, juros: "4,75% a 7% ao ano", subsidio: "Sim, parcial, conforme renda e cidade", tetoTxt: "R$ 210 mil a R$ 275 mil, conforme a cidade", renda: "R$ 3.200,01 a R$ 5.000" },
       { id: "3", nome: "Faixa 3", rendaMax: 9600, teto: 400000, juros: "7,66% (cotista do FGTS) ou 8,16%", subsidio: "Não", tetoTxt: "R$ 400 mil", renda: "R$ 5.000,01 a R$ 9.600" },
-      { id: "4", nome: "Classe Média", rendaMax: 13000, teto: 600000, juros: "cerca de 10% ao ano", subsidio: "Não", tetoTxt: "R$ 600 mil", renda: "R$ 9.600,01 a R$ 13.000" }
+      { id: "4", nome: "Faixa 4 (classe média)", rendaMax: 13000, teto: 600000, juros: "cerca de 10% a 10,5% ao ano", subsidio: "Não", tetoTxt: "R$ 600 mil", renda: "R$ 9.600,01 a R$ 13.000" }
     ],
     // [renda até, N/NE cotista, N/NE não cotista, demais cotista, demais não cotista] em % ao ano
     taxas: [
@@ -16,14 +16,17 @@
       [3500, 4.75, 5.25, 5.00, 5.50], [4000, 5.50, 6.00, 5.50, 6.00], [5000, 6.50, 7.00, 6.50, 7.00],
       [9600, 7.66, 8.16, 7.66, 8.16], [13000, 10.00, 10.00, 10.00, 10.00]
     ],
-    taxaForaDoPrograma: 0.12,
+    taxaForaDoPrograma: 0.1119, // SBPE: Caixa a partir de ~10,92% a 11,19% a.a. + TR; outros bancos ~11,2% a 12,6% (nov/2026)
+    trAnual: 0.02,              // TR acumulada em 12 meses até out/2026: ~2,0%
+    cotaPrice: 0.70,            // SBPE na Caixa: até 80% no SAC e 70% na Price
+    tetoSFH: 2250000,           // teto do SFH e do uso do FGTS desde out/2025
     prazoMax: 420,
     idadeMaisPrazoMeses: 966,
     limiteRenda: 0.30,
     cotaPadrao: 0.80,
     itbiPct: 0.03,
     itbiIsencao: 245527.77,
-    incc: 0.0677
+    incc: 0.0675 // INCC-M, 12 meses até out/2026 (FGV)
   };
 
   const HIS = [
@@ -54,6 +57,13 @@
     cmn3517: ["Banco Central: Resolução CMN 3.517/2007 (CET)", "https://www.bcb.gov.br/estabilidadefinanceira/buscanormas"],
     bcCalc: ["Banco Central: Calculadora do Cidadão (TR e juros)", "https://www3.bcb.gov.br/CALCIDADAO/"],
     fgts: ["FGTS: uso na moradia própria", "https://www.fgts.gov.br/"],
+    incc: ["Brasil61: INCC-M de outubro de 2026 (FGV)", "https://brasil61.com/n/custo-da-construcao-sobe-0-35-em-outubro-aponta-fgv-bras2617395"],
+    tr: ["Valor Final: TR acumulada em 12 meses", "https://valorfinal.com.br/tr-hoje"],
+    sbpe: ["Larya: taxas dos bancos em 2026 (site privado)", "https://larya.com.br/blog/qual-banco-tem-a-menor-taxa-para-financiamento-imobiliario-em-2026/"],
+    caixaSbpe: ["Plaza: taxas e cota da Caixa (site privado)", "https://plazaimoveis.com.br/artigo/8200/taxas-de-juros-do-financiamento-imobiliario-da-caixa-hoje"],
+    sfh: ["Agência Brasil: teto do SFH e do MCMV", "https://agenciabrasil.ebc.com.br/economia/noticia/2025-11/conselho-do-fgts-eleva-teto-de-imoveis-do-minha-casa-minha-vida"],
+    mcmv2026: ["Mix Vale: faixas e tetos do MCMV em 2026", "https://www.mixvale.com.br/2026/11/20/minha-casa-minha-vida-2026-faixas-de-renda-e-tetos-de-imovel"],
+    mip: ["Viva: seguro habitacional e idade", "https://viva.com.br/dinheiro/seguro-habitacional-entenda-o-impacto-da-idade-no-valor-final.html"],
     registrato: ["Banco Central: Registrato", "https://www.bcb.gov.br/meubc/registrato"],
     lei9514: ["Lei 9.514/1997 (alienação fiduciária)", "https://www.planalto.gov.br/ccivil_03/leis/l9514.htm"],
     lei6015: ["Lei 6.015/1973, art. 290 (desconto no cartório)", "https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm"],
@@ -266,10 +276,10 @@
   // Seguros e taxas no método do banco. Valores de referência (estimativa): troque pelos da sua simulação.
   // MIP: % ao mês sobre o saldo devedor, pela idade do mais velho. DFI: % ao mês sobre o valor do imóvel.
   const SEGUROS = {
-    mip: [[30, 0.010], [35, 0.013], [40, 0.018], [45, 0.027], [50, 0.040], [55, 0.062], [60, 0.095], [65, 0.150], [80, 0.230]],
+    // Até 30 anos: tabela publicada de seguradora do mercado (0,0229% e 0,0293%); faixas seguintes estimadas pela mesma curva.
+    mip: [[25, 0.0229], [30, 0.0293], [35, 0.037], [40, 0.050], [45, 0.070], [50, 0.100], [55, 0.150], [60, 0.230], [65, 0.350], [80, 0.500]],
     dfi: 0.0075,
-    taxaAdm: 0,
-    trAnual: 0
+    taxaAdm: 0
   };
 
   // Tudo que é preciso para usar o Minha Casa, Minha Vida. [emoji, título, detalhe]
@@ -291,7 +301,7 @@
     ]],
     ["💰", "Dinheiro e cálculo", [
       ["🧮", "Parcela de até 30% da renda bruta", "A 1ª parcela, já com seguros MIP, DFI e taxas, precisa caber nesse limite."],
-      ["📐", "Cota de financiamento", "O banco financia uma parte (até 80% nos imóveis novos, em geral). O resto vem de entrada, FGTS e subsídio."],
+      ["📐", "Cota de financiamento", "O banco financia uma parte (em geral até 80%). Fora do programa, na Caixa: até 80% no SAC e 70% na Price. O resto vem de entrada, FGTS e subsídio."],
       ["⏳", "Prazo de até 420 meses", "Idade do mais velho + prazo não podem passar de 80 anos e 6 meses."],
       ["🛡️", "Seguros obrigatórios MIP e DFI", "MIP cobre morte e invalidez (sobre o saldo); DFI cobre danos ao imóvel (sobre o valor do imóvel)."],
       ["🧾", "Custos fora do financiamento", "ITBI, registro e avaliação. Peça a redução de emolumentos do primeiro imóvel e as isenções do programa."]
@@ -323,7 +333,7 @@
     ["🏠", "Entrada ou parte do preço", "Na compra do imóvel residencial urbano, junto com o financiamento."],
     ["📉", "Amortizar ou quitar o saldo", "A cada 2 anos. Você escolhe reduzir o prazo ou a parcela."],
     ["🧾", "Pagar parte das prestações", "Até 80% do valor de 12 prestações seguidas."],
-    ["⚠️", "Condições", "3 anos de trabalho com FGTS, não ter imóvel na cidade de residência ou trabalho e não ter financiamento ativo no SFH em qualquer lugar do país."]
+    ["⚠️", "Condições", "3 anos de trabalho com FGTS, não ter imóvel na cidade de residência ou trabalho, não ter financiamento ativo no SFH em qualquer lugar do país e imóvel de até R$ 2,25 milhões (teto do SFH)."]
   ];
 
 

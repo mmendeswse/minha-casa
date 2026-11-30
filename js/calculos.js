@@ -136,9 +136,10 @@
     for (let m = 1; m <= meses && saldo > 0.005; m++) {
       const cor = saldo * tr; saldo += cor; fator *= 1 + tr;
       const rest = meses - m + 1, juros = saldo * i;
-      let amort;
-      if (o.modo === "prazo") amort = o.sistema === "SAC" ? amort0 * fator : pmt0 * fator - juros;
-      else amort = o.sistema === "SAC" ? saldo / rest : parcelaPrice(saldo, o.anual, rest, 0) - juros;
+      // Recalculado sobre o saldo corrigido e o prazo restante (como o banco faz com a TR).
+      let amort = o.sistema === "SAC" ? saldo / rest : parcelaPrice(saldo, o.anual, rest, 0) - juros;
+      // "Reduzir prazo": mantém a amortização (SAC) ou a parcela (Price) original corrigida, nunca abaixo da recalculada.
+      if (o.modo === "prazo") amort = Math.max(amort, o.sistema === "SAC" ? amort0 * fator : pmt0 * fator - juros);
       amort = Math.max(0, Math.min(amort, saldo));
       const e = encargos(saldo, o);
       const ex = Math.min(n(o.extra), saldo - amort);

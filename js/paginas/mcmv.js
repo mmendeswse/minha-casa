@@ -51,7 +51,7 @@
           ${PERGUNTAS.map(([id, q]) => `<fieldset class="pergunta"><legend>${esc(q)}</legend><div class="abas">${[["sim", "Sim"], ["nao", "Não"]].map(([v, t]) => `<button type="button" data-q="${id}" data-v="${v}" class="${m[id] === v ? "ativo" : ""}" aria-pressed="${m[id] === v}">${t}</button>`).join("")}</div></fieldset>`).join("")}`, { sub: "Triagem inicial; quem decide é o agente financeiro" })}</div>
           <div class="c5" id="resultado"></div></div>
         ${card("💵 Faixas de renda em 2026 (área urbana)", tabela(["Faixa", "Renda familiar mensal", "Juros", "Subsídio", "Valor do imóvel"],
-          R.faixas.map((f) => [f.nome, f.renda, f.juros, f.subsidio, f.teto !== D.REGRAS.faixas.find((x) => x.id === f.id).teto ? "Até " + brl0(f.teto) + " (ajustado por você)" : f.tetoTxt])) + fontes("portaria", "cidades", "juros"), { sub: "Limites de renda da Portaria MCID 333/2026. Juros e tetos vieram de fontes secundárias: confirme", pad: false })}
+          R.faixas.map((f) => [f.nome, f.renda, f.juros, f.subsidio, f.teto !== D.REGRAS.faixas.find((x) => x.id === f.id).teto ? "Até " + brl0(f.teto) + " (ajustado por você)" : f.tetoTxt])) + fontes("portaria", "mcmv2026", "cidades", "juros"), { sub: "Limites de renda da Portaria MCID 333/2026. Juros e tetos vieram de fontes secundárias: confirme", pad: false })}
         <div class="espaco"></div>
         <h2 class="secao">📋 Tudo que você precisa para usar o programa</h2>
         <div class="grid">${D.MCMV_REQUISITOS.map(([e, nome, l]) => `<div class="c6">${card(`${e} ${esc(nome)}`, l.map(([ic, t, d]) => `<div class="req"><span class="pesq-ic" aria-hidden="true">${ic}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join(""), { pad: false })}</div>`).join("")}</div>
