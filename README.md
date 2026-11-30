@@ -1,1 +1,46 @@
-# minha-casa
+# Minha Casa — Primeiro imóvel
+
+Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco nas regras do Minha Casa, Minha Vida.
+
+## Guias
+
+| Guia | O que faz |
+|---|---|
+| Início | Seu perfil, parcela máxima, valor aproximado do imóvel e passo a passo |
+| Simulador | Casa ou apartamento, novo, usado ou na planta; SAC x Price, avisos e saldo devedor |
+| Imóveis | Cadastro e comparação das opções visitadas |
+| Calculadoras | Orçamento, compra na planta (INCC), custos, juntar a entrada, amortização, m² e aluguel |
+| MCMV | Triagem de enquadramento, faixas, regras e unidades HIS/HMP |
+| Checklist | Verificação do imóvel ou empreendimento, adaptada ao tipo e à situação |
+| Documentos | Comprador, vendedor, imóvel, planta e assinatura |
+| Contrato | Quadro-resumo, cláusulas, alertas, distrato e atraso |
+| Cuidados | Golpes, erros comuns, perguntas ao corretor e links para conferir |
+| Ajustes | Regras editáveis e backup |
+
+## Privacidade
+
+Não há servidor nem cadastro. Os dados ficam no navegador (`localStorage`). **Não envie arquivos de backup, holerites ou documentos para este repositório.**
+
+## Como usar
+
+Abra o endereço publicado pelo GitHub Pages, ou rode localmente:
+
+```
+python3 -m http.server 8000
+```
+
+No celular, use "Adicionar à tela de início" para abrir como aplicativo. Depois do primeiro acesso funciona sem internet.
+
+## Publicar no GitHub Pages
+
+Settings → Pages → Source: *Deploy from a branch* → branch `main`, pasta `/ (root)` → Save.
+
+## Testes
+
+```
+node testes/calculos.test.js
+```
+
+## Aviso
+
+Os valores são estimativas educativas. Regras conferidas em 29/11/2026 mudam com frequência; juros, tetos e cota de imóvel usado vieram em parte de fontes não oficiais. Confirme no banco e, antes de assinar, consulte um profissional de sua confiança.

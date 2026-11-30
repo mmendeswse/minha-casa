@@ -1,0 +1,5 @@
+# dados pessoais não vão para o repositório
+*backup*.json
+*.pdf
+*.xlsx
+.DS_Store

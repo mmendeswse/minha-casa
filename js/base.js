@@ -1,0 +1,179 @@
+/* base.js — armazenamento local, formatação e peças de tela. */
+(function () {
+  "use strict";
+  const CHAVE = "minha-casa-v1";
+  const D = window.Dados;
+
+  const padrao = () => ({
+    versao: 1,
+    perfil: { renda: "", liquida: "", despesas: "", idade: "", dinheiro: "", fgts: "", guarda: "", cotista: false, norte: false },
+    sim: { tipo: "apto", situacao: "novo", preco: "", entrada: "", fgts: "", subsidio: "", taxa: "", prazo: "", seguro: "", extra: "", sistema: "SAC" },
+    imoveis: [],
+    checks: {},
+    docs: {},
+    contrato: {},
+    mcmv: {},
+    calc: {},
+    regras: {}
+  });
+
+  const objeto = (v) => v && typeof v === "object" && !Array.isArray(v);
+
+  // Aceita só o formato esperado (também vale para backup importado).
+  function normalizar(bruto) {
+    const base = padrao();
+    if (!objeto(bruto)) return base;
+    for (const k of Object.keys(base)) {
+      if (k === "versao") continue;
+      if (k === "imoveis") {
+        if (Array.isArray(bruto.imoveis)) base.imoveis = bruto.imoveis.filter(objeto)
+          .map((i) => ({ ...i, id: /^[\w-]{1,40}$/.test(i.id) ? i.id : novoId() }));
+      } else if (objeto(bruto[k])) base[k] = { ...base[k], ...bruto[k] };
+    }
+    return base;
+  }
+
+  function novoId() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  let estado;
+  try { estado = normalizar(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) { estado = padrao(); }
+
+  let avisouFalha = false;
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(estado)); }
+    catch (e) { if (!avisouFalha) { avisouFalha = true; aviso("Este navegador não está guardando os dados. Faça um backup em Ajustes."); } }
+  }
+
+  const Loja = {
+    get e() { return estado; },
+    salvar,
+    novoId,
+    substituir(bruto) { estado = normalizar(bruto); salvar(); },
+    limpar() { estado = padrao(); try { localStorage.removeItem(CHAVE); } catch (e) { /* sem armazenamento */ } },
+    exportar() { return JSON.stringify(estado, null, 2); }
+  };
+
+  // Regras em vigor: padrão + o que o usuário ajustou.
+  function regras() {
+    const r = { ...D.REGRAS };
+    const u = estado.regras;
+    const pct = (k, nome) => { const v = num(u[k]); if (u[k] !== undefined && u[k] !== "" && v >= 0) r[nome] = v / 100; };
+    pct("itbiPct", "itbiPct"); pct("incc", "incc"); pct("cota", "cotaPadrao"); pct("limite", "limiteRenda");
+    if (num(u.itbiIsencao) > 0) r.itbiIsencao = num(u.itbiIsencao);
+    r.cotaPadrao = Math.min(r.cotaPadrao, 1);
+    r.faixas = D.REGRAS.faixas.map((f) => (num(u["teto" + f.id]) > 0 ? { ...f, teto: num(u["teto" + f.id]) } : f));
+    return r;
+  }
+
+  /* ---------- números ---------- */
+  // Lê "1.234,56", "1234.56", "R$ 350.000" ou número.
+  function num(v) {
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    let s = String(v ?? "").replace(/[^\d,.-]/g, "");
+    if (!s) return 0;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    const x = parseFloat(s);
+    return Number.isFinite(x) ? x : 0;
+  }
+  const fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  const fmtInt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0, minimumFractionDigits: 0 });
+  const brl = (v) => fmtBRL.format(Number.isFinite(v) ? v : 0);
+  const brl0 = (v) => fmtInt.format(Number.isFinite(v) ? v : 0);
+  const pct = (v, casas = 1) => (Number.isFinite(v) ? (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: casas }) : "0") + "%";
+  const prazoTxt = (m) => {
+    if (!Number.isFinite(m)) return "—";
+    const a = Math.floor(m / 12), r = m % 12;
+    return [a ? a + (a > 1 ? " anos" : " ano") : "", r ? r + (r > 1 ? " meses" : " mês") : ""].filter(Boolean).join(" e ") || "0 mês";
+  };
+
+  /* ---------- HTML ---------- */
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function campo({ id, rotulo, valor, ajuda, dica, modo = "decimal", tipo = "text" }) {
+    return `<div class="campo"><label for="${id}">${esc(rotulo)}</label>
+      <input id="${id}" data-k="${id}" type="${tipo}" inputmode="${modo}" autocomplete="off" value="${esc(valor)}" placeholder="${esc(dica || "")}">
+      ${ajuda ? `<div class="ajuda">${esc(ajuda)}</div>` : ""}</div>`;
+  }
+  function selecao({ id, rotulo, valor, opcoes }) {
+    return `<div class="campo"><label for="${id}">${esc(rotulo)}</label><select id="${id}" data-k="${id}">
+      ${opcoes.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(valor) ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
+  }
+  function marca({ id, rotulo, valor }) {
+    return `<label class="chk-linha"><input type="checkbox" data-k="${id}"${valor ? " checked" : ""}> <span>${esc(rotulo)}</span></label>`;
+  }
+  // Liga os campos de um formulário a um objeto do estado.
+  function ligar(raiz, alvo, depois) {
+    raiz.querySelectorAll("[data-k]").forEach((el) => {
+      const ev = el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input";
+      el.addEventListener(ev, () => {
+        alvo[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+        salvar();
+        if (depois) depois(el.dataset.k);
+      });
+    });
+  }
+
+  function card(titulo, corpo, { sub = "", acoes = "", pad = true, classe = "" } = {}) {
+    return `<section class="card ${classe}"><header><div><h2>${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div>
+      ${acoes ? `<div class="acoes">${acoes}</div>` : ""}</header><div class="body${pad ? " pad" : ""}">${corpo}</div></section>`;
+  }
+  function kpi({ rotulo, valor, sub = "", fracao = null, centro = "", cor = "var(--cy)" }) {
+    let anel = "";
+    if (fracao !== null) {
+      const f = Math.max(0, Math.min(1, fracao || 0)), c = 2 * Math.PI * 25;
+      anel = `<div class="kpi-gauge"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="gauge-fundo" cx="30" cy="30" r="25" stroke-width="5"/>
+        <circle class="gauge-valor" cx="30" cy="30" r="25" stroke-width="5" style="stroke:${cor};stroke-dasharray:${c};stroke-dashoffset:${c * (1 - f)};opacity:${f ? 1 : 0}"/></svg>
+        <div class="kpi-gauge-txt">${esc(centro || Math.round(f * 100) + "%")}</div></div>`;
+    }
+    return `<div class="kpi"><div class="kpi-rotulo">${esc(rotulo)}</div><div class="kpi-corpo"><div class="kpi-info">
+      <div class="kpi-valor">${esc(valor)}</div><div class="kpi-sub">${esc(sub)}</div></div>${anel}</div></div>`;
+  }
+  const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "!", aviso: "!", sucesso: "✓", info: "i" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
+  const alertas = (lista) => (lista.length ? `<div class="alertas-lista">${lista.map((a) => alerta(...a)).join("")}</div>` : "");
+  const kv = (linhas) => linhas.map(([a, b, c]) => `<div class="kv"><span>${esc(a)}</span><b class="${c || ""}">${esc(b)}</b></div>`).join("");
+  function tabela(cabecalho, linhas) {
+    return `<div class="tabela-scroll"><table class="t"><thead><tr>${cabecalho.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+      ${linhas.map((l) => `<tr>${l.map((c, i) => `<td data-th="${esc(cabecalho[i])}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+  const fontes = (...chaves) => `<p class="fontes">Fontes: ${chaves.map((k) => `<a href="${D.F[k][1]}" target="_blank" rel="noopener noreferrer">${esc(D.F[k][0])}</a>`).join(" · ")}</p>`;
+
+  /* ---------- janela e avisos ---------- */
+  let focoAnterior = null;
+  function modal(titulo, corpo, { ok = "Salvar", aoSalvar, perigo = false } = {}) {
+    const m = document.getElementById("modal"), s = document.getElementById("scrim");
+    focoAnterior = document.activeElement;
+    m.innerHTML = `<h3 id="modalTitulo">${esc(titulo)}</h3><div>${corpo}</div><div class="modal-acoes">
+      <button type="button" class="btn" data-fechar>Cancelar</button>
+      <button type="button" class="btn ${perigo ? "perigo" : "primario"} salvar" data-ok>${esc(ok)}</button></div>`;
+    m.classList.add("on"); s.classList.add("on");
+    m.querySelector("[data-fechar]").onclick = fechar;
+    s.onclick = fechar;
+    m.querySelector("[data-ok]").onclick = () => { if (!aoSalvar || aoSalvar(m) !== false) fechar(); };
+    const primeiro = m.querySelector("input,select,textarea,[data-fechar]");
+    if (primeiro) primeiro.focus();
+    return m;
+  }
+  function fechar() {
+    document.getElementById("modal").classList.remove("on");
+    document.getElementById("scrim").classList.remove("on");
+    if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus();
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+
+  let relogio;
+  function aviso(texto) {
+    const t = document.getElementById("toast");
+    t.textContent = texto; t.classList.add("on");
+    clearTimeout(relogio); relogio = setTimeout(() => t.classList.remove("on"), 3200);
+  }
+  function copiar(texto) {
+    const falhou = () => modal("Copie o texto", `<div class="campo"><textarea rows="10" readonly>${esc(texto)}</textarea></div>`, { ok: "Pronto" });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(() => aviso("Texto copiado"), falhou);
+    else falhou();
+  }
+
+  window.Loja = Loja;
+  window.UI = { regras, num, brl, brl0, pct, prazoTxt, esc, campo, selecao, marca, ligar, card, kpi, alerta, alertas, kv, tabela, fontes, modal, fechar, aviso, copiar };
+  window.Paginas = {};
+})();
