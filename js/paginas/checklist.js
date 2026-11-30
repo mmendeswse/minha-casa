@@ -52,19 +52,19 @@
           const feitos = lista.filter(([k]) => ["ok", "na"].includes((marcas[k] || {}).s)).length;
           return card(esc(etapa), vis.map(([k, texto, como, , crit]) => {
             const m = marcas[k] || {};
-            return `<div class="item ${m.s || ""}"><div class="item-txt"><b>${esc(texto)}</b>${crit ? ' <span class="selo-tag selo-pendente">essencial</span>' : ""}<span>${esc(como)}</span></div>
-              <div class="estados" role="group" aria-label="Situação: ${esc(texto)}">${[["ok", "✓ OK"], ["problema", "! Problema"], ["na", "Não se aplica"]].map(([v, t]) => `<button type="button" data-item="${k}" data-v="${v}" class="${m.s === v ? "ativo " + v : ""}" aria-pressed="${m.s === v}">${t}</button>`).join("")}</div>
+            return `<div class="item ${m.s || ""}"><div class="item-txt"><b>${esc(texto)}</b>${crit ? ' <span class="selo-tag selo-pendente">⭐ essencial</span>' : ""}<span>${esc(como)}</span></div>
+              <div class="estados" role="group" aria-label="Situação: ${esc(texto)}">${[["ok", "✅ OK"], ["problema", "🚩 Problema"], ["na", "➖ Não se aplica"]].map(([v, t]) => `<button type="button" data-item="${k}" data-v="${v}" class="${m.s === v ? "ativo " + v : ""}" aria-pressed="${m.s === v}">${t}</button>`).join("")}</div>
               <input class="nota-item" data-nota="${k}" value="${esc(m.n)}" placeholder="Anotação: o que viu, quem respondeu, data" aria-label="Anotação: ${esc(texto)}"></div>`;
           }).join(""), { sub: `${feitos} de ${lista.length} resolvidos`, pad: false });
         }).join('<div class="espaco"></div>');
         const r = resumo(id);
         raiz.innerHTML = `${window.App.seletor("O checklist muda conforme o tipo e a situação do imóvel.")}
           ${id === "geral" ? `<p class="nota">Modo geral: usando <b>${im.tipo === "casa" ? "casa" : "apartamento"}</b>, <b>${{ novo: "novo", usado: "usado", planta: "na planta" }[im.situacao]}</b> (escolha no Simulador ou cadastre o imóvel).</p>` : ""}
-          <div class="kpi-row">${kpi({ rotulo: "Conferidos", valor: `${r.ok} de ${r.total}`, sub: r.nome, fracao: r.total ? r.ok / r.total : 0, cor: "var(--up)" })}
-            ${kpi({ rotulo: "Problemas", valor: String(r.problemas), sub: r.problemas ? "Resolva antes de pagar" : "Nenhum marcado", fracao: r.total ? r.problemas / r.total : 0, cor: "var(--down)" })}
-            ${kpi({ rotulo: "Essenciais pendentes", valor: String(pendenciasCriticas(id).filter((x) => !x.problema).length), sub: "Não assine com pendência" })}</div>
-          <div class="barra"><div class="abas">${[["todos", "Todos"], ["essenciais", "Essenciais"], ["pendentes", "Pendentes"], ["problemas", "Problemas"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtro === v ? "ativo" : ""}" aria-pressed="${filtro === v}">${t}</button>`).join("")}</div>
-            <button class="btn" id="imprimir">Imprimir ou salvar PDF</button></div>
+          <div class="kpi-row">${kpi({ rotulo: "✅ Conferidos", valor: `${r.ok} de ${r.total}`, sub: r.nome, fracao: r.total ? r.ok / r.total : 0, cor: "var(--up)" })}
+            ${kpi({ rotulo: "🚩 Problemas", valor: String(r.problemas), sub: r.problemas ? "Resolva antes de pagar" : "Nenhum marcado", fracao: r.total ? r.problemas / r.total : 0, cor: "var(--down)" })}
+            ${kpi({ rotulo: "⭐ Essenciais pendentes", valor: String(pendenciasCriticas(id).filter((x) => !x.problema).length), sub: "Não assine com pendência" })}</div>
+          <div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"], ["problemas", "🚩 Problemas"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtro === v ? "ativo" : ""}" aria-pressed="${filtro === v}">${t}</button>`).join("")}</div>
+            <button class="btn" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div>
           ${grupos || card("Nada neste filtro", `<div class="empty">Escolha outro filtro.</div>`)}`;
         window.App.ligarSeletor(raiz, desenhar);
         raiz.querySelectorAll("[data-filtro]").forEach((b) => (b.onclick = () => { filtro = b.dataset.filtro; desenhar(); }));

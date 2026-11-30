@@ -27,7 +27,7 @@
       const p = Loja.e.perfil;
       raiz.innerHTML = `<div id="topo"></div>
         <div class="grid">
-          <div class="c4">${card("Meu perfil", `
+          <div class="c4">${card("👤 Meu perfil", `
             ${campo({ id: "renda", rotulo: "Renda familiar bruta por mês (R$)", valor: p.renda, ajuda: "Some quem vai assinar. Confirme com o banco quais verbas contam." })}
             <div class="par">${campo({ id: "liquida", rotulo: "Renda líquida (R$)", valor: p.liquida })}${campo({ id: "despesas", rotulo: "Despesas por mês (R$)", valor: p.despesas })}</div>
             <div class="par">${campo({ id: "idade", rotulo: "Idade de quem assina", valor: p.idade, modo: "numeric", ajuda: "Use a do mais velho" })}${campo({ id: "guarda", rotulo: "Guardo por mês (R$)", valor: p.guarda })}</div>
@@ -37,7 +37,7 @@
             <p class="nota">Os dados ficam somente neste aparelho.</p>`, { sub: "Preencha para o app calcular" })}</div>
           <div class="c8" id="quanto"></div>
         </div>
-        <div class="grid"><div class="c7">${card("Passo a passo da primeira compra", `<ol class="passos">${D.ETAPAS.map(([t, d]) => `<li><b>${esc(t.replace(/^\d+\. /, ""))}</b><span>${esc(d)}</span></li>`).join("")}</ol>`, { sub: "Siga na ordem" })}</div>
+        <div class="grid"><div class="c7">${card("🗺️ Passo a passo da primeira compra", `<ol class="passos">${D.ETAPAS.map(([t, d]) => `<li><b>${esc(t.replace(/^\d+\. /, ""))}</b><span>${esc(d)}</span></li>`).join("")}</ol>`, { sub: "Siga na ordem" })}</div>
           <div class="c5" id="atencao"></div></div>`;
 
       const atualizar = () => {
@@ -46,11 +46,11 @@
         const dc = window.Paginas.documentos.resumo();
         const maxImovel = Math.max(c.sac.imovel, c.price.imovel);
         raiz.querySelector("#topo").innerHTML = `<div class="kpi-row">
-          ${kpi({ rotulo: "Parcela máxima", valor: c.renda ? brl(c.parcela) : "—", sub: pct(c.R.limiteRenda, 0) + " da renda bruta", fracao: c.renda ? c.R.limiteRenda : 0 })}
-          ${kpi({ rotulo: "Faixa do programa", valor: c.renda ? (c.faixa ? c.faixa.nome : "Fora do programa") : "—", sub: c.faixa ? "Imóvel até " + brl0(c.faixa.teto) : "Informe a renda", fracao: c.renda ? c.renda / 13000 : 0, centro: c.faixa ? c.faixa.id : "—" })}
-          ${kpi({ rotulo: "Financiamento (SAC)", valor: c.renda ? brl0(c.sac.fin) : "—", sub: c.renda ? `${pct(c.taxa, 2)} ao ano · ${c.prazo} meses` : "Estimativa", fracao: c.price.fin ? c.sac.fin / c.price.fin : 0, centro: "SAC", cor: "var(--vi)" })}
-          ${kpi({ rotulo: "Checklist do imóvel", valor: `${ck.ok} de ${ck.total}`, sub: ck.problemas ? ck.problemas + " com problema" : ck.nome, fracao: ck.total ? ck.ok / ck.total : 0, cor: ck.problemas ? "var(--down)" : "var(--up)" })}
-          ${kpi({ rotulo: "Documentos", valor: `${dc.ok} de ${dc.total}`, sub: dc.nome, fracao: dc.total ? dc.ok / dc.total : 0, cor: "var(--acc)" })}
+          ${kpi({ rotulo: "💳 Parcela máxima", valor: c.renda ? brl(c.parcela) : "—", sub: pct(c.R.limiteRenda, 0) + " da renda bruta", fracao: c.renda ? c.R.limiteRenda : 0 })}
+          ${kpi({ rotulo: "🏛️ Faixa do programa", valor: c.renda ? (c.faixa ? c.faixa.nome : "Fora do programa") : "—", sub: c.faixa ? "Imóvel até " + brl0(c.faixa.teto) : "Informe a renda", fracao: c.renda ? c.renda / 13000 : 0, centro: c.faixa ? c.faixa.id : "—" })}
+          ${kpi({ rotulo: "🏦 Financiamento (SAC)", valor: c.renda ? brl0(c.sac.fin) : "—", sub: c.renda ? `${pct(c.taxa, 2)} ao ano · ${c.prazo} meses` : "Estimativa", fracao: c.price.fin ? c.sac.fin / c.price.fin : 0, centro: "SAC", cor: "var(--vi)" })}
+          ${kpi({ rotulo: "✅ Checklist do imóvel", valor: `${ck.ok} de ${ck.total}`, sub: ck.problemas ? ck.problemas + " com problema" : ck.nome, fracao: ck.total ? ck.ok / ck.total : 0, cor: ck.problemas ? "var(--down)" : "var(--up)" })}
+          ${kpi({ rotulo: "📂 Documentos", valor: `${dc.ok} de ${dc.total}`, sub: dc.nome, fracao: dc.total ? dc.ok / dc.total : 0, cor: "var(--acc)" })}
         </div>`;
 
         let corpo;
@@ -77,13 +77,17 @@
           } else avisos.push(["aviso", "Preencha as despesas", "Só assim dá para saber se a parcela cabe de verdade no seu mês."]);
           corpo += alertas(avisos);
         }
-        raiz.querySelector("#quanto").innerHTML = card("Quanto posso comprar", corpo, { sub: "Estimativa: quem define o valor é a análise do banco", pad: false });
+        raiz.querySelector("#quanto").innerHTML = card("💰 Quanto posso comprar", corpo, { sub: "Estimativa: quem define o valor é a análise do banco", pad: false });
 
         const lista = window.Paginas.checklist.pendenciasCriticas();
-        raiz.querySelector("#atencao").innerHTML = card("Atenção antes de assinar", lista.length
+        const pq = window.Paginas.pesquisa.resumo();
+        const pesq = pq.faltam.length
+          ? alertas([["aviso", `${pq.faltam.length} pesquisas essenciais pendentes`, "Crédito, matrícula, vendedor e custos: confira antes de dar sinal."]]) + `<p class="mais"><a href="#pesquisa">Abrir Antes de comprar →</a></p>`
+          : "";
+        raiz.querySelector("#atencao").innerHTML = card("🚨 Atenção antes de assinar", pesq + (lista.length
           ? alertas(lista.slice(0, 6).map((x) => [x.problema ? "perigo" : "aviso", x.texto, x.problema ? "Marcado com problema em " + x.nome : "Item essencial ainda pendente em " + x.nome]))
             + `<p class="mais"><a href="#checklist">Abrir o checklist (${lista.length} itens essenciais)</a></p>`
-          : alertas([["sucesso", "Nenhum item essencial pendente", "Mesmo assim, leia o contrato com calma antes de assinar."]]), { sub: "Itens essenciais", pad: false });
+          : alertas([["sucesso", "Nenhum item essencial pendente", "Mesmo assim, leia o contrato com calma antes de assinar."]])), { sub: "Itens essenciais", pad: false });
       };
       ligar(raiz, p, atualizar);
       atualizar();

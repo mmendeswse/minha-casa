@@ -20,7 +20,7 @@
           ${fontes("itbi", "cidades")}`, { sub: "Troque pelos valores que o banco informar" })}</div>
         <div class="c5">${card("Seus dados", `
           <p>Tudo fica guardado <b>somente neste navegador</b>. Nada é enviado para a internet.</p>
-          <p class="nota">Limpar o navegador apaga os dados. Faça backup. O arquivo contém suas informações: guarde em local seguro e nunca o publique.</p>
+          <p class="nota">Limpar o navegador apaga os dados. Faça backup. 📷 Fotos e vídeos não entram no arquivo de backup: guarde os originais no celular. O arquivo contém suas informações: guarde em local seguro e nunca o publique.</p>
           <div class="botoes"><button class="btn primario" id="exportar">Baixar backup</button><button class="btn" id="importar">Restaurar backup</button><button class="btn perigo" id="apagar">Apagar tudo</button></div>
           <input type="file" id="arquivo" accept="application/json,.json" hidden>`)}</div></div>`;
       ligar(raiz, u);
@@ -45,8 +45,8 @@
         }).catch(() => aviso("Este arquivo não é um backup do Minha Casa"));
         arq.value = "";
       };
-      raiz.querySelector("#apagar").onclick = () => modal("Apagar tudo", "<p>Perfil, imóveis, checklists, documentos e ajustes serão apagados deste aparelho. Não dá para desfazer.</p>", {
-        ok: "Apagar tudo", perigo: true, aoSalvar() { Loja.limpar(); window.App.escolher("geral"); window.App.desenhar(); aviso("Dados apagados"); }
+      raiz.querySelector("#apagar").onclick = () => modal("Apagar tudo", "<p>Perfil, imóveis, construtoras, fotos, vídeos, checklists, documentos e ajustes serão apagados deste aparelho. Não dá para desfazer.</p>", {
+        ok: "Apagar tudo", perigo: true, aoSalvar() { Loja.limpar(); if (window.Midia) window.Midia.apagarTudo(); window.App.escolher("geral"); window.App.desenhar(); aviso("Dados apagados"); }
       });
     }
   };

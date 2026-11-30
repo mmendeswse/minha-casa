@@ -1,0 +1,41 @@
+# Faz o merge automático dos PRs abertos pelo Claude (branches claude/...)
+# quando os testes passam, sem precisar aprovar no GitHub.
+name: Auto-merge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  testar-e-mesclar:
+    if: startsWith(github.head_ref, 'claude/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Testes
+        run: |
+          node testes/calculos.test.js
+          for f in js/*.js js/paginas/*.js sw.js; do node --check "$f"; done
+
+      - name: Merge na main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$(gh pr view "$PR" --json isDraft -q .isDraft)" = "true" ]; then gh pr ready "$PR"; fi
+          gh pr merge "$PR" --merge

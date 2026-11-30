@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070D14">
@@ -24,8 +24,10 @@
   </a>
   <nav class="nav" id="navPrincipal" aria-label="Guias">
       <a href="#inicio"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.2"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.2"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.2"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.2"/></svg>Início</a>
+      <a href="#pesquisa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5L17 17"/></svg>Antes de comprar</a>
       <a href="#simulador"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 6h6M7 10h.1M10 10h.1M13 10h.1M7 14h.1M10 14h.1M13 14h.1"/></svg>Simulador</a>
       <a href="#imoveis"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l7-6 7 6"/><path d="M5 8.5V17h10V8.5"/><path d="M8.5 17v-4.5h3V17"/></svg>Imóveis</a>
+      <a href="#construtoras"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5V7l5-3v13.5M8 17.5V9l6-3v11.5M14 17.5V10l3 1.5v6M2 17.5h16"/></svg>Construtoras</a>
       <a href="#calculadoras"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l4.5-4.5L11 12l6-6"/><path d="M13 6h4v4"/></svg>Calculadoras</a>
       <a href="#mcmv"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l6 2.5v5c0 4-3 6.5-6 7.5-3-1-6-3.500-6-7.5V5z"/><path d="M7.5 10l2 2 3.500-4"/></svg>MCMV</a>
       <a href="#checklist"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l1.500 1.500L7 4M3 11l1.500 1.500L7 10M3 16h1M10 5h7M10 11h7M10 16h7"/></svg>Checklist</a>
@@ -48,9 +50,12 @@
 <script src="js/calculos.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/base.js"></script>
+<script src="js/midia.js"></script>
 <script src="js/paginas/inicio.js"></script>
+<script src="js/paginas/pesquisa.js"></script>
 <script src="js/paginas/simulador.js"></script>
 <script src="js/paginas/imoveis.js"></script>
+<script src="js/paginas/construtoras.js"></script>
 <script src="js/paginas/calculadoras.js"></script>
 <script src="js/paginas/mcmv.js"></script>
 <script src="js/paginas/checklist.js"></script>

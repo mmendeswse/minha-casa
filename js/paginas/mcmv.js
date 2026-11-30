@@ -19,14 +19,14 @@
     titulo: "Minha Casa, Minha Vida",
     montar(raiz) {
       const m = Loja.e.mcmv, p = Loja.e.perfil, R = regras();
-      raiz.innerHTML = `<div class="grid"><div class="c7">${card("Posso participar?", `
+      raiz.innerHTML = `<div class="grid"><div class="c7">${card("🏛️ Posso participar?", `
           <div class="par">${campo({ id: "renda", rotulo: "Renda familiar bruta (R$)", valor: p.renda })}${campo({ id: "preco", rotulo: "Preço do imóvel desejado (R$)", valor: m.preco || "" })}</div>
           ${PERGUNTAS.map(([id, q]) => `<fieldset class="pergunta"><legend>${esc(q)}</legend><div class="abas">${[["sim", "Sim"], ["nao", "Não"]].map(([v, t]) => `<button type="button" data-q="${id}" data-v="${v}" class="${m[id] === v ? "ativo" : ""}" aria-pressed="${m[id] === v}">${t}</button>`).join("")}</div></fieldset>`).join("")}`, { sub: "Triagem inicial; quem decide é o agente financeiro" })}</div>
           <div class="c5" id="resultado"></div></div>
-        ${card("Faixas de renda em 2026 (área urbana)", tabela(["Faixa", "Renda familiar mensal", "Juros", "Subsídio", "Valor do imóvel"],
+        ${card("💵 Faixas de renda em 2026 (área urbana)", tabela(["Faixa", "Renda familiar mensal", "Juros", "Subsídio", "Valor do imóvel"],
           R.faixas.map((f) => [f.nome, f.renda, f.juros, f.subsidio, f.teto !== D.REGRAS.faixas.find((x) => x.id === f.id).teto ? "Até " + brl0(f.teto) + " (ajustado por você)" : f.tetoTxt])) + fontes("portaria", "cidades", "juros"), { sub: "Limites de renda da Portaria MCID 333/2026. Juros e tetos vieram de fontes secundárias: confirme", pad: false })}
         <div class="espaco"></div>
-        <div class="grid"><div class="c6">${card("Regras que você precisa saber", `<ul class="lista">
+        <div class="grid"><div class="c6">${card("📌 Regras que você precisa saber", `<ul class="lista">
             <li>Prazo de até 420 meses; idade mais prazo não passam de 80 anos e 6 meses.</li>
             <li>A parcela costuma ser limitada a 30% da renda bruta.</li>
             <li>Imóvel novo: financiamento de até 80% do valor. Usado: pode ser menor; as fontes divergem para Sul e Sudeste.</li>
@@ -38,7 +38,7 @@
             <li>Não há taxa de inscrição. Quem cobrar para “furar a fila” está aplicando golpe.</li>
             <li>Quem mora com os pais: confirme no banco se a renda considerada é a de quem assina ou a de todos da casa.</li></ul>
             ${fontes("lei14620", "faq", "caixaFaq", "usado")}`)}</div>
-          <div class="c6">${card("Unidades HIS e HMP (cidade de São Paulo)", tabela(["Categoria", "Renda familiar até", "Preço até"], D.HIS) + `<div class="pad2"><ul class="lista">
+          <div class="c6">${card("🏙️ Unidades HIS e HMP (cidade de São Paulo)", tabela(["Categoria", "Renda familiar até", "Preço até"], D.HIS) + `<div class="pad2"><ul class="lista">
             <li>São categorias municipais, diferentes das faixas do programa federal.</li>
             <li>Há controle de renda na compra e restrições de revenda e aluguel por anos, inclusive para temporada.</li>
             <li>Peça a categoria da unidade por escrito e confira na matrícula.</li>
@@ -65,7 +65,7 @@
         if (faltam) av.unshift(["info", `Faltam ${faltam} resposta(s)`, "Responda tudo para fechar a triagem."]);
         else if (!impede && f) av.unshift(["sucesso", "Nenhum impedimento nas respostas", "Leve os documentos ao banco para a análise oficial."]);
         else if (impede) av.unshift(["perigo", "Há impedimento", "Veja os motivos abaixo e confirme se alguma exceção se aplica."]);
-        raiz.querySelector("#resultado").innerHTML = card("Resultado da triagem", alertas(av), { pad: false });
+        raiz.querySelector("#resultado").innerHTML = card("📊 Resultado da triagem", alertas(av), { pad: false });
       };
       ligar(raiz, m, avaliar);
       // a renda pertence ao perfil

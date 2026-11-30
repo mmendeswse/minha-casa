@@ -9,7 +9,9 @@
     perfil: { renda: "", liquida: "", despesas: "", idade: "", dinheiro: "", fgts: "", guarda: "", cotista: false, norte: false },
     sim: { tipo: "apto", situacao: "novo", preco: "", entrada: "", fgts: "", subsidio: "", taxa: "", prazo: "", seguro: "", extra: "", sistema: "SAC" },
     imoveis: [],
+    construtoras: [],
     checks: {},
+    pesquisa: {},
     docs: {},
     contrato: {},
     mcmv: {},
@@ -25,8 +27,8 @@
     if (!objeto(bruto)) return base;
     for (const k of Object.keys(base)) {
       if (k === "versao") continue;
-      if (k === "imoveis") {
-        if (Array.isArray(bruto.imoveis)) base.imoveis = bruto.imoveis.filter(objeto)
+      if (k === "imoveis" || k === "construtoras") {
+        if (Array.isArray(bruto[k])) base[k] = bruto[k].filter(objeto)
           .map((i) => ({ ...i, id: /^[\w-]{1,40}$/.test(i.id) ? i.id : novoId() }));
       } else if (objeto(bruto[k])) base[k] = { ...base[k], ...bruto[k] };
     }
@@ -129,7 +131,7 @@
     return `<div class="kpi"><div class="kpi-rotulo">${esc(rotulo)}</div><div class="kpi-corpo"><div class="kpi-info">
       <div class="kpi-valor">${esc(valor)}</div><div class="kpi-sub">${esc(sub)}</div></div>${anel}</div></div>`;
   }
-  const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "!", aviso: "!", sucesso: "✓", info: "i" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
+  const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "🚨", aviso: "⚠️", sucesso: "✅", info: "💡" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
   const alertas = (lista) => (lista.length ? `<div class="alertas-lista">${lista.map((a) => alerta(...a)).join("")}</div>` : "");
   const kv = (linhas) => linhas.map(([a, b, c]) => `<div class="kv"><span>${esc(a)}</span><b class="${c || ""}">${esc(b)}</b></div>`).join("");
   function tabela(cabecalho, linhas) {
@@ -140,17 +142,17 @@
 
   /* ---------- janela e avisos ---------- */
   let focoAnterior = null;
-  function modal(titulo, corpo, { ok = "Salvar", aoSalvar, perigo = false } = {}) {
+  function modal(titulo, corpo, { ok = "Salvar", aoSalvar, perigo = false, soFechar = false } = {}) {
     const m = document.getElementById("modal"), s = document.getElementById("scrim");
     focoAnterior = document.activeElement;
     m.innerHTML = `<h3 id="modalTitulo">${esc(titulo)}</h3><div>${corpo}</div><div class="modal-acoes">
-      <button type="button" class="btn" data-fechar>Cancelar</button>
+      <button type="button" class="btn" data-fechar${soFechar ? " hidden" : ""}>Cancelar</button>
       <button type="button" class="btn ${perigo ? "perigo" : "primario"} salvar" data-ok>${esc(ok)}</button></div>`;
     m.classList.add("on"); s.classList.add("on");
     m.querySelector("[data-fechar]").onclick = fechar;
     s.onclick = fechar;
     m.querySelector("[data-ok]").onclick = () => { if (!aoSalvar || aoSalvar(m) !== false) fechar(); };
-    const primeiro = m.querySelector("input,select,textarea,[data-fechar]");
+    const primeiro = m.querySelector("input,select,textarea,[data-fechar]:not([hidden]),[data-ok]");
     if (primeiro) primeiro.focus();
     return m;
   }

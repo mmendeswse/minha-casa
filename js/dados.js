@@ -44,6 +44,12 @@
     itbi: ["Prefeitura de São Paulo: ITBI", "https://prefeitura.sp.gov.br/fazenda/w/servicos/itbi/2517"],
     his: ["HIS e HMP em São Paulo (site privado)", "https://www.financiecerto.com.br/aprenda/his-hmp-o-que-sao-quem-pode-comprar"],
     golpes: ["Castan: sinais de golpe imobiliário (blog privado)", "https://castan.com.br/blog/quero-vender-2/golpes-imobiliarios/"],
+    registrato: ["Banco Central: Registrato", "https://www.bcb.gov.br/meubc/registrato"],
+    lei9514: ["Lei 9.514/1997 (alienação fiduciária)", "https://www.planalto.gov.br/ccivil_03/leis/l9514.htm"],
+    lei6015: ["Lei 6.015/1973, art. 290 (desconto no cartório)", "https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm"],
+    lei13097: ["Lei 13.097/2015 (concentração na matrícula)", "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13097.htm"],
+    cc: ["Código Civil (arts. 618, 1.245 e 1.647)", "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm"],
+    cdc: ["Código de Defesa do Consumidor (art. 26)", "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm"],
     crecipb: ["Creci-PB: golpes recorrentes", "https://creci-pb.gov.br/creci-pb-alerta-para-golpes-recorrentes-no-mercado-imobiliario-paraibano/"]
   };
 
@@ -60,21 +66,21 @@
   // Checklist do imóvel. Filtro: palavras separadas por espaço = "ou"; "&" exige os dois grupos; vazio = todos.
   // Cada item: [id, texto, como verificar, tipos, crítico]
   const CHECKLIST = [
-    ["Meu bolso", [
+    ["💰 Meu bolso", [
       ["b1", "Simulação feita por você no banco", "Valor aprovado, prazo, juros, CET, primeira e última parcela", "", 1],
       ["b2", "Parcela cabe no orçamento", "Banco, condomínio, IPTU, contas da casa e manutenção", "", 1],
       ["b3", "Reserva de emergência separada", "Sugestão: 6 meses de despesas, fora a entrada", ""],
       ["b4", "Custos de compra reservados", "ITBI, cartório, avaliação, mudança, móveis e reparos", ""],
       ["b5", "Plano para perda de renda", "Leia a cobertura do seguro e tenha reserva", ""]
     ]],
-    ["Vendedor, corretor e empresa", [
+    ["🤝 Vendedor, corretor e empresa", [
       ["v1", "CRECI do corretor e da imobiliária ativo", "Consulte no Creci do estado", "", 1],
       ["v2", "Vendedor é o dono que está na matrícula", "Compare nome e CPF ou CNPJ; procuração exige confirmação no cartório", "", 1],
       ["v3", "Certidões do vendedor", "Cível, fiscal, trabalhista e protestos", "usado", 1],
       ["v4", "Construtora pesquisada", "CNPJ, processos, reclamações e obras já entregues", "novo planta"],
       ["v5", "Pagamentos em nome correto", "Titular da conta igual ao dono ou ao CNPJ do contrato", "", 1]
     ]],
-    ["Documentação do imóvel", [
+    ["📜 Documentação do imóvel", [
       ["d1", "Matrícula atualizada (inteiro teor)", "Cartório de Registro de Imóveis ou RI Digital", "", 1],
       ["d2", "Sem hipoteca, penhora, usufruto ou outro ônus", "Certidão de ônus reais e ações", "", 1],
       ["d3", "Construção averbada e igual à matrícula", "Área construída, cômodos e ampliações regularizados", "usado novo", 1],
@@ -84,7 +90,7 @@
       ["d7", "Contas de água e luz em dia", "Peça os comprovantes recentes", "usado"],
       ["d8", "Terreno regular e urbano", "Sem invasão, área de risco ou loteamento irregular", "casa", 1]
     ]],
-    ["Empreendimento e obra", [
+    ["🏗️ Empreendimento e obra", [
       ["e1", "Registro de incorporação na matrícula", "O número e o cartório devem aparecer no anúncio e no contrato", "planta", 1],
       ["e2", "Patrimônio de afetação", "Confira a averbação; ele altera as regras do distrato", "planta"],
       ["e3", "Hipoteca da obra e regra de liberação", "Peça por escrito como sua unidade será liberada", "planta", 1],
@@ -94,7 +100,7 @@
       ["e7", "Data de entrega e tolerância", "Data certa e até 180 dias destacados no contrato", "planta", 1],
       ["e8", "Categoria HIS ou HMP (São Paulo)", "Peça por escrito; há limite de renda, preço, revenda e aluguel", "planta novo"]
     ]],
-    ["Casa: estrutura e terreno", [
+    ["🏡 Casa: estrutura e terreno", [
       ["c1", "Telhado, calhas e forro", "Goteiras, manchas, madeira com cupim", "casa", 1],
       ["c2", "Rachaduras e recalque", "Fissuras inclinadas, piso afundado, portas travando", "casa", 1],
       ["c3", "Umidade e infiltração", "Rodapés, paredes de divisa, cheiro de mofo", "casa", 1],
@@ -102,14 +108,14 @@
       ["c5", "Muros, divisas e vizinhos", "Medidas do terreno e construções sobre a divisa", "casa"],
       ["c6", "Risco da região", "Enchente, deslizamento e área de proteção; consulte a Defesa Civil", "casa", 1]
     ]],
-    ["Apartamento e condomínio", [
+    ["🏢 Apartamento e condomínio", [
       ["a1", "Unidade, andar e final no contrato", "Torre, número e posição", "apto", 1],
       ["a2", "Condomínio: valor e obras previstas", "Peça boletos, atas e convenção", "apto", 1],
       ["a3", "Vaga de garagem", "Existe, está na matrícula e quanto custa", "apto"],
       ["a4", "Elevadores, áreas comuns e fachada", "Conservação, vistoria e fundo de reserva", "apto&usado novo"],
       ["a5", "Varanda ou terraço", "Existe na sua unidade, é coberto e está no preço", "apto"]
     ]],
-    ["Vistoria e localização", [
+    ["🔦 Vistoria e localização", [
       ["l1", "Elétrica", "Quadro, disjuntores, tomadas, chuveiro e aterramento", "usado novo", 1],
       ["l2", "Hidráulica", "Torneiras, descargas, ralos, pressão e registro", "usado novo", 1],
       ["l3", "Metragem e planta", "Meça os cômodos e teste se os móveis cabem", ""],
@@ -122,44 +128,44 @@
 
   // Documentos. quando: comprador, fgts, casado, vendedorPF, vendedorPJ, imovel, planta, assinatura
   const DOCUMENTOS = [
-    ["Comprador", "comprador", [
+    ["🙋 Comprador", "comprador", [
       ["c1", "Documento oficial com foto"], ["c2", "CPF regular"], ["c3", "Comprovante de renda atualizado"],
       ["c4", "Comprovante de residência recente"], ["c5", "Comprovante de estado civil"],
       ["c6", "Declaração do Imposto de Renda e recibo, ou comprovação de isenção"], ["c7", "Extratos bancários, se o banco pedir"],
       ["c8", "Documentos de quem vai somar renda ou do cônjuge"]
     ]],
-    ["Se usar FGTS", "fgts", [["f1", "Carteira de trabalho"], ["f2", "Extrato do FGTS"], ["f3", "Declaração do Imposto de Renda e recibo"]]],
-    ["Vendedor pessoa física", "vendedorPF", [
+    ["💼 Se usar FGTS", "fgts", [["f1", "Carteira de trabalho"], ["f2", "Extrato do FGTS"], ["f3", "Declaração do Imposto de Renda e recibo"]]],
+    ["👤 Vendedor pessoa física", "vendedorPF", [
       ["s1", "Documento com foto e CPF"], ["s2", "Comprovante de residência"], ["s3", "Estado civil e pacto antenupcial, se houver"],
       ["s4", "Certidões cíveis, fiscais, trabalhistas e de protesto"], ["s5", "Procuração pública atualizada, se alguém assinar por ele"]
     ]],
-    ["Construtora ou vendedor empresa", "vendedorPJ", [
+    ["🏢 Construtora ou vendedor empresa", "vendedorPJ", [
       ["j1", "Cartão CNPJ e contrato social"], ["j2", "Certidão da Junta Comercial e poderes de quem assina"],
       ["j3", "Certidões negativas (federal, estadual, municipal, trabalhista, FGTS)"], ["j4", "Certidões de processos"]
     ]],
-    ["Imóvel", "imovel", [
+    ["🏠 Imóvel", "imovel", [
       ["i1", "Certidão de inteiro teor da matrícula"], ["i2", "Certidão de ônus reais, se necessário"], ["i3", "IPTU e certidão negativa de débitos"],
       ["i4", "Habite-se ou regularidade da construção"], ["i5", "Declaração de quitação do condomínio"]
     ]],
-    ["Imóvel na planta", "planta", [
+    ["📐 Imóvel na planta", "planta", [
       ["p0", "Matrícula atualizada do terreno"], ["p1", "Memorial de incorporação registrado"], ["p2", "Alvarás de aprovação e execução"], ["p3", "Memorial descritivo"],
       ["p4", "Planta da unidade e do andar, com o norte"], ["p5", "Comprovação de patrimônio de afetação"], ["p6", "Tabela de preços e fluxo de pagamento assinados"]
     ]],
-    ["Assinatura e depois", "assinatura", [
+    ["✍️ Assinatura e depois", "assinatura", [
       ["x1", "Minuta do contrato lida antes de assinar"], ["x2", "Contrato assinado com todos os anexos"], ["x3", "Guia e comprovante do ITBI"],
       ["x4", "Matrícula registrada em seu nome"], ["x5", "Boletos e comprovantes de pagamento"], ["x6", "Termo de vistoria e entrega das chaves"], ["x7", "Manual do proprietário e garantias"]
     ]]
   ];
 
   const CONTRATO = [
-    ["Quadro-resumo (imóvel na planta)", "Obrigatório no início do contrato. Se faltar item, há 30 dias para corrigir; sem correção, o comprador pode rescindir.", [
+    ["📋 Quadro-resumo (imóvel na planta)", "Obrigatório no início do contrato. Se faltar item, há 30 dias para corrigir; sem correção, o comprador pode rescindir.", [
       ["q1", "Preço total do imóvel"], ["q2", "Entrada: valor, forma de pagamento e percentual"], ["q3", "Corretagem: valor, condições e quem recebe"],
       ["q4", "Parcelas com valores e vencimentos"], ["q5", "Índices de correção e período de cada um"], ["q6", "Distrato: penalidades e prazos de devolução em negrito, com sua assinatura específica"],
       ["q7", "Juros, período de incidência e sistema de amortização"], ["q8", "Direito de arrependimento de 7 dias (venda em estande ou fora da sede)"],
       ["q9", "Prazo para quitar depois do habite-se"], ["q10", "Ônus sobre o imóvel, como a garantia do financiamento da obra"],
       ["q11", "Registro da incorporação, matrícula e cartório"], ["q12", "Data final do habite-se e efeitos do atraso"]
     ]],
-    ["Cláusulas em qualquer compra", "Peça tudo por escrito antes de pagar.", [
+    ["📑 Cláusulas em qualquer compra", "Peça tudo por escrito antes de pagar.", [
       ["k1", "Identificação completa de comprador e vendedor"], ["k2", "Descrição do imóvel igual à matrícula"], ["k3", "Preço, sinal, FGTS, financiamento e datas"],
       ["k4", "O que acontece se o banco negar ou liberar menos"], ["k5", "Natureza do sinal e regra de devolução"], ["k6", "Prazo e condições para entregar as chaves"],
       ["k7", "Quem paga dívidas anteriores, ITBI, cartório e corretagem"], ["k8", "Multas iguais para os dois lados"], ["k9", "Lista de móveis e itens que ficam no imóvel"],
@@ -178,49 +184,108 @@
   ];
 
   const LEIS_UTEIS = [
-    ["Atraso na obra", "A tolerância é de até 180 dias, se destacada. Depois disso você pode cancelar e receber o que pagou mais a multa, em até 60 dias, ou manter o contrato e receber 1% do valor pago por mês de atraso."],
-    ["Distrato por sua iniciativa", "Pode haver retenção da corretagem e de até 25% do que foi pago; com patrimônio de afetação, até 50%. Se a unidade já esteve à sua disposição, também podem ser descontados impostos, condomínio, fruição de 0,5% sobre o valor atualizado do contrato (proporcional ao período) e encargos previstos."],
-    ["Devolução no distrato", "Com patrimônio de afetação, até 30 dias após o habite-se. Sem ele, após 180 dias do distrato. Se a unidade for revendida antes, até 30 dias da revenda."],
-    ["Arrependimento", "Compra em estande ou fora da sede: 7 dias, com carta registrada com aviso de recebimento. Devolve tudo, inclusive a corretagem."],
-    ["Juros de obra (programa habitacional)", "Pelo Tema 996 do STJ, não podem ser cobrados depois do prazo de entrega, já contada a tolerância. No atraso, a correção do saldo troca o INCC pelo IPCA e há indenização pelo valor de um aluguel."],
-    ["Registro", "A propriedade só passa para o seu nome com o registro na matrícula. Contrato guardado na gaveta não basta."],
-    ["Sinal", "O contrato deve dizer o que acontece com o sinal se uma das partes desistir. Não pague sem documento assinado."]
+    ["⏰ Atraso na obra", "A tolerância é de até 180 dias, se destacada. Depois disso você pode cancelar e receber o que pagou mais a multa, em até 60 dias, ou manter o contrato e receber 1% do valor pago por mês de atraso."],
+    ["↩️ Distrato por sua iniciativa", "Pode haver retenção da corretagem e de até 25% do que foi pago; com patrimônio de afetação, até 50%. Se a unidade já esteve à sua disposição, também podem ser descontados impostos, condomínio, fruição de 0,5% sobre o valor atualizado do contrato (proporcional ao período) e encargos previstos."],
+    ["💸 Devolução no distrato", "Com patrimônio de afetação, até 30 dias após o habite-se. Sem ele, após 180 dias do distrato. Se a unidade for revendida antes, até 30 dias da revenda."],
+    ["🔙 Arrependimento (7 dias)", "Compra em estande ou fora da sede: 7 dias, com carta registrada com aviso de recebimento. Devolve tudo, inclusive a corretagem."],
+    ["🏗️ Juros de obra (programa habitacional)", "Pelo Tema 996 do STJ, não podem ser cobrados depois do prazo de entrega, já contada a tolerância. No atraso, a correção do saldo troca o INCC pelo IPCA e há indenização pelo valor de um aluguel."],
+    ["🖋️ Registro", "A propriedade só passa para o seu nome com o registro na matrícula. Contrato guardado na gaveta não basta."],
+    ["🪙 Sinal", "O contrato deve dizer o que acontece com o sinal se uma das partes desistir. Não pague sem documento assinado."]
+  ];
+
+
+  // Pesquisas antes de comprar. Cada item: [id, emoji, o que fazer, por quê / como, essencial]
+  const PESQUISA = [
+    ["💰", "Seu dinheiro e seu crédito", [
+      ["p1", "📊", "Consulte suas dívidas no Registrato", "Gratuito, no site do Banco Central. Mostra empréstimos, cartões e chaves PIX no seu CPF: o banco vê o mesmo.", 1],
+      ["p2", "🧾", "Nome limpo e score conferidos", "Restrição no CPF costuma barrar o crédito. Negocie dívidas antes de pedir o financiamento.", 1],
+      ["p3", "🧮", "Comprometimento real da renda", "Parcela + condomínio + IPTU + contas novas. Tente ficar abaixo de 30% da renda líquida, não só da bruta.", 1],
+      ["p4", "🛟", "Reserva de emergência fora da entrada", "Sugestão: 6 meses de despesas. Sem reserva, um imprevisto vira atraso e juros de mora.", 0],
+      ["p5", "🏷️", "Custos extras somados (cerca de 4% a 6% do preço)", "ITBI, escritura, registro, avaliação do banco, mudança, móveis e pequenos reparos.", 1]
+    ]],
+    ["🏦", "Banco e financiamento", [
+      ["p6", "⚖️", "Simulação em pelo menos 3 bancos", "Compare pelo CET (Custo Efetivo Total), não só pela taxa de juros. Peça a simulação por escrito.", 1],
+      ["p7", "🛡️", "Seguros MIP e DFI: compare e escolha", "São obrigatórios, mas você pode escolher a seguradora (Súmula 473 do STJ). Exigir a do banco é venda casada.", 1],
+      ["p8", "📉", "SAC x Price decidido com números", "SAC começa mais caro e paga menos juros no total. Price tem parcela fixa e custa mais no fim.", 0],
+      ["p9", "🔁", "Saiba que existe portabilidade", "Depois de assinar você pode levar a dívida para outro banco com juros menores. O banco não cobra tarifa; pode haver custo de cartório.", 0],
+      ["p10", "⏳", "Crédito aprovado ANTES do sinal", "Peça a carta de crédito ou aprovação. Se pagar sinal antes, o contrato deve prever devolução se o banco negar.", 1],
+      ["p11", "🏠", "Entenda a alienação fiduciária", "O imóvel fica em garantia do banco até quitar. Com atraso e notificação sem pagamento em 15 dias, o banco pode ficar com o imóvel e levá-lo a leilão sem ação judicial (Lei 9.514/1997).", 1]
+    ]],
+    ["📜", "Documentos e vendedor", [
+      ["p12", "📄", "Matrícula atualizada (até 30 dias)", "Mostra dono, área, dívidas e ônus. Pela Lei 13.097/2015 o que vale contra você precisa estar na matrícula: leia tudo.", 1],
+      ["p13", "👤", "Vendedor = dono da matrícula", "Confira nome e CPF/CNPJ. Se o vendedor for casado, o cônjuge também assina (art. 1.647 do Código Civil).", 1],
+      ["p14", "🔍", "Certidões do vendedor (cível, trabalhista, protesto, federal)", "Dívidas e processos podem levar à anulação da venda por fraude contra credores.", 1],
+      ["p15", "⚰️", "Imóvel de herança (inventário) ou divórcio", "Sem inventário ou partilha concluídos não há como registrar. Exija formal de partilha ou alvará judicial.", 1],
+      ["p16", "🔨", "Imóvel de leilão ou ocupado", "Pode ter morador, dívidas de IPTU e condomínio e processo para desocupar. Leia o edital inteiro antes de dar lance.", 0],
+      ["p17", "🏢", "Construtora pesquisada a fundo", "CNPJ, processos no Tribunal de Justiça, Reclame Aqui, Consumidor.gov e visita a obras já entregues.", 1]
+    ]],
+    ["🏗️", "Imóvel e região", [
+      ["p18", "🏷️", "Preço comparado com a região", "Veja 5 a 10 anúncios parecidos e o valor venal no IPTU. O banco só financia sobre o menor valor entre preço e avaliação.", 1],
+      ["p19", "🗺️", "Zoneamento e planos da prefeitura", "Obras, viadutos, prédios previstos ou área de proteção podem mudar o bairro. Consulte o mapa da prefeitura.", 0],
+      ["p20", "🌧️", "Risco de enchente e deslizamento", "Pergunte a vizinhos, veja notícias e consulte a Defesa Civil. Visite em dia de chuva se puder.", 1],
+      ["p21", "🕐", "Visitas em horários diferentes", "Manhã, noite e fim de semana: barulho, trânsito, iluminação e segurança mudam muito.", 0],
+      ["p22", "👷", "Vistoria com engenheiro ou arquiteto", "Custa pouco perto de um problema de estrutura, telhado ou infiltração. Peça laudo por escrito.", 1],
+      ["p23", "🧾", "Condomínio: atas, boletos e obras previstas", "Ata de assembleia mostra brigas, inadimplência e taxas extras que vêm por aí.", 0]
+    ]],
+    ["⚖️", "Regras legais que protegem você", [
+      ["p24", "✍️", "Contrato registrado no cartório", "Só é dono quem registra (art. 1.245 do Código Civil). Contrato de gaveta não protege.", 1],
+      ["p25", "💸", "ITBI calculado sobre o valor da compra", "Pelo STJ (Tema 1.113), vale o valor declarado da compra; a prefeitura não pode impor um valor de referência maior sem processo.", 0],
+      ["p26", "🎟️", "Desconto de cartório no 1º imóvel", "Financiamento pelo SFH na primeira aquisição tem 50% de desconto em escritura e registro (Lei 6.015/1973, art. 290). Peça.", 0],
+      ["p27", "🔧", "Garantias contra defeitos", "Defeito aparente: 90 dias para reclamar; oculto: 90 dias depois de descoberto (CDC, art. 26). Solidez e segurança: a construtora responde por 5 anos (Código Civil, art. 618).", 0],
+      ["p28", "🚫", "Corretagem só com contrato claro", "Pode ser cobrada do comprador se estiver destacada antes da compra (STJ, Tema 938). Taxa SATI de assessoria é abusiva.", 0]
+    ]]
+  ];
+
+
+  // Roteiro para investigar a construtora. Cada item: [id, emoji, o que verificar, como / por quê, essencial]
+  const CONSTRUTORA_ROTEIRO = [
+    ["r1", "🪪", "CNPJ ativo e tempo de mercado", "Consulte o CNPJ na Receita: situação ativa, data de abertura e endereço real. Empresa nova com obra grande pede mais cuidado.", 1],
+    ["r2", "⚖️", "Processos por atraso, defeitos ou distrato", "Busque o nome e o CNPJ no Tribunal de Justiça e no Jusbrasil. Muitos processos iguais indicam problema recorrente.", 1],
+    ["r3", "🆘", "Recuperação judicial ou falência", "Pesquise \"nome + recuperação judicial\". É o maior risco de obra parada.", 1],
+    ["r4", "📣", "Reclamações e respostas", "Reclame Aqui e Consumidor.gov: veja nota, índice de solução e se os problemas se repetem (atraso, infiltração, chaves).", 1],
+    ["r5", "🏘️", "Obras entregues e moradores", "Visite um prédio já entregue e converse com moradores e síndico: prazo, acabamento e assistência técnica.", 1],
+    ["r6", "📰", "Notícias recentes", "Busque \"nome + atraso\", \"obra parada\", \"interdição\", \"Procon\". Veja datas: problema antigo e resolvido pesa menos.", 0],
+    ["r7", "📜", "Registro de incorporação e patrimônio de afetação", "Confira na matrícula do terreno. Patrimônio de afetação separa o dinheiro da sua obra das dívidas da empresa.", 1],
+    ["r8", "🏦", "Obra financiada por banco", "Se a Caixa ou outro banco financia a obra (plano associativo), ela passou por análise técnica e de risco: ponto positivo.", 0],
+    ["r9", "🏅", "Certificações (PBQP-H, ISO 9001)", "O PBQP-H é exigido para obras do programa habitacional. Peça o certificado e confira a validade.", 0],
+    ["r10", "🌐", "Site, domínio e redes sociais", "Domínio com poucos meses, sem CNPJ e endereço no site ou só WhatsApp são sinais de alerta.", 0],
+    ["r11", "👷", "Engenheiro responsável (CREA) e alvará", "O nome do responsável técnico e o número do alvará devem estar na placa da obra.", 0]
   ];
 
   const ETAPAS = [
-    ["1. Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
-    ["2. Simule no banco", "Faça a análise de crédito antes de se apaixonar por um imóvel."],
-    ["3. Escolha e compare", "Visite várias opções, em horários diferentes, e cadastre cada uma na guia Imóveis."],
-    ["4. Investigue", "Matrícula, certidões, vendedor, construtora e vistoria."],
-    ["5. Negocie por escrito", "Preço, prazos, o que fica no imóvel e o que acontece se o crédito for negado."],
-    ["6. Proposta e avaliação", "Envie os documentos. O banco avalia o imóvel e usa o menor valor entre preço e avaliação."],
-    ["7. Leia o contrato em casa", "Com calma e, se puder, com advogado escolhido por você."],
-    ["8. Assine e registre", "Pague ITBI e cartório e registre na matrícula."],
-    ["9. Receba as chaves", "Vistorie, anote defeitos por escrito e guarde manual e garantias."]
+    ["1. 💳 Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
+    ["2. 🏦 Simule em 3 bancos", "Compare o CET e aprove o crédito antes de se apaixonar por um imóvel."],
+    ["3. 🔎 Escolha e compare", "Visite várias opções, em horários diferentes, e cadastre cada uma na guia Imóveis."],
+    ["4. 🕵️ Investigue", "Matrícula, certidões, vendedor, construtora e vistoria."],
+    ["5. 🤝 Negocie por escrito", "Preço, prazos, o que fica no imóvel e o que acontece se o crédito for negado."],
+    ["6. 📨 Proposta e avaliação", "Envie os documentos. O banco avalia o imóvel e usa o menor valor entre preço e avaliação."],
+    ["7. 📖 Leia o contrato em casa", "Com calma e, se puder, com advogado escolhido por você."],
+    ["8. ✍️ Assine e registre", "Pague ITBI e cartório e registre na matrícula."],
+    ["9. 🔑 Receba as chaves", "Vistorie, anote defeitos por escrito e guarde manual e garantias."]
   ];
 
   const ERROS = [
-    ["Olhar só o valor da parcela", "Some juros, seguros, INCC, condomínio, IPTU e custos de cartório."],
-    ["Usar toda a economia na entrada", "Sem reserva, um imprevisto vira dívida."],
-    ["Pagar sinal antes de conferir documentos", "Documentos vêm antes do dinheiro."],
-    ["Confiar em promessa verbal", "O que não está no contrato é difícil de cobrar."],
-    ["Informar renda que não é real", "Pode anular o benefício e trazer problemas legais."],
-    ["Comprar na planta sem plano para o saldo", "O saldo é corrigido durante a obra e o banco pode liberar menos."],
-    ["Achar que pode alugar ou revender quando quiser", "Programas habitacionais e unidades HIS/HMP têm restrições."],
-    ["Dispensar a vistoria", "Defeito de estrutura, telhado ou infiltração custa caro."]
+    ["👀 Olhar só a parcela", "Some juros, seguros, INCC, condomínio, IPTU e custos de cartório."],
+    ["🪫 Usar toda a economia na entrada", "Sem reserva, um imprevisto vira dívida."],
+    ["💸 Pagar sinal antes dos documentos", "Documentos vêm antes do dinheiro."],
+    ["🗣️ Confiar em promessa verbal", "O que não está no contrato é difícil de cobrar."],
+    ["🚫 Informar renda que não é real", "Pode anular o benefício e trazer problemas legais."],
+    ["📐 Planta sem plano para o saldo", "O saldo é corrigido durante a obra e o banco pode liberar menos."],
+    ["🔒 Achar que pode alugar ou revender", "Programas habitacionais e unidades HIS/HMP têm restrições."],
+    ["🔦 Dispensar a vistoria", "Defeito de estrutura, telhado ou infiltração custa caro."]
   ];
 
   const GOLPES = [
-    ["Preço muito abaixo do mercado", "Compare com anúncios parecidos da região. Desconto sem explicação é alerta."],
-    ["Falso corretor", "Confira o CRECI no conselho do estado. Golpistas também usam números de corretores verdadeiros: ligue para a imobiliária por um número que você mesmo procurou."],
-    ["Sinal antes do contrato", "Taxa de reserva, de análise ou depósito urgente antes de assinar."],
-    ["PIX para terceiro", "O titular deve ser o dono da matrícula ou o CNPJ do contrato."],
-    ["Boleto adulterado", "Confira o beneficiário na tela do banco e confirme por telefone conhecido."],
-    ["Procuração falsa ou revogada", "Exija procuração pública recente e confirme no cartório que a emitiu."],
-    ["Venda do mesmo imóvel a várias pessoas", "Tire matrícula atualizada e registre seu contrato."],
-    ["Visita que nunca acontece", "Dono viajando, chave com terceiro ou só vídeo. Não pague sem entrar no imóvel."],
-    ["Documentos que \"chegam depois\"", "Matrícula velha, IPTU em outro nome ou construção sem regularização."],
-    ["Pressa artificial", "\"Última unidade\" ou \"a tabela muda hoje\". Espere pelo menos um dia."]
+    ["🏷️ Preço muito abaixo do mercado", "Compare com anúncios parecidos da região. Desconto sem explicação é alerta."],
+    ["🎭 Falso corretor", "Confira o CRECI no conselho do estado. Golpistas também usam números de corretores verdadeiros: ligue para a imobiliária por um número que você mesmo procurou."],
+    ["💰 Sinal antes do contrato", "Taxa de reserva, de análise ou depósito urgente antes de assinar."],
+    ["📲 PIX para terceiro", "O titular deve ser o dono da matrícula ou o CNPJ do contrato."],
+    ["🧾 Boleto adulterado", "Confira o beneficiário na tela do banco e confirme por telefone conhecido."],
+    ["📝 Procuração falsa ou revogada", "Exija procuração pública recente e confirme no cartório que a emitiu."],
+    ["👥 Mesmo imóvel vendido a vários", "Tire matrícula atualizada e registre seu contrato."],
+    ["🚪 Visita que nunca acontece", "Dono viajando, chave com terceiro ou só vídeo. Não pague sem entrar no imóvel."],
+    ["📂 Documentos que \"chegam depois\"", "Matrícula velha, IPTU em outro nome ou construção sem regularização."],
+    ["⏱️ Pressa artificial", "\"Última unidade\" ou \"a tabela muda hoje\". Espere pelo menos um dia."]
   ];
 
   const PERGUNTAS = [
@@ -237,5 +302,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();

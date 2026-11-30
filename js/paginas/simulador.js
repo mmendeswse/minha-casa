@@ -60,7 +60,7 @@
     montar(raiz) {
       const s = Loja.e.sim, p = Loja.e.perfil;
       raiz.innerHTML = `<div class="grid"><div class="c4">
-        ${card("Imóvel", `
+        ${card("🏠 Imóvel", `
           <div class="par">${selecao({ id: "tipo", rotulo: "Tipo", valor: s.tipo, opcoes: [["apto", "Apartamento"], ["casa", "Casa"]] })}
           ${selecao({ id: "situacao", rotulo: "Situação", valor: s.situacao, opcoes: [["novo", "Novo, pronto"], ["usado", "Usado"], ["planta", "Na planta"]] })}</div>
           ${campo({ id: "preco", rotulo: "Preço do imóvel (R$)", valor: s.preco, dica: "ex.: 250.000" })}
@@ -71,7 +71,7 @@
           <div class="par">${campo({ id: "seguro", rotulo: "Seguros e taxas/mês (R$)", valor: s.seguro })}${campo({ id: "extra", rotulo: "Amortização extra/mês (R$)", valor: s.extra })}</div>
           ${selecao({ id: "sistema", rotulo: "Detalhar o sistema", valor: s.sistema, opcoes: [["SAC", "SAC (parcela cai)"], ["PRICE", "Price (parcela fixa)"]] })}`, { sub: "Preencha com a proposta que recebeu" })}
         <div class="espaco"></div>
-        ${card("Comprador", `<div class="par">${campo({ id: "renda", rotulo: "Renda familiar bruta (R$)", valor: p.renda })}${campo({ id: "idade", rotulo: "Idade", valor: p.idade, modo: "numeric" })}</div>`, { sub: "O mesmo do seu perfil" })}
+        ${card("🙋 Comprador", `<div class="par">${campo({ id: "renda", rotulo: "Renda familiar bruta (R$)", valor: p.renda })}${campo({ id: "idade", rotulo: "Idade", valor: p.idade, modo: "numeric" })}</div>`, { sub: "O mesmo do seu perfil" })}
         </div><div class="c8" id="res"></div></div>`;
 
       const atualizar = () => {
@@ -106,11 +106,11 @@
           ${kpi({ rotulo: "1ª parcela " + (x.s.sistema === "PRICE" ? "Price" : "SAC"), valor: brl(esc1.primeira), sub: x.renda ? pct(comp) + " da renda" : "informe a renda", fracao: x.renda ? comp : 0, cor: comp > x.R.limiteRenda + .0001 ? "var(--down)" : "var(--up)" })}
           ${kpi({ rotulo: "Faixa", valor: x.faixa ? x.faixa.nome : "—", sub: `${pct(x.taxa, 2)} ao ano · ${x.prazo} meses` })}
         </div>
-        ${card("Atenção", alertas(av), { pad: false })}<div class="espaco"></div>
-        ${card("SAC x Price", tabela(["Item", "SAC", "Price"], rot.map((r, i) => [r, a[i], b[i]])), { sub: "Valores nominais, sem correção pela TR", pad: false })}<div class="espaco"></div>
-        ${card("Saldo devedor", grafico(x.SAC, x.PRICE) || `<div class="empty">Nada a financiar.</div>`)}<div class="espaco"></div>
-        ${card("Ano a ano", `<details><summary>Mostrar a tabela (${x.s.sistema === "PRICE" ? "Price" : "SAC"})</summary>${tabela(["Ano", "1ª parcela do ano", "Pago no ano", "Juros no ano", "Saldo no fim"], porAno(esc1.t))}</details>`, { pad: false })}<div class="espaco"></div>
-        ${card("Dinheiro na compra", kv([["Entrada + FGTS informados", brl(x.entrada + x.fgts)], ["Entrada necessária no " + (x.s.sistema === "PRICE" ? "Price" : "SAC"), brl(esc1.entradaNecessaria)],
+        ${card("🚨 Atenção", alertas(av), { pad: false })}<div class="espaco"></div>
+        ${card("⚖️ SAC x Price", tabela(["Item", "SAC", "Price"], rot.map((r, i) => [r, a[i], b[i]])), { sub: "Valores nominais, sem correção pela TR", pad: false })}<div class="espaco"></div>
+        ${card("📉 Saldo devedor", grafico(x.SAC, x.PRICE) || `<div class="empty">Nada a financiar.</div>`)}<div class="espaco"></div>
+        ${card("📅 Ano a ano", `<details><summary>Mostrar a tabela (${x.s.sistema === "PRICE" ? "Price" : "SAC"})</summary>${tabela(["Ano", "1ª parcela do ano", "Pago no ano", "Juros no ano", "Saldo no fim"], porAno(esc1.t))}</details>`, { pad: false })}<div class="espaco"></div>
+        ${card("💵 Dinheiro na compra", kv([["Entrada + FGTS informados", brl(x.entrada + x.fgts)], ["Entrada necessária no " + (x.s.sistema === "PRICE" ? "Price" : "SAC"), brl(esc1.entradaNecessaria)],
           ["Diferença", brl(x.entrada + x.fgts - esc1.entradaNecessaria), x.entrada + x.fgts >= esc1.entradaNecessaria - .5 ? "up" : "down"], ["ITBI e cartório", "à parte: veja Calculadoras"]]), { pad: false })}`;
       };
       raiz.querySelectorAll("[data-k]").forEach((el) => {
