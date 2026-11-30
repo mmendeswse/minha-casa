@@ -11,8 +11,8 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 | Simulador | Casa ou apartamento, novo, usado ou na planta; SAC x Price, avisos e saldo devedor |
 | 🏠 Imóveis | Casas e apartamentos com fotos, vídeos, nota, status, pontos positivos e de atenção, histórico automático e comparação lado a lado (🏆 melhor em cada critério) |
 | 🏢 Construtoras | Site e CNPJ, buscas prontas (Receita, Reclame Aqui, Jusbrasil, notícias...), roteiro de verificação, fatos ✅/⚠️ com fonte e pedido de pesquisa para colar no Claude |
-| Calculadoras | Orçamento, compra na planta (INCC), custos, juntar a entrada, amortização, m² e aluguel |
-| MCMV | Triagem de enquadramento, faixas, regras e unidades HIS/HMP |
+| 🧮 Calculadoras | Método do banco passo a passo (juros nominal e efetivo, TR, MIP, DFI, taxa de administração, cota, 30% da renda, CET), comparar bancos, FGTS, conversor de taxas, orçamento, planta, custos, entrada, amortização e aluguel |
+| 🏛️ MCMV | Triagem, faixas, tudo que é preciso para usar o programa, passo a passo no banco, FGTS, regras e HIS/HMP |
 | Checklist | Verificação do imóvel ou empreendimento, adaptada ao tipo e à situação |
 | Documentos | Comprador, vendedor, imóvel, planta e assinatura |
 | Contrato | Quadro-resumo, cláusulas, alertas, distrato e atraso |

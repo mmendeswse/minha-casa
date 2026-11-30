@@ -107,8 +107,76 @@
     return n(porMes) > 0 ? Math.ceil(falta / n(porMes)) : Infinity;
   };
 
+
+  /* ---------- método dos bancos (SFH / MCMV) ---------- */
+  // Juros: o banco informa a taxa nominal anual; a mensal é nominal/12 e a efetiva anual é (1 + mensal)^12 - 1.
+  const efetivaDeNominal = (nom) => Math.pow(1 + n(nom) / 12, 12) - 1;
+  const nominalDeEfetiva = (ef) => 12 * (Math.pow(1 + n(ef), 1 / 12) - 1);
+  const mensalDeAnual = (ef) => Math.pow(1 + n(ef), 1 / 12) - 1; // TR e índices: taxa efetiva
+
+  // MIP pela idade (fração mensal sobre o saldo). tabela: [[idadeAte, %], ...]
+  function mipPorIdade(idade, tabelaMip) {
+    const l = tabelaMip.find((t) => n(idade) <= t[0]) || tabelaMip[tabelaMip.length - 1];
+    return l[1] / 100;
+  }
+
+  // Encargos fixos de seguro e administração no mês (sem juros e amortização).
+  const encargos = (saldo, o) => ({ mip: saldo * n(o.mip), dfi: n(o.valorImovel) * n(o.dfi), adm: n(o.taxaAdm) });
+
+  /* Tabela no método do banco.
+     o = { sistema, valor, anual (nominal), meses, trAnual, mip, dfi, valorImovel, taxaAdm, extra, modo: "prazo" | "parcela" }
+     A cada mês: saldo corrigido pela TR -> juros = saldo x taxa mensal -> amortização (SAC: saldo/prazo restante;
+     Price: parcela recalculada) -> seguros sobre o saldo (MIP) e o valor do imóvel (DFI) + taxa de administração. */
+  function tabelaBanco(o) {
+    const linhas = [], i = taxaMensal(o.anual), tr = mensalDeAnual(o.trAnual), meses = Math.round(n(o.meses));
+    let saldo = n(o.valor), fator = 1;
+    const tot = { pago: 0, juros: 0, seguros: 0, adm: 0, correcao: 0 };
+    if (saldo <= 0 || meses <= 0) return { linhas, ...tot, meses: 0 };
+    const amort0 = saldo / meses, pmt0 = parcelaPrice(saldo, o.anual, meses, 0);
+    for (let m = 1; m <= meses && saldo > 0.005; m++) {
+      const cor = saldo * tr; saldo += cor; fator *= 1 + tr;
+      const rest = meses - m + 1, juros = saldo * i;
+      let amort;
+      if (o.modo === "prazo") amort = o.sistema === "SAC" ? amort0 * fator : pmt0 * fator - juros;
+      else amort = o.sistema === "SAC" ? saldo / rest : parcelaPrice(saldo, o.anual, rest, 0) - juros;
+      amort = Math.max(0, Math.min(amort, saldo));
+      const e = encargos(saldo, o);
+      const ex = Math.min(n(o.extra), saldo - amort);
+      const parcela = amort + juros + e.mip + e.dfi + e.adm;
+      saldo -= amort + ex;
+      tot.pago += parcela + ex; tot.juros += juros; tot.seguros += e.mip + e.dfi; tot.adm += e.adm; tot.correcao += cor;
+      linhas.push({ mes: m, parcela, juros, amort, mip: e.mip, dfi: e.dfi, adm: e.adm, extra: ex, correcao: cor, saldo: Math.max(0, saldo) });
+    }
+    return { linhas, ...tot, meses: linhas.length };
+  }
+
+  // Maior financiamento cuja 1ª parcela (com seguros e taxa) cabe no limite.
+  function financiavelBanco({ sistema, parcelaMax, anual, meses, mip, dfi, valorImovel, taxaAdm, trAnual }) {
+    const sobra = n(parcelaMax) - n(dfi) * n(valorImovel) - n(taxaAdm);
+    if (sobra <= 0 || meses <= 0) return 0;
+    const i = taxaMensal(anual);
+    const k = sistema === "SAC" ? 1 / meses + i : (i === 0 ? 1 / meses : i / (1 - Math.pow(1 + i, -meses)));
+    return sobra / ((k + n(mip)) * (1 + mensalDeAnual(trAnual))); // a TR corrige o saldo antes da 1ª parcela
+  }
+
+  // Taxa interna de retorno mensal (bisseção): valor recebido hoje x fluxo de pagamentos.
+  function tirMensal(recebido, pagamentos) {
+    if (n(recebido) <= 0 || !pagamentos.length) return 0;
+    const vp = (r) => pagamentos.reduce((s, p, k) => s + p / Math.pow(1 + r, k + 1), 0) - recebido;
+    let lo = -0.99, hi = 1;
+    if (vp(lo) * vp(hi) > 0) return 0;
+    for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2; if (vp(mid) > 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  // CET: custo efetivo total ao ano (Resolução CMN 3.517/2007), sem TR, com tarifas pagas no ato.
+  function cet(valorFinanciado, tarifasNoAto, parcelas) {
+    const r = tirMensal(n(valorFinanciado) - n(tarifasNoAto), parcelas);
+    return { mensal: r, anual: Math.pow(1 + r, 12) - 1 };
+  }
+
   const API = { faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
-    imovelMaximo, naPlanta, custosCompra, mesesParaJuntar };
+    imovelMaximo, naPlanta, custosCompra, mesesParaJuntar,
+    efetivaDeNominal, nominalDeEfetiva, mensalDeAnual, mipPorIdade, tabelaBanco, financiavelBanco, tirMensal, cet };
   if (typeof module !== "undefined") module.exports = API;
   raiz.Calc = API;
 })(typeof window !== "undefined" ? window : globalThis);

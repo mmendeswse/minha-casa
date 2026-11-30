@@ -62,4 +62,34 @@ assert.ok(C.aplica("usado novo", "casa", "novo"));
 assert.ok(!C.aplica("usado novo", "casa", "planta"));
 assert.ok(C.aplica("apto&usado novo", "apto", "usado"));
 assert.ok(!C.aplica("apto&usado novo", "casa", "usado"));
+
+// método do banco
+perto(C.efetivaDeNominal(0.12), 0.126825, 1e-6);
+perto(C.nominalDeEfetiva(C.efetivaDeNominal(0.0816)), 0.0816, 1e-9);
+perto(C.mipPorIdade(29, global.window.Dados.SEGUROS.mip), 0.0001, 1e-12);
+perto(C.mipPorIdade(99, global.window.Dados.SEGUROS.mip), 0.0023, 1e-12);
+{
+  const o = { sistema: "SAC", valor: 200000, anual: 0.08, meses: 360, trAnual: 0, mip: 0.0002, dfi: 0.00008, valorImovel: 250000, taxaAdm: 25 };
+  const t = C.tabelaBanco(o);
+  perto(t.linhas[0].parcela, 200000 / 360 + 200000 * 0.08 / 12 + 40 + 20 + 25, 0.01);
+  perto(t.linhas[t.linhas.length - 1].saldo, 0, 0.01);
+  for (const sis of ["SAC", "PRICE"]) {
+    const f = C.financiavelBanco({ ...o, sistema: sis, parcelaMax: 2500 });
+    perto(C.tabelaBanco({ ...o, sistema: sis, valor: f }).linhas[0].parcela, 2500, 0.01);
+    for (const modo of ["prazo", "parcela"]) {
+      const tr = C.tabelaBanco({ ...o, sistema: sis, trAnual: 0.02, modo });
+      assert.strictEqual(tr.meses, 360); perto(tr.linhas[tr.linhas.length - 1].saldo, 0, 0.01);
+      const ftr = C.financiavelBanco({ ...o, sistema: sis, parcelaMax: 2500, trAnual: 0.02 });
+      perto(C.tabelaBanco({ ...o, sistema: sis, valor: ftr, trAnual: 0.02, modo }).linhas[0].parcela, 2500, 0.01);
+    }
+  }
+  // sem tarifas e sem seguros, o CET é a taxa efetiva
+  const s = C.tabelaBanco({ ...o, mip: 0, dfi: 0, taxaAdm: 0 });
+  perto(C.cet(200000, 0, s.linhas.map((l) => l.parcela)).anual, C.efetivaDeNominal(0.08), 1e-6);
+  assert.ok(C.cet(200000, 3000, t.linhas.map((l) => l.parcela)).anual > C.efetivaDeNominal(0.08));
+  // amortização extra reduzindo prazo encurta; reduzindo parcela mantém o prazo
+  assert.ok(C.tabelaBanco({ ...o, extra: 500, modo: "prazo" }).meses < 360);
+  assert.strictEqual(C.tabelaBanco({ ...o, extra: 500, modo: "parcela" }).meses <= 360, true);
+}
+
 console.log("Todas as contas conferem.");
