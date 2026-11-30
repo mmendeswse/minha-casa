@@ -4,6 +4,17 @@
   const { esc } = window.UI;
   const conteudo = document.getElementById("conteudo");
   const nav = document.getElementById("navPrincipal");
+  const subnav = document.getElementById("subnav");
+  const proximo = document.getElementById("proximo");
+  // Etapas da compra, em ordem. Cada uma reúne poucas guias.
+  const ETAPAS = [
+    ["planejar", "💰 Planejar", [["inicio", "👤 Meu perfil"], ["mcmv", "🏛️ Minha Casa, Minha Vida"], ["simulador", "📊 Simular"], ["calculadoras", "🧮 Calculadoras"]]],
+    ["pesquisar", "🔎 Pesquisar", [["pesquisa", "🔎 Antes de comprar"], ["imoveis", "🏠 Imóveis"], ["construtoras", "🏢 Construtoras"]]],
+    ["conferir", "✅ Conferir", [["checklist", "✅ Checklist do imóvel"], ["documentos", "📂 Documentos"]]],
+    ["fechar", "✍️ Fechar", [["contrato", "✍️ Contrato"], ["guia", "🛡️ Golpes e cuidados"]]],
+    ["ajustes", "⚙️ Ajustes", [["ajustes", "⚙️ Ajustes e backup"]]]
+  ];
+  const ordem = ETAPAS.filter((e) => e[0] !== "ajustes").flatMap(([id, nome, l]) => l.map(([pg, t]) => ({ pg, t, etapa: id, nomeEtapa: nome })));
   let selecionado = "geral";
   try { selecionado = sessionStorage.getItem("mc-imovel") || "geral"; } catch (e) { /* sem armazenamento */ }
 
@@ -28,10 +39,15 @@
     const chave = Object.prototype.hasOwnProperty.call(window.Paginas, nome) ? nome : "inicio";
     const pag = window.Paginas[chave];
     window.UI.fechar();
+    const etapa = ETAPAS.find((e) => e[2].some(([pg]) => pg === chave)) || ETAPAS[0];
+    subnav.innerHTML = etapa[2].length > 1 ? etapa[2].map(([pg, t]) => `<a href="#${pg}"${pg === chave ? ' class="ativo" aria-current="page"' : ""}>${esc(t)}</a>`).join("") : "";
+    const pos = ordem.findIndex((x) => x.pg === chave), prox = ordem[pos + 1], ant = ordem[pos - 1];
+    proximo.innerHTML = pos < 0 ? "" : `<div class="proximo">${ant ? `<a class="btn" href="#${ant.pg}">← ${esc(ant.t)}</a>` : "<span></span>"}
+      ${prox ? `<a class="btn primario" href="#${prox.pg}">Próximo passo: ${esc(prox.t)} →</a>` : `<span class="dim">🎉 Última etapa: leia o contrato com calma antes de assinar.</span>`}</div>`;
     nav.querySelectorAll("a").forEach((a) => {
-      const on = a.getAttribute("href") === "#" + chave;
+      const on = a.dataset.etapa === etapa[0];
       a.classList.toggle("ativo", on);
-      if (on) { a.setAttribute("aria-current", "page"); nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2; }
+      if (on) { a.setAttribute("aria-current", "step"); nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2; }
       else a.removeAttribute("aria-current");
     });
     document.title = pag.titulo + " · Minha Casa";

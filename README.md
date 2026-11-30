@@ -4,13 +4,15 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 
 ## Guias
 
+O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (contrato, golpes e cuidados). Cada guia tem um botão de próximo passo.
+
 | Guia | O que faz |
 |---|---|
 | Início | Seu perfil, parcela máxima, valor aproximado do imóvel e passo a passo |
 | 🔎 Antes de comprar | 28 pesquisas e regras legais para conferir antes do sinal (crédito, banco, vendedor, imóvel, leis), com progresso e itens essenciais |
 | Simulador | Casa ou apartamento, novo, usado ou na planta; SAC x Price, avisos e saldo devedor |
 | 🏠 Imóveis | Casas e apartamentos com fotos, vídeos, nota, status, pontos positivos e de atenção, histórico automático e comparação lado a lado (🏆 melhor em cada critério) |
-| 🏢 Construtoras | Site e CNPJ, buscas prontas (Receita, Reclame Aqui, Jusbrasil, notícias...), roteiro de verificação, fatos ✅/⚠️ com fonte e pedido de pesquisa para colar no Claude |
+| 🏢 Construtoras | Site e CNPJ, buscas prontas (Receita, Reclame Aqui, Jusbrasil, notícias...), risco calculado pelos 9 problemas que mais geram processos (atraso, vícios, recuperação judicial, distrato, cobranças indevidas, escritura e hipoteca, propaganda enganosa, financiamento, atendimento), verificações, fatos ✅/⚠️ classificados automaticamente e pedido de pesquisa para colar no Claude |
 | 🧮 Calculadoras | Método do banco passo a passo (juros nominal e efetivo, TR, MIP, DFI, taxa de administração, cota, 30% da renda, CET), comparar bancos, FGTS, conversor de taxas, orçamento, planta, custos, entrada, amortização e aluguel |
 | 🏛️ MCMV | Triagem, faixas, tudo que é preciso para usar o programa, passo a passo no banco, FGTS, regras e HIS/HMP |
 | Checklist | Verificação do imóvel ou empreendimento, adaptada ao tipo e à situação |
