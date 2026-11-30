@@ -43,6 +43,13 @@
     usado: ["ImobiBrasil: imóvel usado no programa (blog privado)", "https://www.imobibrasil.com.br/blog/minha-casa-minha-vida-imovel-usado-regras/"],
     itbi: ["Prefeitura de São Paulo: ITBI", "https://prefeitura.sp.gov.br/fazenda/w/servicos/itbi/2517"],
     his: ["HIS e HMP em São Paulo (site privado)", "https://www.financiecerto.com.br/aprenda/his-hmp-o-que-sao-quem-pode-comprar"],
+    tema996: ["STJ, Tema 996: atraso no Minha Casa, Minha Vida (AASP)", "https://www.aasp.org.br/?p=40871"],
+    sumula308: ["STJ, Súmula 308: hipoteca da construtora", "https://scon.stj.jus.br/SCON/sumstj/toc.jsp?sumula=308.num."],
+    tema886: ["Condomínio começa com a posse (TJDFT, jurisprudência em temas)", "https://www.tjdft.jus.br/consultas/jurisprudencia/jurisprudencia-em-temas/jurisprudencia-em-detalhes/compra-e-venda-de-imovel-em-construcao/responsabilidade-pelo-pagamento-das-taxas-condominiais-e-impostos-relativos-a-imovel-novo-entrega-das-chaves"],
+    mcmvVicios: ["CBIC: processos por vícios no MCMV", "https://cbic.org.br/?p=66014"],
+    procon: ["Band: Procon-SP e atrasos de imóveis em 2025", "https://www.band.com.br/economia/atrasos-novos-imoveis-em-sp"],
+    idec: ["Idec: problemas mais frequentes na compra na planta", "https://idec.org.br/consultas/dicas-e-direitos/planeja-comprar-imovel-na-planta"],
+    recJud: ["InfoMoney: construção e recuperações judiciais", "https://www.infomoney.com.br/?p=2947183"],
     golpes: ["Castan: sinais de golpe imobiliário (blog privado)", "https://castan.com.br/blog/quero-vender-2/golpes-imobiliarios/"],
     cmn3517: ["Banco Central: Resolução CMN 3.517/2007 (CET)", "https://www.bcb.gov.br/estabilidadefinanceira/buscanormas"],
     bcCalc: ["Banco Central: Calculadora do Cidadão (TR e juros)", "https://www3.bcb.gov.br/CALCIDADAO/"],
@@ -177,6 +184,8 @@
   ];
 
   const ALERTAS_CONTRATO = [
+    "Condomínio, IPTU ou juros de obra cobrados antes da entrega das chaves ou depois do prazo",
+    "Sem patrimônio de afetação ou sem regra para liberar a hipoteca da sua unidade",
     "Cláusula que manda você perder tudo o que pagou",
     "Espaços em branco, páginas sem rubrica ou anexos que não foram entregues",
     "Prazo de entrega vago ou ligado apenas à liberação do financiamento",
@@ -191,7 +200,9 @@
     ["↩️ Distrato por sua iniciativa", "Pode haver retenção da corretagem e de até 25% do que foi pago; com patrimônio de afetação, até 50%. Se a unidade já esteve à sua disposição, também podem ser descontados impostos, condomínio, fruição de 0,5% sobre o valor atualizado do contrato (proporcional ao período) e encargos previstos."],
     ["💸 Devolução no distrato", "Com patrimônio de afetação, até 30 dias após o habite-se. Sem ele, após 180 dias do distrato. Se a unidade for revendida antes, até 30 dias da revenda."],
     ["🔙 Arrependimento (7 dias)", "Compra em estande ou fora da sede: 7 dias, com carta registrada com aviso de recebimento. Devolve tudo, inclusive a corretagem."],
-    ["🏗️ Juros de obra (programa habitacional)", "Pelo Tema 996 do STJ, não podem ser cobrados depois do prazo de entrega, já contada a tolerância. No atraso, a correção do saldo troca o INCC pelo IPCA e há indenização pelo valor de um aluguel."],
+    ["🏗️ Juros de obra (programa habitacional)", "Pelo Tema 996 do STJ, o prazo conta do contrato com a construtora e não podem ser cobrados juros de obra depois do prazo de entrega, já contada a tolerância de 180 dias. No atraso, o prejuízo é presumido: indenização no valor de um aluguel por mês até a entrega."],
+    ["🏢 Condomínio e IPTU antes das chaves", "A obrigação de pagar condomínio começa quando você recebe a posse do imóvel (STJ, Tema 886). Antes disso, a construtora paga. Recusar as chaves sem motivo não livra você."],
+    ["🔓 Hipoteca da construtora", "A hipoteca que a construtora fez com o banco não vale contra você em contrato do SFH (STJ, Súmula 308). Exija o termo de liberação ao quitar."],
     ["🖋️ Registro", "A propriedade só passa para o seu nome com o registro na matrícula. Contrato guardado na gaveta não basta."],
     ["🪙 Sinal", "O contrato deve dizer o que acontece com o sinal se uma das partes desistir. Não pague sem documento assinado."]
   ];
@@ -243,11 +254,7 @@
   // Roteiro para investigar a construtora. Cada item: [id, emoji, o que verificar, como / por quê, essencial]
   const CONSTRUTORA_ROTEIRO = [
     ["r1", "🪪", "CNPJ ativo e tempo de mercado", "Consulte o CNPJ na Receita: situação ativa, data de abertura e endereço real. Empresa nova com obra grande pede mais cuidado.", 1],
-    ["r2", "⚖️", "Processos por atraso, defeitos ou distrato", "Busque o nome e o CNPJ no Tribunal de Justiça e no Jusbrasil. Muitos processos iguais indicam problema recorrente.", 1],
-    ["r3", "🆘", "Recuperação judicial ou falência", "Pesquise \"nome + recuperação judicial\". É o maior risco de obra parada.", 1],
-    ["r4", "📣", "Reclamações e respostas", "Reclame Aqui e Consumidor.gov: veja nota, índice de solução e se os problemas se repetem (atraso, infiltração, chaves).", 1],
     ["r5", "🏘️", "Obras entregues e moradores", "Visite um prédio já entregue e converse com moradores e síndico: prazo, acabamento e assistência técnica.", 1],
-    ["r6", "📰", "Notícias recentes", "Busque \"nome + atraso\", \"obra parada\", \"interdição\", \"Procon\". Veja datas: problema antigo e resolvido pesa menos.", 0],
     ["r7", "📜", "Registro de incorporação e patrimônio de afetação", "Confira na matrícula do terreno. Patrimônio de afetação separa o dinheiro da sua obra das dívidas da empresa.", 1],
     ["r8", "🏦", "Obra financiada por banco", "Se a Caixa ou outro banco financia a obra (plano associativo), ela passou por análise técnica e de risco: ponto positivo.", 0],
     ["r9", "🏅", "Certificações (PBQP-H, ISO 9001)", "O PBQP-H é exigido para obras do programa habitacional. Peça o certificado e confira a validade.", 0],
@@ -319,6 +326,67 @@
     ["⚠️", "Condições", "3 anos de trabalho com FGTS, não ter imóvel na cidade de residência ou trabalho e não ter financiamento ativo no SFH em qualquer lugar do país."]
   ];
 
+
+  /* Problemas mais comuns em processos e reclamações contra construtoras (pesquisa de 30/11/2026).
+     [id, emoji, nome, peso 1-3, por que acontece, sinais antes de comprar, como se proteger, o que a lei diz, termos de busca, palavras para classificar fatos] */
+  const PROBLEMAS = [
+    ["atraso", "⏰", "Atraso na entrega", 3,
+      "É o principal motivo de processos. Vem de caixa apertado, vendas abaixo do previsto, obra começada antes de vender o suficiente e falta de mão de obra.",
+      "Obras anteriores entregues depois do prazo; cronograma que não bate com a obra; prazo ligado à \"liberação do financiamento\".",
+      "Visite a obra e compare com o cronograma. Exija data certa no contrato e tolerância de no máximo 180 dias.",
+      "Passados 180 dias de tolerância: rescisão com devolução integral e multa, ou indenização de 1% ao mês (Lei 13.786/2018). No MCMV, o prejuízo é presumido e cabe indenização no valor de um aluguel (STJ, Tema 996).",
+      "atraso na entrega", ["atraso", "atrasad", "não entreg", "nao entreg", "prazo de entrega", "lucros cessantes"]],
+    ["vicios", "🧱", "Defeitos de construção (vícios)", 3,
+      "Material de baixa qualidade, pressa para entregar, mão de obra sem treino e pouca fiscalização. No MCMV Faixa 1 já passam de 80 mil ações.",
+      "Moradores de prédios entregues reclamando de infiltração, rachaduras, mofo, telhado ou elétrica; assistência técnica que não responde.",
+      "Converse com moradores de obras entregues. Faça vistoria com engenheiro na entrega e registre tudo por escrito, com fotos.",
+      "Defeito aparente: 90 dias para reclamar; oculto: 90 dias após descobrir (CDC, art. 26). Solidez e segurança: 5 anos (Código Civil, art. 618). No MCMV, Caixa e construtora podem responder juntas.",
+      "vício construtivo infiltração", ["vício", "vicio", "infiltra", "rachadura", "fissura", "mofo", "goteira", "defeito", "vazamento", "desabamento"]],
+    ["falencia", "🆘", "Recuperação judicial ou falência", 3,
+      "Dívidas altas, juros caros e vendas fracas. A construção concentra boa parte das recuperações judiciais. Se a obra para, o dinheiro pago vira crédito no processo.",
+      "Notícias de demissões, obras paradas, atraso em pagar fornecedores, protestos e muitas ações trabalhistas.",
+      "Exija patrimônio de afetação averbado na matrícula: separa o dinheiro da sua obra das dívidas da empresa e permite que os compradores assumam a obra.",
+      "Com patrimônio de afetação, a obra não entra na massa falida (Lei 10.931/2004). Sem ele, você vira credor e espera na fila.",
+      "recuperação judicial", ["recuperação judicial", "recuperacao judicial", "falência", "falencia", "obra parada", "paralisad", "abandonad"]],
+    ["distrato", "↩️", "Distrato e devolução de valores", 2,
+      "O comprador desiste (renda caiu, crédito negado) ou a construtora atrasa, e as partes brigam sobre quanto devolver e quando.",
+      "Muitas reclamações de \"não devolvem o dinheiro\"; contrato sem quadro-resumo; retenções acima do que a lei permite.",
+      "Leia o quadro-resumo: retenção, prazo de devolução e corretagem. Só pague sinal com o crédito aprovado.",
+      "Retenção de até 25% (até 50% com patrimônio de afetação) mais corretagem; devolução nos prazos da Lei 13.786/2018. Por culpa da construtora, devolução integral.",
+      "distrato devolução", ["distrato", "devolução", "devolucao", "rescisão", "rescisao", "reembolso", "restituição"]],
+    ["cobranca", "💸", "Cobranças indevidas", 2,
+      "INCC cobrado depois do prazo, juros de obra após a entrega prevista, condomínio e IPTU antes das chaves, taxa SATI e corretagem escondida.",
+      "Boletos com taxas sem explicação; \"taxa de assessoria\"; correção que continua mesmo com a obra atrasada.",
+      "Peça a planilha de cada cobrança. Compare com o contrato e guarde os comprovantes.",
+      "Juros de obra após o prazo com tolerância são ilícitos (STJ, Tema 996). Condomínio começa com a posse do imóvel (STJ, Tema 886). Taxa SATI é abusiva (STJ, Tema 938).",
+      "cobrança indevida INCC", ["incc", "juros de obra", "taxa de evolução", "sati", "cobrança indevida", "cobranca indevida", "condomínio antes", "iptu antes"]],
+    ["documentos", "📜", "Escritura, hipoteca e documentos", 3,
+      "Construtora dá o terreno ou as unidades em garantia ao banco e não libera; atrasa habite-se, matrícula individual ou escritura.",
+      "Hipoteca ou alienação fiduciária na matrícula sem regra de liberação; habite-se demorando; compradores sem escritura anos depois.",
+      "Peça a matrícula e a regra de liberação por escrito. Só quite com o termo de liberação da garantia.",
+      "A hipoteca entre construtora e banco não vale contra o comprador (STJ, Súmula 308, nos contratos do SFH). Sem registro, você não é dono.",
+      "escritura hipoteca habite-se", ["escritura", "hipoteca", "habite-se", "habite se", "matrícula", "matricula", "averbação", "registro"]],
+    ["oferta", "📣", "Propaganda enganosa e mudança no projeto", 2,
+      "O corretor promete o que não está no contrato: lazer, varanda, vaga, metragem, acabamento. Ou o projeto muda durante a obra.",
+      "Folheto com \"imagens ilustrativas\"; promessas só verbais; memorial descritivo vago ou que a empresa não entrega.",
+      "Guarde folhetos, anúncios e conversas. Anexe tudo ao contrato e exija memorial descritivo e planta assinados.",
+      "A oferta e a publicidade obrigam a empresa (CDC, arts. 30 e 35). Área menor que a contratada dá direito a abatimento.",
+      "propaganda enganosa metragem", ["propaganda", "enganosa", "metragem", "área menor", "area menor", "lazer", "memorial", "prometid", "projeto alterado"]],
+    ["atendimento", "📞", "Atendimento e assistência técnica", 1,
+      "Pós-venda pequeno para o volume de entregas; reclamações sem resposta e reparos que nunca acontecem.",
+      "Nota baixa e índice de solução baixo no Reclame Aqui; muitas reclamações sem resposta.",
+      "Registre tudo por escrito (e-mail, protocolo). Sem resposta: Procon, Consumidor.gov e notificação extrajudicial.",
+      "A construtora deve garantir reparos dentro dos prazos legais e responder pelo que vendeu (CDC).",
+      "reclamação assistência técnica", ["atendimento", "não responde", "nao responde", "assistência", "assistencia", "descaso", "sem retorno", "ignora"]],
+    ["financiamento", "🏦", "Financiamento prometido e não concretizado", 2,
+      "A construtora garante que o banco vai aprovar, mas a análise falha ou demora e o comprador fica preso ao contrato.",
+      "\"Aprovação garantida\"; pressão para assinar antes da análise de crédito; atraso na formalização com o banco.",
+      "Só assine com o crédito aprovado ou com cláusula que devolve tudo se o banco negar.",
+      "Promessa de financiamento integra a oferta (CDC). Se o banco nega sem culpa sua, peça a devolução prevista no contrato.",
+      "financiamento negado construtora", ["financiamento", "crédito negado", "credito negado", "aprovação", "aprovacao", "repasse", "associativo"]]
+  ];
+  const NIVEIS_PROBLEMA = { "": ["🔍", "Não pesquisei", 0], nada: ["✅", "Nada encontrado", 0], poucos: ["⚠️", "Poucos casos", 1], muitos: ["🚨", "Muitos casos", 2] };
+
   const ETAPAS = [
     ["1. 💳 Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
     ["2. 🏦 Simule em 3 bancos", "Compare o CET e aprove o crédito antes de se apaixonar por um imóvel."],
@@ -369,5 +437,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();
