@@ -44,6 +44,9 @@
     itbi: ["Prefeitura de São Paulo: ITBI", "https://prefeitura.sp.gov.br/fazenda/w/servicos/itbi/2517"],
     his: ["HIS e HMP em São Paulo (site privado)", "https://www.financiecerto.com.br/aprenda/his-hmp-o-que-sao-quem-pode-comprar"],
     golpes: ["Castan: sinais de golpe imobiliário (blog privado)", "https://castan.com.br/blog/quero-vender-2/golpes-imobiliarios/"],
+    cmn3517: ["Banco Central: Resolução CMN 3.517/2007 (CET)", "https://www.bcb.gov.br/estabilidadefinanceira/buscanormas"],
+    bcCalc: ["Banco Central: Calculadora do Cidadão (TR e juros)", "https://www3.bcb.gov.br/CALCIDADAO/"],
+    fgts: ["FGTS: uso na moradia própria", "https://www.fgts.gov.br/"],
     registrato: ["Banco Central: Registrato", "https://www.bcb.gov.br/meubc/registrato"],
     lei9514: ["Lei 9.514/1997 (alienação fiduciária)", "https://www.planalto.gov.br/ccivil_03/leis/l9514.htm"],
     lei6015: ["Lei 6.015/1973, art. 290 (desconto no cartório)", "https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm"],
@@ -252,6 +255,70 @@
     ["r11", "👷", "Engenheiro responsável (CREA) e alvará", "O nome do responsável técnico e o número do alvará devem estar na placa da obra.", 0]
   ];
 
+
+  // Seguros e taxas no método do banco. Valores de referência (estimativa): troque pelos da sua simulação.
+  // MIP: % ao mês sobre o saldo devedor, pela idade do mais velho. DFI: % ao mês sobre o valor do imóvel.
+  const SEGUROS = {
+    mip: [[30, 0.010], [35, 0.013], [40, 0.018], [45, 0.027], [50, 0.040], [55, 0.062], [60, 0.095], [65, 0.150], [80, 0.230]],
+    dfi: 0.0075,
+    taxaAdm: 0,
+    trAnual: 0
+  };
+
+  // Tudo que é preciso para usar o Minha Casa, Minha Vida. [emoji, título, detalhe]
+  const MCMV_REQUISITOS = [
+    ["👤", "Quem pode", [
+      ["🎂", "Maior de 18 anos ou emancipado", "Brasileiro ou estrangeiro com residência permanente."],
+      ["💵", "Renda familiar bruta até R$ 13.000", "Soma de quem vai morar e compor renda. A faixa define juros, subsídio e teto do imóvel."],
+      ["🏠", "Não ter imóvel residencial", "Nem como dono, promitente comprador ou cessionário, em qualquer lugar do país (há exceções, como fração de herança)."],
+      ["🏦", "Não ter financiamento habitacional ativo", "Nem pelo SFH nem com FGTS, em nenhuma cidade."],
+      ["🎁", "Não ter recebido benefício habitacional federal", "Subsídio ou desconto anterior impede, salvo exceções da lei."],
+      ["🪪", "CPF regular e sem restrição", "Restrição no nome costuma barrar a análise de crédito nas linhas financiadas."]
+    ]],
+    ["🏡", "O imóvel", [
+      ["📏", "Preço dentro do teto da faixa", "O banco considera o menor valor entre preço de compra e avaliação."],
+      ["🏙️", "Residencial urbano e para morar", "Rural tem linha própria. Alugar ou revender fora das regras pode levar à retomada."],
+      ["📜", "Documentação regular", "Matrícula atualizada, habite-se ou construção averbada, sem ônus impeditivos."],
+      ["👷", "Aprovado na vistoria de engenharia do banco", "O engenheiro avalia valor, estado e se a construção está regular."],
+      ["🏗️", "Na planta: obra aprovada pelo banco", "Empreendimento com registro de incorporação e enquadrado no programa."]
+    ]],
+    ["💰", "Dinheiro e cálculo", [
+      ["🧮", "Parcela de até 30% da renda bruta", "A 1ª parcela, já com seguros MIP, DFI e taxas, precisa caber nesse limite."],
+      ["📐", "Cota de financiamento", "O banco financia uma parte (até 80% nos imóveis novos, em geral). O resto vem de entrada, FGTS e subsídio."],
+      ["⏳", "Prazo de até 420 meses", "Idade do mais velho + prazo não podem passar de 80 anos e 6 meses."],
+      ["🛡️", "Seguros obrigatórios MIP e DFI", "MIP cobre morte e invalidez (sobre o saldo); DFI cobre danos ao imóvel (sobre o valor do imóvel)."],
+      ["🧾", "Custos fora do financiamento", "ITBI, registro e avaliação. Peça a redução de emolumentos do primeiro imóvel e as isenções do programa."]
+    ]],
+    ["📑", "Como entrar", [
+      ["📋", "Faixa 1 subsidiada: cadastro na prefeitura", "Inscrição no CadÚnico e no cadastro habitacional; a prefeitura indica as famílias."],
+      ["🏦", "Linhas financiadas: direto no banco", "Simule na Caixa ou em banco habilitado, envie documentos e faça a análise de crédito."],
+      ["📄", "Comprovação de renda", "Formal: holerites. Informal: extratos, declaração de imposto de renda ou DECORE feita por contador."],
+      ["💼", "Para usar o FGTS", "3 anos de trabalho com FGTS (somando empregos) e não ter imóvel na cidade onde mora ou trabalha."],
+      ["🚫", "Não pague para se inscrever", "A inscrição é gratuita. Cobrança para \"furar a fila\" é golpe."]
+    ]]
+  ];
+
+  const MCMV_PASSOS = [
+    ["🧮", "Simule", "No site da Caixa ou do banco, com renda bruta, idade e valor do imóvel."],
+    ["📂", "Separe documentos", "Seus, de quem compõe renda e, depois, do imóvel e do vendedor."],
+    ["✅", "Aprove o crédito", "O banco informa valor máximo, prazo, taxa e subsídio. A aprovação tem validade: confirme o prazo."],
+    ["🏡", "Escolha o imóvel", "Dentro do teto da faixa e do valor aprovado."],
+    ["👷", "Avaliação de engenharia", "Vistoria do banco. Cobra-se uma tarifa (pode ser incorporada ou paga à parte)."],
+    ["⚖️", "Análise jurídica", "Documentos do imóvel e do vendedor."],
+    ["✍️", "Assinatura do contrato", "Leia a minuta antes: taxa, CET, seguros, prazo e sistema."],
+    ["🏛️", "ITBI e registro", "Pague o ITBI e registre o contrato no cartório."],
+    ["💸", "Liberação ao vendedor", "Depois do registro o banco paga o vendedor ou a construtora."],
+    ["🔑", "Chaves", "Vistorie e anote defeitos por escrito."]
+  ];
+
+  // Usos do FGTS na moradia própria.
+  const FGTS_USOS = [
+    ["🏠", "Entrada ou parte do preço", "Na compra do imóvel residencial urbano, junto com o financiamento."],
+    ["📉", "Amortizar ou quitar o saldo", "A cada 2 anos. Você escolhe reduzir o prazo ou a parcela."],
+    ["🧾", "Pagar parte das prestações", "Até 80% do valor de 12 prestações seguidas."],
+    ["⚠️", "Condições", "3 anos de trabalho com FGTS, não ter imóvel na cidade de residência ou trabalho e não ter financiamento ativo no SFH em qualquer lugar do país."]
+  ];
+
   const ETAPAS = [
     ["1. 💳 Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
     ["2. 🏦 Simule em 3 bancos", "Compare o CET e aprove o crédito antes de se apaixonar por um imóvel."],
@@ -302,5 +369,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();

@@ -26,6 +26,12 @@
         ${card("💵 Faixas de renda em 2026 (área urbana)", tabela(["Faixa", "Renda familiar mensal", "Juros", "Subsídio", "Valor do imóvel"],
           R.faixas.map((f) => [f.nome, f.renda, f.juros, f.subsidio, f.teto !== D.REGRAS.faixas.find((x) => x.id === f.id).teto ? "Até " + brl0(f.teto) + " (ajustado por você)" : f.tetoTxt])) + fontes("portaria", "cidades", "juros"), { sub: "Limites de renda da Portaria MCID 333/2026. Juros e tetos vieram de fontes secundárias: confirme", pad: false })}
         <div class="espaco"></div>
+        <h2 class="secao">📋 Tudo que você precisa para usar o programa</h2>
+        <div class="grid">${D.MCMV_REQUISITOS.map(([e, nome, l]) => `<div class="c6">${card(`${e} ${esc(nome)}`, l.map(([ic, t, d]) => `<div class="req"><span class="pesq-ic" aria-hidden="true">${ic}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join(""), { pad: false })}</div>`).join("")}</div>
+        <div class="grid"><div class="c7">${card("🗺️ Passo a passo no banco", `<ol class="passos">${D.MCMV_PASSOS.map(([e, t, d]) => `<li><b>${e} ${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol>`, { sub: "Da simulação às chaves" })}</div>
+          <div class="c5">${card("🧮 Faça as contas como o banco", `<p>A calculadora <b>🏦 Método do banco</b> mostra passo a passo: faixa e juros, prazo pela idade, menor valor entre preço e avaliação, cota, limite de 30% da renda com seguros MIP e DFI, correção pela TR e CET.</p>
+            <div class="botoes"><a class="btn primario" href="#calculadoras">🏦 Abrir a calculadora</a><a class="btn" href="#documentos">📂 Ver documentos</a></div>`)}
+            <div class="espaco"></div>${card("💼 FGTS na casa própria", D.FGTS_USOS.map(([ic, t, d]) => `<div class="req"><span class="pesq-ic" aria-hidden="true">${ic}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join(""), { pad: false })}</div></div>
         <div class="grid"><div class="c6">${card("📌 Regras que você precisa saber", `<ul class="lista">
             <li>Prazo de até 420 meses; idade mais prazo não passam de 80 anos e 6 meses.</li>
             <li>A parcela costuma ser limitada a 30% da renda bruta.</li>
