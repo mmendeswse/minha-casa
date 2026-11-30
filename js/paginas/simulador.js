@@ -57,6 +57,7 @@
 
   window.Paginas.simulador = {
     titulo: "Simulador",
+    calcular,
     montar(raiz) {
       const s = Loja.e.sim, p = Loja.e.perfil;
       raiz.innerHTML = `<div class="grid"><div class="c4">

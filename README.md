@@ -4,7 +4,7 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 
 ## Guias
 
-O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (contrato, golpes e cuidados). Cada guia tem um botão de próximo passo.
+O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (contrato, golpes e cuidados, 📋 resumo final). Cada guia tem um botão de próximo passo.
 
 | Guia | O que faz |
 |---|---|
@@ -19,6 +19,7 @@ O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, si
 | Documentos | Comprador, vendedor, imóvel, planta e assinatura |
 | Contrato | Quadro-resumo, cláusulas, alertas, distrato e atraso |
 | Cuidados | Golpes, erros comuns, perguntas ao corretor e links para conferir |
+| 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF e cópia em texto |
 | Ajustes | Regras editáveis e backup |
 
 ## Privacidade

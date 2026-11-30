@@ -272,8 +272,21 @@
     return anos.map((a, i) => [i + 1 + "º", brl(a.primeira), brl0(a.juros), brl0(a.seg), brl0(a.cor), brl0(a.saldo)]);
   }
 
+  // Resultado de uma calculadora com os valores salvos (usado no resumo final).
+  function resultado(nome) {
+    const def = CALCS[nome], g = Loja.e.calc[nome];
+    if (!def || !g) return null;
+    const reais = def.campos().filter((c) => Array.isArray(c));
+    const valor = (id, d) => (g[id] !== undefined ? g[id] : d || "");
+    const v = {};
+    reais.forEach(([id, , d]) => { v[id] = num(valor(id, d)); });
+    (def.marcas || []).forEach(([id]) => { v[id] = !!g[id]; });
+    return { nome: def.curto, ...def.conta(v, { ...Object.fromEntries(reais.map(([id, , d]) => [id, valor(id, d)])), ...g }) };
+  }
+
   window.Paginas.calculadoras = {
     titulo: "🧮 Calculadoras",
+    resultado, nomes: () => Object.keys(CALCS),
     montar(raiz) {
       const desenhar = () => {
         const def = CALCS[atual];

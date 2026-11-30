@@ -11,7 +11,7 @@
     ["planejar", "💰 Planejar", [["inicio", "👤 Meu perfil"], ["mcmv", "🏛️ Minha Casa, Minha Vida"], ["simulador", "📊 Simular"], ["calculadoras", "🧮 Calculadoras"]]],
     ["pesquisar", "🔎 Pesquisar", [["pesquisa", "🔎 Antes de comprar"], ["imoveis", "🏠 Imóveis"], ["construtoras", "🏢 Construtoras"]]],
     ["conferir", "✅ Conferir", [["checklist", "✅ Checklist do imóvel"], ["documentos", "📂 Documentos"]]],
-    ["fechar", "✍️ Fechar", [["contrato", "✍️ Contrato"], ["guia", "🛡️ Golpes e cuidados"]]],
+    ["fechar", "✍️ Fechar", [["contrato", "✍️ Contrato"], ["guia", "🛡️ Golpes e cuidados"], ["resumo", "📋 Resumo final"]]],
     ["ajustes", "⚙️ Ajustes", [["ajustes", "⚙️ Ajustes e backup"]]]
   ];
   const ordem = ETAPAS.filter((e) => e[0] !== "ajustes").flatMap(([id, nome, l]) => l.map(([pg, t]) => ({ pg, t, etapa: id, nomeEtapa: nome })));
@@ -43,7 +43,7 @@
     subnav.innerHTML = etapa[2].length > 1 ? etapa[2].map(([pg, t]) => `<a href="#${pg}"${pg === chave ? ' class="ativo" aria-current="page"' : ""}>${esc(t)}</a>`).join("") : "";
     const pos = ordem.findIndex((x) => x.pg === chave), prox = ordem[pos + 1], ant = ordem[pos - 1];
     proximo.innerHTML = pos < 0 ? "" : `<div class="proximo">${ant ? `<a class="btn" href="#${ant.pg}">← ${esc(ant.t)}</a>` : "<span></span>"}
-      ${prox ? `<a class="btn primario" href="#${prox.pg}">Próximo passo: ${esc(prox.t)} →</a>` : `<span class="dim">🎉 Última etapa: leia o contrato com calma antes de assinar.</span>`}</div>`;
+      ${prox ? `<a class="btn primario" href="#${prox.pg}">Próximo passo: ${esc(prox.t)} →</a>` : `<span class="dim">🎉 Fim do roteiro. Volte às guias sempre que algo mudar: o resumo se atualiza sozinho.</span>`}</div>`;
     nav.querySelectorAll("a").forEach((a) => {
       const on = a.dataset.etapa === etapa[0];
       a.classList.toggle("ativo", on);

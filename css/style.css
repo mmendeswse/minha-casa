@@ -324,3 +324,14 @@ table.comparar td { padding: 9px 14px; border-top: 1px solid var(--linha); }
 .proximo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 22px 0 6px; padding-top: 16px; border-top: 1px solid var(--linha); }
 .proximo .btn { text-decoration: none; white-space: normal; text-align: center; }
 @media print { .subnav, .proximo { display: none !important; } }
+
+/* Resumo final */
+.portoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.portao { display: grid; grid-template-columns: 28px minmax(0, 1fr) 14px; gap: 10px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--linha); border-left: 3px solid transparent; color: var(--texto); text-decoration: none; }
+.portao:hover { background: var(--painel-2); }
+.portao.sucesso { border-left-color: var(--up); } .portao.aviso { border-left-color: var(--acc); } .portao.perigo { border-left-color: var(--down); background: color-mix(in srgb, var(--down) 6%, var(--painel)); }
+.portao-ic { font-size: 18px; text-align: center; }
+.portao b { display: block; font-size: 13px; } .portao small { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
+.portao-ir { color: var(--dim); font-size: 18px; }
+table.comparar tr.destaque th, table.comparar tr.destaque td { background: rgba(0,229,255,.06); }
+@media print { .portao-ir { display: none; } }
