@@ -185,11 +185,11 @@
     int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     return dec === null ? int : (int || "0") + "," + dec;
   }
-  // Valor já salvo (ou colado) para exibir no formato brasileiro: 1234.5 → "1.234,5"; "R$ 280.000,00" → "280.000".
+  // Valor salvo (ou colado) no formato brasileiro, sempre com centavos: 1234.5 → "1.234,50"; "R$ 280.000" → "280.000,00".
   function moedaExibir(v, ler) {
     if (v === undefined || v === null || String(v).trim() === "") return "";
     const x = ler(v);
-    return x ? x.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "";
+    return Number.isFinite(x) ? x.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
   }
 
   const API = { moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,

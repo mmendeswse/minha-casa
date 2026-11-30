@@ -106,7 +106,7 @@
     return Number.isFinite(x) ? x : 0;
   }
   const fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-  const fmtInt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0, minimumFractionDigits: 0 });
+  const fmtInt = fmtBRL; // todos os valores em reais com centavos
   const brl = (v) => fmtBRL.format(Number.isFinite(v) ? v : 0);
   const brl0 = (v) => fmtInt.format(Number.isFinite(v) ? v : 0);
   const pct = (v, casas = 1) => (Number.isFinite(v) ? (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: casas }) : "0") + "%";
@@ -123,7 +123,7 @@
   function campo({ id, rotulo, valor, ajuda, dica, modo = "decimal", tipo = "text", moeda }) {
     const ehMoeda = moeda !== undefined ? moeda : /\(R\$[^)]*\)/.test(rotulo || "");
     const v = ehMoeda ? window.Calc.moedaExibir(valor, num) : valor;
-    const input = `<input id="${id}" data-k="${id}" type="${tipo}" inputmode="${modo}" autocomplete="off" value="${esc(v)}" placeholder="${esc(dica || (ehMoeda ? "0" : ""))}"${ehMoeda ? ' class="moeda"' : ""}>`;
+    const input = `<input id="${id}" data-k="${id}" type="${tipo}" inputmode="${modo}" autocomplete="off" value="${esc(v)}" placeholder="${esc(dica || (ehMoeda ? "0,00" : ""))}"${ehMoeda ? ' class="moeda"' : ""}>`;
     return `<div class="campo"><label for="${id}">${esc(rotulo)}</label>
       ${ehMoeda ? `<div class="moeda-caixa"><span aria-hidden="true">R$</span>${input}</div>` : input}
       ${ajuda ? `<div class="ajuda">${esc(ajuda)}</div>` : ""}</div>`;
@@ -141,6 +141,17 @@
     let k = 0, p = 0;
     while (p < novo.length && k < sig) { if (/[\d,]/.test(novo[p])) k++; p++; }
     try { el.setSelectionRange(p, p); } catch (er) { /* campo sem seleção */ }
+  }, true);
+  // Ao entrar no campo, tira o ",00" para continuar digitando; ao sair, completa os centavos.
+  document.addEventListener("focus", (e) => {
+    const el = e.target;
+    if (el.classList && el.classList.contains("moeda") && /,00$/.test(el.value)) el.value = el.value.slice(0, -3);
+  }, true);
+  document.addEventListener("blur", (e) => {
+    const el = e.target;
+    if (!el.classList || !el.classList.contains("moeda") || !el.value.trim()) return;
+    const v = window.Calc.moedaExibir(el.value, num);
+    if (v !== el.value) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
   }, true);
   // Colar "R$ 280.000,00", "280000.50" ou "280 mil reais": converte para o formato brasileiro.
   document.addEventListener("paste", (e) => {
