@@ -67,6 +67,11 @@
   const apagar = (id) => tx("readwrite", (s) => s.delete(id));
   const apagarDoImovel = (imovel) => listar(imovel).then((l) => Promise.all(l.map((m) => apagar(m.id))));
   const apagarTudo = () => tx("readwrite", (s) => s.clear()).catch(() => {});
+  const listarTodos = () => tx("readonly", (s) => s.getAll()).then((l) => l || []).catch(() => []);
+  // Devolve um item exatamente como veio do backup (mesmo id, imóvel, referência e data).
+  const restaurar = (item) => tx("readwrite", (s) => s.put(item));
+  // Espaço usado e disponível no navegador (quando o navegador informa).
+  const uso = () => (navigator.storage && navigator.storage.estimate ? navigator.storage.estimate().catch(() => null) : Promise.resolve(null));
 
   /* Painel de anexos reutilizável: miniaturas, envio e visualização.
      el: elemento vazio; opts: { aceitar, rotulo, aoMudar(qtd, tipos) } */
@@ -103,5 +108,5 @@
   // Libera memória das miniaturas ao trocar de guia.
   window.addEventListener("hashchange", () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); });
 
-  window.Midia = { adicionar, listar, apagar, apagarDoImovel, apagarTudo, painel };
+  window.Midia = { adicionar, listar, listarTodos, restaurar, uso, apagar, apagarDoImovel, apagarTudo, painel };
 })();

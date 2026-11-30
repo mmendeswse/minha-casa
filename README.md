@@ -23,11 +23,11 @@ O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, si
 | ✍️ Contrato | Envio do PDF (lido no próprio aparelho), análise automática de 20 cláusulas, obrigações suas, da construtora e do corretor com base legal, checklist e direitos |
 | 🔦 Vistoria | 27 itens com fotos dos defeitos, prazos de garantia a partir das chaves, carta de pendências e obrigações da construtora |
 | 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF, cópia em texto e dossiê para advogado ou processo |
-| Ajustes | Regras editáveis e backup |
+| ⚙️ Ajustes e backup | Regras editáveis; backup completo em .zip (dados + fotos, vídeos e documentos), backup só de dados em .json, restauração e espaço usado |
 
 ## Privacidade
 
-Não há servidor nem cadastro. Os dados ficam no navegador (`localStorage`); fotos e vídeos ficam no IndexedDB do aparelho e não entram no arquivo de backup. **Não envie arquivos de backup, holerites ou documentos para este repositório.**
+Não há servidor nem cadastro. Os dados ficam no navegador (`localStorage`); fotos, vídeos e documentos ficam no IndexedDB do aparelho e entram no backup completo (.zip), que abre em qualquer computador. **Não envie arquivos de backup, holerites ou documentos para este repositório.**
 
 ## Como usar
 

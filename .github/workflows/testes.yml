@@ -20,4 +20,5 @@ jobs:
         run: |
           node testes/calculos.test.js
           node testes/analise.test.js
+          node testes/backup.test.js
           for f in js/*.js js/paginas/*.js sw.js; do node --check "$f"; done

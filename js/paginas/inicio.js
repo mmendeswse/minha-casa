@@ -83,10 +83,13 @@
 
         const lista = window.Paginas.checklist.pendenciasCriticas();
         const pq = window.Paginas.pesquisa.resumo();
+        const ub = (Loja.e.meta || {}).ultimoBackup, diasB = ub ? Math.floor((Date.now() - new Date(ub.em)) / 864e5) : null;
+        const lembrete = Loja.e.imoveis.length && (!ub || diasB > 30)
+          ? alertas([["aviso", ub ? `💾 Último backup há ${diasB} dias` : "💾 Você ainda não fez backup", "Se o navegador for limpo, dados, fotos e documentos se perdem."]]) + `<p class="mais"><a href="#ajustes">Fazer backup completo →</a></p>` : "";
         const pesq = pq.faltam.length
           ? alertas([["aviso", `${pq.faltam.length} pesquisas essenciais pendentes`, "Crédito, matrícula, vendedor e custos: confira antes de dar sinal."]]) + `<p class="mais"><a href="#pesquisa">Abrir Antes de comprar →</a></p>`
           : "";
-        raiz.querySelector("#atencao").innerHTML = card("🚨 Atenção antes de assinar", pesq + (lista.length
+        raiz.querySelector("#atencao").innerHTML = card("🚨 Atenção antes de assinar", lembrete + pesq + (lista.length
           ? alertas(lista.slice(0, 6).map((x) => [x.problema ? "perigo" : "aviso", x.texto, x.problema ? "Marcado com problema em " + x.nome : "Item essencial ainda pendente em " + x.nome]))
             + `<p class="mais"><a href="#checklist">Abrir o checklist (${lista.length} itens essenciais)</a></p>`
           : alertas([["sucesso", "Nenhum item essencial pendente", "Mesmo assim, leia o contrato com calma antes de assinar."]])), { sub: "Itens essenciais", pad: false });

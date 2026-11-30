@@ -374,3 +374,6 @@ pre.dossie { margin: 0; padding: 14px 18px; max-height: 520px; overflow: auto; w
   body.so-dossie main > *:not(#conteudo), body.so-dossie #conteudo > div > *:not(#dossie) { display: none !important; }
   body.so-dossie pre.dossie { max-height: none; overflow: visible; color: #000; }
 }
+.kv-lista { list-style: none; margin: 12px 0 0; padding: 0; }
+.kv-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linha); font-size: 13px; }
+.kv-lista li span { color: var(--dim); }

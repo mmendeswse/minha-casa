@@ -55,6 +55,9 @@
       const pv = P().vistoria.pendencias(d.id);
       g.push([pv.length ? "aviso" : "sucesso", "🔦 Vistoria", pv.length ? `${pv.length} defeito(s) para a construtora reparar.` : "Sem defeitos anotados.", "vistoria"]);
     }
+    const ub = (Loja.e.meta || {}).ultimoBackup;
+    g.push(ub && ub.tipo === "completo" ? ["sucesso", "💾 Backup das provas", `Backup completo em ${new Date(ub.em).toLocaleDateString("pt-BR")}. Guarde o arquivo fora do aparelho.`, "ajustes"]
+      : ["aviso", "💾 Backup das provas", ub ? "O último backup não levou fotos, vídeos e documentos." : "Nenhum backup feito: se o navegador for limpo, as provas se perdem.", "ajustes"]);
     ok(d.contrato.ok === d.contrato.total, "✍️ Contrato conferido", `${d.contrato.ok} de ${d.contrato.total} cláusulas encontradas na minuta.`, "contrato");
     return g;
   }

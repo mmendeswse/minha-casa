@@ -1,10 +1,16 @@
 # Minha Casa
 
-App web estático (HTML, CSS e JS puro, sem build) para a compra do primeiro imóvel. Dados no `localStorage`; fotos e vídeos no IndexedDB (`js/midia.js`).
+App web estático (HTML, CSS e JS puro, sem build) para a compra do primeiro imóvel. Dados no `localStorage`; fotos, vídeos e documentos no IndexedDB (`js/midia.js`).
+
+## Dados e backup
+- O formato dos dados tem versão (`js/migracao.js`, `VERSAO`). Mudou a estrutura? Suba a versão e escreva a migração em `MIGRACOES`: ela só acrescenta ou reorganiza, nunca apaga o que o usuário preencheu. Teste em `testes/backup.test.js`.
+- Antes de migrar, `base.js` guarda a cópia antiga em `minha-casa-v1-antes-da-v<N>`.
+- Backup completo em `.zip` (`js/zip.js` + `js/backup.js`): `dados.json` + `anexos/`. Restaurar aceita o `.zip` e os `.json` antigos.
 
 ## Testes
 - `node testes/calculos.test.js`
 - `node testes/analise.test.js`
+- `node testes/backup.test.js`
 - `for f in js/*.js js/paginas/*.js sw.js; do node --check "$f"; done`
 - Teste visual: `python3 -m http.server 8000` e abra no navegador (desktop e 390px).
 

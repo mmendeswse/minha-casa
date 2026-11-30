@@ -1,0 +1,32 @@
+/* migracao.js — versões do formato dos dados salvos e como subir de uma para a outra sem perder nada.
+   Regra: cada migração só ACRESCENTA ou reorganiza; nunca apaga um campo que o usuário preencheu.
+   Antes de migrar, base.js guarda uma cópia dos dados antigos no próprio navegador. */
+(function (raiz) {
+  "use strict";
+  const VERSAO = 2;
+
+  // MIGRACOES[n] leva os dados da versão n para a n + 1.
+  const MIGRACOES = {
+    // v1 → v2: cria o bloco "meta" (datas de criação, migrações e último backup).
+    1(e) {
+      e.meta = { ...(e.meta && typeof e.meta === "object" ? e.meta : {}) };
+      e.meta.migracoes = [...(Array.isArray(e.meta.migracoes) ? e.meta.migracoes : []), { de: 1, para: 2, em: new Date().toISOString() }];
+      return e;
+    }
+  };
+
+  // Devolve { estado, de, para, passos } ou lança erro se a versão for mais nova que a do app.
+  function migrar(bruto) {
+    if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return { estado: bruto, de: null, para: VERSAO, passos: 0 };
+    const de = Number.isInteger(+bruto.versao) && +bruto.versao > 0 ? +bruto.versao : 1;
+    if (de > VERSAO) throw new Error(`Estes dados são de uma versão mais nova do app (${de}). Atualize a página e tente de novo.`);
+    let e = JSON.parse(JSON.stringify(bruto)), v = de;
+    while (v < VERSAO) { e = MIGRACOES[v](e); v++; }
+    e.versao = VERSAO;
+    return { estado: e, de, para: VERSAO, passos: VERSAO - de };
+  }
+
+  const API = { VERSAO, migrar };
+  if (typeof module !== "undefined") module.exports = API;
+  raiz.Migracao = API;
+})(typeof window !== "undefined" ? window : globalThis);

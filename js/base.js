@@ -1,11 +1,12 @@
 /* base.js — armazenamento local, formatação e peças de tela. */
 (function () {
   "use strict";
-  const CHAVE = "minha-casa-v1";
-  const D = window.Dados;
+  const CHAVE = "minha-casa-v1"; // nome da gaveta no navegador (não muda com a versão dos dados)
+  const D = window.Dados, M = window.Migracao;
 
   const padrao = () => ({
-    versao: 1,
+    versao: M.VERSAO,
+    meta: {},
     perfil: { renda: "", liquida: "", despesas: "", idade: "", dinheiro: "", fgts: "", guarda: "", cotista: false, norte: false },
     sim: { tipo: "apto", situacao: "novo", preco: "", entrada: "", fgts: "", subsidio: "", taxa: "", prazo: "", seguro: "", extra: "", sistema: "SAC" },
     imoveis: [],
@@ -40,8 +41,17 @@
 
   function novoId() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-  let estado;
-  try { estado = normalizar(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) { estado = padrao(); }
+  // Carrega e, se os dados forem de versão antiga, guarda uma cópia intacta antes de migrar.
+  let estado, migrou = false;
+  try {
+    const texto = localStorage.getItem(CHAVE), bruto = JSON.parse(texto);
+    const m = M.migrar(bruto);
+    if (m.passos > 0 && bruto) {
+      try { localStorage.setItem(`${CHAVE}-antes-da-v${m.para}`, texto); } catch (e) { /* sem espaço: a migração só acrescenta campos */ }
+      migrou = true;
+    }
+    estado = normalizar(m.estado);
+  } catch (e) { estado = padrao(); }
 
   let avisouFalha = false;
   function salvar() {
@@ -49,11 +59,15 @@
     catch (e) { if (!avisouFalha) { avisouFalha = true; aviso("Este navegador não está guardando os dados. Faça um backup em Ajustes."); } }
   }
 
+  if (migrou) setTimeout(salvar, 0);
+
   const Loja = {
     get e() { return estado; },
     salvar,
     novoId,
-    substituir(bruto) { estado = normalizar(bruto); salvar(); },
+    // Lança erro se o arquivo for de uma versão mais nova do app.
+    substituir(bruto) { estado = normalizar(M.migrar(bruto).estado); salvar(); },
+    marcarBackup(tipo) { estado.meta.ultimoBackup = { em: new Date().toISOString(), tipo }; salvar(); },
     limpar() { estado = padrao(); try { localStorage.removeItem(CHAVE); } catch (e) { /* sem armazenamento */ } },
     exportar() { return JSON.stringify(estado, null, 2); }
   };
