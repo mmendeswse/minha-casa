@@ -10,6 +10,7 @@
     sim: { tipo: "apto", situacao: "novo", preco: "", entrada: "", fgts: "", subsidio: "", taxa: "", prazo: "", seguro: "", extra: "", sistema: "SAC" },
     imoveis: [],
     checks: {},
+    pesquisa: {},
     docs: {},
     contrato: {},
     mcmv: {},
@@ -129,7 +130,7 @@
     return `<div class="kpi"><div class="kpi-rotulo">${esc(rotulo)}</div><div class="kpi-corpo"><div class="kpi-info">
       <div class="kpi-valor">${esc(valor)}</div><div class="kpi-sub">${esc(sub)}</div></div>${anel}</div></div>`;
   }
-  const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "!", aviso: "!", sucesso: "✓", info: "i" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
+  const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "🚨", aviso: "⚠️", sucesso: "✅", info: "💡" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
   const alertas = (lista) => (lista.length ? `<div class="alertas-lista">${lista.map((a) => alerta(...a)).join("")}</div>` : "");
   const kv = (linhas) => linhas.map(([a, b, c]) => `<div class="kv"><span>${esc(a)}</span><b class="${c || ""}">${esc(b)}</b></div>`).join("");
   function tabela(cabecalho, linhas) {

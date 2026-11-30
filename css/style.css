@@ -205,3 +205,18 @@ details summary { cursor: pointer; padding: 6px 18px 12px; color: var(--azul); f
   .item { break-inside: avoid; } .alerta-card p, .texto p { color: #222; }
   .estados button:not(.ativo) { display: none; } .nota-item:placeholder-shown { display: none; }
 }
+
+/* Antes de comprar */
+.pesq { display: grid; grid-template-columns: auto 26px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 18px; border-top: 1px solid var(--linha); border-left: 3px solid transparent; cursor: pointer; }
+.pesq:hover { background: rgba(0,229,255,.03); }
+.pesq.ok { border-left-color: var(--up); }
+.pesq.ok .pesq-txt b { color: var(--up); }
+.pesq input { margin-top: 3px; }
+.pesq-ic { font-size: 19px; line-height: 1.1; text-align: center; }
+.pesq-txt b { font-size: 13px; }
+.pesq-txt > span:not(.selo-tag) { display: block; font-size: 12.5px; color: var(--dim); margin-top: 3px; line-height: 1.45; }
+.atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.atalhos a { display: block; padding: 11px 13px; border: 1px solid var(--linha-2); border-radius: 8px; background: var(--painel-2); color: var(--texto); text-decoration: none; font-size: 13px; font-weight: 600; }
+.atalhos a:hover { border-color: var(--cy); color: var(--cy); }
+.alerta-card .ic { font-size: 14px; }
+@media print { .pesq { break-inside: avoid; } .atalhos { display: none; } }

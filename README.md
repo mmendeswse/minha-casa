@@ -7,6 +7,7 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 | Guia | O que faz |
 |---|---|
 | Início | Seu perfil, parcela máxima, valor aproximado do imóvel e passo a passo |
+| 🔎 Antes de comprar | 28 pesquisas e regras legais para conferir antes do sinal (crédito, banco, vendedor, imóvel, leis), com progresso e itens essenciais |
 | Simulador | Casa ou apartamento, novo, usado ou na planta; SAC x Price, avisos e saldo devedor |
 | Imóveis | Cadastro e comparação das opções visitadas |
 | Calculadoras | Orçamento, compra na planta (INCC), custos, juntar a entrada, amortização, m² e aluguel |

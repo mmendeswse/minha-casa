@@ -43,14 +43,14 @@
           return `<div class="c6">${card(esc(nome), lista.map(([k, texto]) => {
             const d = m[k] || {};
             return `<div class="item ${d.s || ""}"><div class="item-txt"><b>${esc(texto)}</b></div>
-              <div class="estados" role="group" aria-label="${esc(texto)}">${[["ok", "✓ Tenho"], ["falta", "Pedido"], ["na", "Não se aplica"]].map(([v, t]) => `<button type="button" data-g="${quando}" data-doc="${k}" data-v="${v}" class="${d.s === v ? "ativo " + v : ""}" aria-pressed="${d.s === v}">${t}</button>`).join("")}</div>
+              <div class="estados" role="group" aria-label="${esc(texto)}">${[["ok", "✅ Tenho"], ["falta", "⏳ Pedido"], ["na", "➖ Não se aplica"]].map(([v, t]) => `<button type="button" data-g="${quando}" data-doc="${k}" data-v="${v}" class="${d.s === v ? "ativo " + v : ""}" aria-pressed="${d.s === v}">${t}</button>`).join("")}</div>
               <input class="nota-item" data-g="${quando}" data-nota="${k}" value="${esc(d.n)}" placeholder="Anotação: validade, com quem pedir" aria-label="Anotação: ${esc(texto)}"></div>`;
           }).join(""), { sub: `${feitos} de ${lista.length}${PESSOAIS.includes(quando) ? " · vale para todos os imóveis" : ""}`, pad: false })}</div>`;
         }).join("");
         raiz.innerHTML = `${window.App.seletor("A lista muda se o imóvel é pronto ou na planta, e conforme quem vende.")}
-          <div class="kpi-row">${kpi({ rotulo: "Documentos reunidos", valor: `${r.ok} de ${r.total}`, sub: r.nome, fracao: r.total ? r.ok / r.total : 0, cor: "var(--up)" })}</div>
+          <div class="kpi-row">${kpi({ rotulo: "📂 Documentos reunidos", valor: `${r.ok} de ${r.total}`, sub: r.nome, fracao: r.total ? r.ok / r.total : 0, cor: "var(--up)" })}</div>
           <div class="barra"><div id="opFgts">${marca({ id: "usaFgts", rotulo: "Vou usar FGTS", valor: Loja.e.perfil.usaFgts })}</div>
-            <div class="botoes"><button class="btn" id="copiarFalta">Copiar o que falta</button><button class="btn" id="imprimir">Imprimir ou salvar PDF</button></div></div>
+            <div class="botoes"><button class="btn" id="copiarFalta">📋 Copiar o que falta</button><button class="btn" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div></div>
           <div class="grid">${blocos}</div>
           <p class="nota">Cada banco pode pedir outros documentos e certidões. Confirme a lista e a validade antes de emitir.</p>${window.UI.fontes("caixaFaq")}`;
         window.App.ligarSeletor(raiz, desenhar);
