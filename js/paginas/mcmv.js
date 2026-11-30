@@ -15,7 +15,34 @@
     ["fgts3", "Quer usar FGTS: tem 3 anos ou mais no regime do FGTS e nenhum outro imóvel residencial na cidade ou região onde mora ou trabalha?", "nao", "Sem isso não dá para usar o FGTS na compra. Você ainda pode financiar sem ele.", true]
   ];
 
+  // Triagem a partir do que está salvo (usada também no resumo final).
+  function triagem() {
+    const m = Loja.e.mcmv, p = Loja.e.perfil, R = regras();
+    const renda = num(p.renda), preco = num(m.preco), f = C.faixa(renda, R);
+    const av = [];
+    let impede = 0;
+    if (!renda) av.push(["info", "Informe a renda", "Ela define a faixa."]);
+    else if (!f) { impede++; av.push(["perigo", "Renda acima do limite", "O programa vai até R$ 13.000 de renda familiar mensal."]); }
+    else av.push(["sucesso", f.nome, `Juros: ${f.juros}. Subsídio: ${f.subsidio.toLowerCase()}.`]);
+    if (f && preco) {
+      if (preco > f.teto) { impede++; av.push(["perigo", "Imóvel acima do teto", `Limite da faixa: ${brl0(f.teto)}.`]); }
+      else if (["1", "2"].includes(f.id) && preco > 210000) av.push(["aviso", "Confira o teto da cidade", "Nas Faixas 1 e 2 o limite vai de R$ 210 mil a R$ 275 mil."]);
+    }
+    let faltam = 0;
+    PERGUNTAS.forEach(([id, , bloqueia, motivo, soFgts]) => {
+      if (!m[id]) { faltam++; return; }
+      if (m[id] !== bloqueia) return;
+      if (soFgts || id === "nome") av.push(["aviso", soFgts ? "Sem uso do FGTS" : "Restrição no CPF", motivo]);
+      else { impede++; av.push(["perigo", "Impedimento", motivo]); }
+    });
+    if (faltam) av.unshift(["info", `Faltam ${faltam} resposta(s)`, "Responda tudo para fechar a triagem."]);
+    else if (!impede && f) av.unshift(["sucesso", "Nenhum impedimento nas respostas", "Leve os documentos ao banco para a análise oficial."]);
+    else if (impede) av.unshift(["perigo", "Há impedimento", "Veja os motivos abaixo e confirme se alguma exceção se aplica."]);
+    return { av, impede, faltam, faixa: f, total: PERGUNTAS.length };
+  }
+
   window.Paginas.mcmv = {
+    triagem,
     titulo: "Minha Casa, Minha Vida",
     montar(raiz) {
       const m = Loja.e.mcmv, p = Loja.e.perfil, R = regras();
@@ -50,29 +77,7 @@
             <li>Peça a categoria da unidade por escrito e confira na matrícula.</li>
             <li>Nunca ajuste ou invente comprovante de renda para se encaixar.</li></ul>${fontes("his")}</div>`, { pad: false })}</div></div>`;
 
-      const avaliar = () => {
-        const renda = num(p.renda), preco = num(m.preco), f = C.faixa(renda, R);
-        const av = [];
-        let impede = 0;
-        if (!renda) av.push(["info", "Informe a renda", "Ela define a faixa."]);
-        else if (!f) { impede++; av.push(["perigo", "Renda acima do limite", "O programa vai até R$ 13.000 de renda familiar mensal."]); }
-        else av.push(["sucesso", f.nome, `Juros: ${f.juros}. Subsídio: ${f.subsidio.toLowerCase()}.`]);
-        if (f && preco) {
-          if (preco > f.teto) { impede++; av.push(["perigo", "Imóvel acima do teto", `Limite da faixa: ${brl0(f.teto)}.`]); }
-          else if (["1", "2"].includes(f.id) && preco > 210000) av.push(["aviso", "Confira o teto da cidade", "Nas Faixas 1 e 2 o limite vai de R$ 210 mil a R$ 275 mil."]);
-        }
-        let faltam = 0;
-        PERGUNTAS.forEach(([id, , bloqueia, motivo, soFgts]) => {
-          if (!m[id]) { faltam++; return; }
-          if (m[id] !== bloqueia) return;
-          if (soFgts || id === "nome") av.push(["aviso", soFgts ? "Sem uso do FGTS" : "Restrição no CPF", motivo]);
-          else { impede++; av.push(["perigo", "Impedimento", motivo]); }
-        });
-        if (faltam) av.unshift(["info", `Faltam ${faltam} resposta(s)`, "Responda tudo para fechar a triagem."]);
-        else if (!impede && f) av.unshift(["sucesso", "Nenhum impedimento nas respostas", "Leve os documentos ao banco para a análise oficial."]);
-        else if (impede) av.unshift(["perigo", "Há impedimento", "Veja os motivos abaixo e confirme se alguma exceção se aplica."]);
-        raiz.querySelector("#resultado").innerHTML = card("📊 Resultado da triagem", alertas(av), { pad: false });
-      };
+      const avaliar = () => { raiz.querySelector("#resultado").innerHTML = card("📊 Resultado da triagem", alertas(triagem().av), { pad: false }); };
       ligar(raiz, m, avaliar);
       // a renda pertence ao perfil
       const r = raiz.querySelector('[data-k="renda"]');
