@@ -4,7 +4,7 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 
 ## Guias
 
-O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (contrato, golpes e cuidados, 📋 resumo final). Cada guia tem um botão de próximo passo.
+O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (negociação, contrato, golpes e cuidados) → **5 🔑 Receber** (vistoria e garantias, 📋 resumo final). Cada guia tem um botão de próximo passo.
 
 | Guia | O que faz |
 |---|---|
@@ -19,7 +19,10 @@ O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, si
 | Documentos | Comprador, vendedor, imóvel, planta e assinatura |
 | Contrato | Quadro-resumo, cláusulas, alertas, distrato e atraso |
 | Cuidados | Golpes, erros comuns, perguntas ao corretor e links para conferir |
-| 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF e cópia em texto |
+| 🤝 Negociação | Corretor (CRECI, contato) e linha do tempo datada de visitas, propostas e promessas, com fotos, vídeos e documentos |
+| ✍️ Contrato | Envio do PDF (lido no próprio aparelho), análise automática de 20 cláusulas, obrigações suas, da construtora e do corretor com base legal, checklist e direitos |
+| 🔦 Vistoria | 27 itens com fotos dos defeitos, prazos de garantia a partir das chaves, carta de pendências e obrigações da construtora |
+| 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF, cópia em texto e dossiê para advogado ou processo |
 | Ajustes | Regras editáveis e backup |
 
 ## Privacidade
@@ -49,3 +52,7 @@ node testes/calculos.test.js
 ## Aviso
 
 Os valores são estimativas educativas. Taxas e regras conferidas em 30/11/2026 (MCMV de abril/2026, INCC-M de outubro/2026, TR de 12 meses, juros de balcão dos bancos, teto do SFH de R$ 2,25 milhões). Elas mudam com frequência e parte veio de fontes não oficiais; seguros MIP e DFI são estimativas. Confirme no banco e, antes de assinar, consulte um profissional de sua confiança.
+
+## Bibliotecas
+
+`vendor/pdfjs` — [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 (Apache-2.0), usado para ler o texto do contrato no próprio aparelho.

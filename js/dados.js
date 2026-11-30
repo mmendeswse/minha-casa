@@ -397,6 +397,64 @@
   ];
   const NIVEIS_PROBLEMA = { "": ["🔍", "Não pesquisei", 0], nada: ["✅", "Nada encontrado", 0], poucos: ["⚠️", "Poucos casos", 1], muitos: ["🚨", "Muitos casos", 2] };
 
+
+  // Vistoria de entrega das chaves. [emoji, grupo, [[id, item, como verificar, crítico]]]
+  const VISTORIA = [
+    ["🧱", "Estrutura e paredes", [
+      ["vt1", "Rachaduras e fissuras", "Paredes, tetos, vigas e encontros com janelas. Fissura inclinada ou que atravessa a parede é grave.", 1],
+      ["vt2", "Prumo e esquadro", "Paredes retas e cantos a 90°: use trena e um nível.", 0],
+      ["vt3", "Reboco e massa", "Bata de leve: som oco indica reboco solto.", 0]
+    ]],
+    ["💧", "Umidade e impermeabilização", [
+      ["vu1", "Manchas, mofo ou bolhas na pintura", "Rodapés, cantos de teto, paredes externas e atrás de armários.", 1],
+      ["vu2", "Box, sacada e áreas molhadas", "Jogue água e veja se escoa para o ralo, sem empoçar nem passar para o cômodo vizinho.", 1],
+      ["vu3", "Laje e cobertura (último andar ou casa)", "Manchas no teto, calhas e rufos.", 1]
+    ]],
+    ["🚿", "Hidráulica", [
+      ["vh1", "Torneiras, chuveiro e descargas", "Pressão, água quente e fria, vazamentos e descarga que não fica correndo.", 1],
+      ["vh2", "Ralos e esgoto", "Escoamento, cheiro e caixa sifonada.", 1],
+      ["vh3", "Registros e hidrômetro", "Feche cada registro e confira se o hidrômetro para de girar com tudo fechado.", 1]
+    ]],
+    ["⚡", "Elétrica", [
+      ["ve1", "Todas as tomadas e interruptores", "Teste com um carregador ou testador de tomada. Confira a voltagem.", 1],
+      ["ve2", "Quadro de disjuntores", "Circuitos identificados, DR (dispositivo diferencial) e aterramento.", 1],
+      ["ve3", "Pontos de luz, interfone e antena", "Funcionam e estão onde a planta mostra.", 0]
+    ]],
+    ["🪟", "Portas e janelas", [
+      ["vj1", "Abrem e fecham sem esforço", "Portas, janelas, trilhos e fechaduras; todas as chaves entregues.", 0],
+      ["vj2", "Vedação e vidros", "Borrachas, silicone, vidros sem trinca. Jogue água na janela se possível.", 1]
+    ]],
+    ["🧩", "Pisos e revestimentos", [
+      ["vp1", "Peças ocas, trincadas ou desniveladas", "Bata com o cabo da chave: som oco indica peça solta.", 1],
+      ["vp2", "Rejunte e caimento", "Rejunte completo; piso do banheiro e da sacada com caimento para o ralo.", 0]
+    ]],
+    ["🎨", "Acabamento", [
+      ["va1", "Pintura", "Manchas, falhas, respingos e emendas.", 0],
+      ["va2", "Louças, metais e bancadas", "Trincas, riscos, fixação e silicone.", 0]
+    ]],
+    ["📐", "Conforme o prometido", [
+      ["vm1", "Metragem e planta", "Meça os cômodos e compare com a planta do contrato.", 1],
+      ["vm2", "Itens do memorial descritivo", "Marcas, materiais e acabamentos iguais ao memorial e ao anúncio.", 1],
+      ["vm3", "Vaga, depósito e varanda", "Existem, estão demarcados e são os do contrato.", 1]
+    ]],
+    ["🛗", "Áreas comuns", [
+      ["vc1", "Lazer e equipamentos prometidos", "Piscina, salão, academia, playground: entregues e funcionando.", 1],
+      ["vc2", "Elevadores, portaria e acessibilidade", "Funcionam, com rampas e corrimãos.", 0]
+    ]],
+    ["📄", "Documentos na entrega", [
+      ["vd1", "Manual do proprietário", "Com prazos de garantia e manutenção (ABNT NBR 14037 e NBR 17170).", 1],
+      ["vd2", "Habite-se e matrícula individual", "Peça cópia; sem eles não há escritura.", 1],
+      ["vd3", "Termo de vistoria com as pendências", "Assine só com os defeitos anotados e prazo para corrigir.", 1],
+      ["vd4", "Notas e garantias de equipamentos", "Aquecedor, elevador, portões e outros.", 0]
+    ]]
+  ];
+
+  const TIPOS_NEGOCIACAO = {
+    visita: ["🏠", "Visita"], ligacao: ["📞", "Ligação"], mensagem: ["💬", "Mensagem ou e-mail"], reuniao: ["🤝", "Reunião"],
+    proposta: ["📨", "Proposta minha"], contraproposta: ["🔁", "Contraproposta"], promessa: ["🗣️", "Promessa do corretor ou vendedor"],
+    documento: ["📄", "Documento recebido"], pagamento: ["💸", "Pagamento"], problema: ["⚠️", "Problema"], outro: ["📝", "Outro"]
+  };
+
   const ETAPAS = [
     ["1. 💳 Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
     ["2. 🏦 Simule em 3 bancos", "Compare o CET e aprove o crédito antes de se apaixonar por um imóvel."],
@@ -447,5 +505,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, VISTORIA, TIPOS_NEGOCIACAO, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();

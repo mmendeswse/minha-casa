@@ -11,7 +11,8 @@
     ["planejar", "💰 Planejar", [["inicio", "👤 Meu perfil"], ["mcmv", "🏛️ Minha Casa, Minha Vida"], ["simulador", "📊 Simular"], ["calculadoras", "🧮 Calculadoras"]]],
     ["pesquisar", "🔎 Pesquisar", [["pesquisa", "🔎 Antes de comprar"], ["imoveis", "🏠 Imóveis"], ["construtoras", "🏢 Construtoras"]]],
     ["conferir", "✅ Conferir", [["checklist", "✅ Checklist do imóvel"], ["documentos", "📂 Documentos"]]],
-    ["fechar", "✍️ Fechar", [["contrato", "✍️ Contrato"], ["guia", "🛡️ Golpes e cuidados"], ["resumo", "📋 Resumo final"]]],
+    ["fechar", "✍️ Fechar", [["negociacao", "🤝 Negociação"], ["contrato", "✍️ Contrato"], ["guia", "🛡️ Golpes e cuidados"]]],
+    ["receber", "🔑 Receber", [["vistoria", "🔦 Vistoria e garantias"], ["resumo", "📋 Resumo final"]]],
     ["ajustes", "⚙️ Ajustes", [["ajustes", "⚙️ Ajustes e backup"]]]
   ];
   const ordem = ETAPAS.filter((e) => e[0] !== "ajustes").flatMap(([id, nome, l]) => l.map(([pg, t]) => ({ pg, t, etapa: id, nomeEtapa: nome })));
