@@ -14,6 +14,9 @@
     pesquisa: {},
     docs: {},
     contrato: {},
+    negociacoes: {},
+    vistoria: {},
+    contratoDoc: {},
     mcmv: {},
     calc: {},
     regras: {}

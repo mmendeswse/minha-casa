@@ -49,6 +49,12 @@
       if (!d.ct) g.push(["aviso", "🏢 Construtora", "Ligue a construtora ao imóvel e investigue o histórico.", "construtoras"]);
       else { const r = d.ctAval.risco.nivel; g.push([r[0] === "info" ? "aviso" : r[0], "🏢 Construtora: " + d.ct.nome, r[1].replace(/^\S+\s/, "") + ` · ✅ ${d.ctAval.pos} · ⚠️ ${d.ctAval.neg}`, "construtoras"]); }
     }
+    const an = P().contrato.analiseDe(d.id);
+    if (d.im) g.push(an ? [an.alertas ? "perigo" : an.avisos ? "aviso" : "sucesso", "📤 Análise do contrato", `${an.alertas} alerta(s) e ${an.avisos} ponto(s) a conferir na leitura automática.`, "contrato"] : ["aviso", "📤 Análise do contrato", "Envie a minuta na guia Contrato para conferir as cláusulas.", "contrato"]);
+    if (d.im && (d.im.status === "comprado" || (Loja.e.vistoria[d.id] || {}).entrega)) {
+      const pv = P().vistoria.pendencias(d.id);
+      g.push([pv.length ? "aviso" : "sucesso", "🔦 Vistoria", pv.length ? `${pv.length} defeito(s) para a construtora reparar.` : "Sem defeitos anotados.", "vistoria"]);
+    }
     ok(d.contrato.ok === d.contrato.total, "✍️ Contrato conferido", `${d.contrato.ok} de ${d.contrato.total} cláusulas encontradas na minuta.`, "contrato");
     return g;
   }
@@ -68,6 +74,61 @@
     l.push("", "3. CONFERIR", `Checklist: ${d.ck.ok} de ${d.ck.total} · problemas ${d.ck.problemas}`, `Documentos: ${d.docs.ok} de ${d.docs.total}`);
     l.push("", "4. FECHAR", `Contrato: ${d.contrato.ok} de ${d.contrato.total} cláusulas conferidas`);
     return l.join("\n");
+  }
+
+  // Dossiê para advogado, Defensoria, Procon ou Juizado: tudo o que foi registrado sobre o imóvel, em ordem.
+  async function dossie(d) {
+    const im = d.im, id = d.id;
+    if (!im) return "Escolha um imóvel para gerar o dossiê.";
+    const anexos = await window.Midia.listar(id);
+    const n = Loja.e.negociacoes[id], r = P().contrato.analiseDe(id), v = Loja.e.vistoria[id] || {};
+    const pend = P().vistoria.pendencias(id), pz = P().vistoria.prazos(v);
+    const dt = (x) => new Date(x).toLocaleDateString("pt-BR");
+    const REF = (ref) => !ref ? "Fotos do imóvel" : ref === "corretor" ? "Corretor" : ref === "contrato" ? "Contrato" : ref === "vistoria" ? "Vistoria" : ref.startsWith("neg:") ? "Negociação" : ref.startsWith("vist:") ? "Defeito da vistoria" : ref;
+    const L = [];
+    const sec = (t) => L.push("", "════════ " + t + " ════════");
+    L.push("DOSSIÊ DA COMPRA DO IMÓVEL", `Gerado em ${new Date().toLocaleString("pt-BR")} pelo app Minha Casa`, "Documento informativo para advogado, Defensoria Pública, Procon ou Juizado Especial.");
+    sec("1. IMÓVEL");
+    L.push(`Nome: ${im.nome}`, `Endereço: ${im.endereco || "—"}`, `Situação: ${P().imoveis.SIT[im.situacao] || "—"} · Status: ${STATUS_TXT[im.status || "analise"] || "—"}`,
+      `Preço: ${d.n.preco ? brl0(d.n.preco) : "—"} · Avaliação do banco: ${im.avaliacao ? brl0(num(im.avaliacao)) : "—"}`, `Matrícula e cartório: ${im.matricula || "—"}`);
+    sec("2. PARTES");
+    if (d.ct) L.push(`Construtora/vendedora: ${d.ct.nome}${d.ct.cnpj ? " · CNPJ " + d.ct.cnpj : ""}${d.ct.site ? " · " + d.ct.site : ""}`);
+    else L.push("Construtora/vendedora: não cadastrada");
+    const c = (n && n.corretor) || {};
+    L.push(`Corretor: ${c.nome || "—"} · CRECI ${c.creci || "—"} · ${[c.telefone, c.email].filter(Boolean).join(" · ") || "sem contato"}`, `Imobiliária: ${c.imobiliaria || "—"} · CRECI ${c.creciJ || "—"}`);
+    sec("3. HISTÓRICO DA NEGOCIAÇÃO");
+    if (n && (n.eventos || []).length) L.push(...P().negociacao.texto(im, n).split("\n").slice(7)); else L.push("Nenhum registro.");
+    if ((im.historico || []).length) { L.push("", "Alterações registradas no app:"); im.historico.forEach((h) => L.push(`${dt(h.d)} — ${h.t}`)); }
+    sec("4. CONTRATO");
+    const cd = Loja.e.contratoDoc[id];
+    if (!r) L.push("Contrato não enviado ao app.");
+    else {
+      L.push(`Arquivo: ${cd.nome || "—"} · lido em ${cd.em ? dt(cd.em) : "—"} · ${r.clausulas.length} cláusulas`, `Resultado da leitura automática: ${r.alertas} alerta(s), ${r.avisos} ponto(s) a conferir.`);
+      r.itens.filter((x) => x.status !== "ok").forEach((x) => { L.push("", `[${x.status === "alerta" ? "ALERTA" : "CONFERIR"}] ${x.titulo}: ${x.resumo}`); if (x.trecho) L.push(`   Trecho: "${x.trecho}"`); });
+    }
+    sec("5. OBRIGAÇÕES E BASE LEGAL");
+    const porId = r ? Object.fromEntries(r.itens.map((x) => [x.id, x])) : {};
+    [["construtora", "Construtora/vendedora"], ["corretor", "Corretor"], ["comprador", "Comprador"]].forEach(([k, t]) => {
+      L.push("", t + ":");
+      window.Analise.OBRIGACOES[k].forEach(([o, base, vid]) => L.push(`- ${o} (${base})${porId[vid] && porId[vid].status !== "ok" ? " → no contrato: " + porId[vid].resumo : ""}`));
+    });
+    sec("6. VISTORIA E PRAZOS");
+    L.push(`Vistoria: ${v.data ? dt(v.data + "T12:00") : "—"} · Chaves: ${v.entrega ? dt(v.entrega + "T12:00") : "—"} · Acompanhou: ${v.quem || "—"}`);
+    pz.forEach(([t, dd, base]) => L.push(`${t.replace(/^\S+\s/, "")}: ${dd ? "até " + dd.toLocaleDateString("pt-BR") : "conta da descoberta"} (${base})`));
+    if (pend.length) { L.push("", "Defeitos encontrados:"); pend.forEach((x, i) => L.push(`${i + 1}. ${x.grupo.replace(/^\S+\s/, "")} — ${x.item}${x.nota ? ": " + x.nota : ""}`)); }
+    sec("7. HISTÓRICO DA CONSTRUTORA");
+    if (d.ct) {
+      L.push(`Risco calculado no app: ${d.ctAval.risco.nivel[1].replace(/^\S+\s/, "")} (${d.ctAval.risco.pontos} pontos)`);
+      (d.ct.fatos || []).forEach((f) => L.push(`${f.tipo === "neg" ? "[PREOCUPAÇÃO]" : f.tipo === "pos" ? "[POSITIVO]" : "[INFO]"} ${f.texto}${f.fonte ? " — " + f.fonte : ""}${f.d ? " (" + dt(f.d) + ")" : ""}`));
+    } else L.push("Construtora não cadastrada.");
+    sec("8. CHECKLIST DO IMÓVEL");
+    L.push(`${d.ck.ok} de ${d.ck.total} itens conferidos · ${d.ck.problemas} problema(s)`);
+    d.pend.filter((x) => x.problema).forEach((x) => L.push(`- Problema: ${x.texto}`));
+    sec("9. PROVAS GUARDADAS NO APARELHO");
+    if (anexos.length) anexos.forEach((a) => L.push(`- ${dt(a.data)} · ${REF(a.ref)} · ${a.tipo === "foto" ? "foto" : a.tipo === "video" ? "vídeo" : "documento"}${a.nome ? " · " + a.nome : ""}`));
+    else L.push("Nenhum arquivo anexado.");
+    L.push("", "Os arquivos ficam no aparelho: exporte-os junto com este dossiê. Este resumo não substitui orientação jurídica.");
+    return L.join("\n");
   }
 
   const linha = (pg, txt) => `<a class="btn pequeno" href="#${pg}">${txt}</a>`;
@@ -132,10 +193,20 @@
               return `<tr${d.im && i.id === d.im.id ? ' class="destaque"' : ""}><th scope="row">${esc(i.nome)}</th><td>${esc(STATUS_TXT[i.status || "analise"] || "")}</td><td>${n.preco ? brl0(n.preco) : "—"}</td><td>${brl(n.mensal)}</td><td>${c.ok}/${c.total}${c.problemas ? " · 🚩" + c.problemas : ""}</td><td>${(i.pros || []).length} · ${(i.contras || []).length}</td></tr>`;
             }).join("")}</tbody></table></div>`, { pad: false }) + `<div class="espaco"></div>` : ""}
           <div class="barra"><span class="dim">Resumo gerado em ${new Date().toLocaleDateString("pt-BR")} com os dados deste aparelho.</span>
-            <div class="botoes"><button class="btn" id="copiarResumo">📋 Copiar resumo</button><button class="btn primario" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div></div>`;
+            <div class="botoes"><button class="btn" id="verDossie">📁 Dossiê para advogado ou processo</button><button class="btn" id="copiarResumo">📋 Copiar resumo</button><button class="btn primario" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div></div>`;
         window.App.ligarSeletor(raiz, desenhar);
         raiz.querySelector("#imprimir").onclick = () => window.print();
         raiz.querySelector("#copiarResumo").onclick = () => copiar(texto(d, g));
+        raiz.querySelector("#verDossie").onclick = async () => {
+          const txt = await dossie(d);
+          let box = raiz.querySelector("#dossie");
+          if (!box) { box = document.createElement("div"); box.id = "dossie"; raiz.appendChild(box); }
+          box.innerHTML = `<div class="espaco"></div>${card("📁 Dossiê para advogado ou processo", `<pre class="dossie">${esc(txt)}</pre>
+            <div class="botoes pad2"><button class="btn primario" id="copiarDossie">📋 Copiar dossiê</button><button class="btn" id="imprimirDossie">🖨️ Imprimir ou salvar PDF</button></div>`, { sub: "Negociação, contrato, obrigações, vistoria, construtora e lista de provas", pad: false })}`;
+          box.querySelector("#copiarDossie").onclick = () => copiar(txt);
+          box.querySelector("#imprimirDossie").onclick = () => { document.body.classList.add("so-dossie"); window.print(); setTimeout(() => document.body.classList.remove("so-dossie"), 500); };
+          box.scrollIntoView({ behavior: "smooth" });
+        };
       };
       desenhar();
     }

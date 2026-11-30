@@ -44,20 +44,64 @@
     } catch (e) { return arquivo; }
   }
 
-  async function adicionar(imovel, arquivo) {
-    const video = arquivo.type.startsWith("video/");
-    if (!video && !arquivo.type.startsWith("image/")) throw new Error("Envie apenas fotos ou vídeos");
+  const DOCS = /^(application\/pdf|text\/plain|application\/msword|application\/vnd\.openxmlformats-officedocument|application\/vnd\.oasis\.opendocument)/;
+  const LIMITE_DOC = 50 * 1024 * 1024;
+
+  // ref: onde o arquivo foi anexado ("" = galeria do imóvel, "neg:<id>", "vist:<item>", "contrato").
+  async function adicionar(imovel, arquivo, ref = "") {
+    const video = arquivo.type.startsWith("video/"), foto = arquivo.type.startsWith("image/");
+    const doc = !video && !foto && (DOCS.test(arquivo.type) || /\.(pdf|txt|docx?|odt)$/i.test(arquivo.name || ""));
+    if (!video && !foto && !doc) throw new Error("Envie fotos, vídeos, PDF ou documentos de texto");
+    if (doc && arquivo.size > LIMITE_DOC) throw new Error("Documento acima de 50 MB");
     if (video && arquivo.size > LIMITE_VIDEO) throw new Error("Vídeo acima de 300 MB: grave mais curto ou use um link");
-    const blob = video ? arquivo : await comprimir(arquivo);
-    const item = { id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), imovel, tipo: video ? "video" : "foto", nome: arquivo.name || "", data: new Date().toISOString(), blob };
+    const blob = foto ? await comprimir(arquivo) : arquivo;
+    const item = { id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), imovel, ref, tipo: video ? "video" : foto ? "foto" : "doc", nome: arquivo.name || "", data: new Date().toISOString(), blob };
     await tx("readwrite", (s) => s.put(item));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     return item;
   }
-  const listar = (imovel) => tx("readonly", (s) => s.index("imovel").getAll(imovel)).then((l) => (l || []).sort((a, b) => a.data.localeCompare(b.data))).catch(() => []);
+  // ref omitido = todos os arquivos do imóvel; ref "" = só a galeria; prefixo terminado em ":" = todos daquele tipo.
+  const listar = (imovel, ref) => tx("readonly", (s) => s.index("imovel").getAll(imovel))
+    .then((l) => (l || []).filter((m) => ref === undefined || (ref.endsWith(":") ? (m.ref || "").startsWith(ref) : (m.ref || "") === ref))
+      .sort((a, b) => a.data.localeCompare(b.data))).catch(() => []);
   const apagar = (id) => tx("readwrite", (s) => s.delete(id));
   const apagarDoImovel = (imovel) => listar(imovel).then((l) => Promise.all(l.map((m) => apagar(m.id))));
   const apagarTudo = () => tx("readwrite", (s) => s.clear()).catch(() => {});
 
-  window.Midia = { adicionar, listar, apagar, apagarDoImovel, apagarTudo };
+  /* Painel de anexos reutilizável: miniaturas, envio e visualização.
+     el: elemento vazio; opts: { aceitar, rotulo, aoMudar(qtd, tipos) } */
+  const urls = new Set();
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function painel(el, imovel, ref, opts = {}) {
+    const aceitar = opts.aceitar || "image/*,video/*,application/pdf,.pdf,.doc,.docx,.odt,.txt";
+    const desenhar = () => listar(imovel, ref).then((l) => {
+      if (!el.isConnected) return;
+      el.innerHTML = `<div class="anexos">${l.map((m) => {
+        let u = ""; if (m.tipo !== "doc") { u = URL.createObjectURL(m.blob); urls.add(u); }
+        const miolo = m.tipo === "foto" ? `<img src="${u}" alt="" loading="lazy">` : m.tipo === "video" ? `<video src="${u}" preload="metadata" muted playsinline></video><span class="play">▶️</span>` : `<span class="doc-ic">📄</span><span class="doc-nome">${esc(m.nome || "documento")}</span>`;
+        return `<figure class="anexo ${m.tipo}"><button type="button" class="ver" data-ver="${m.id}" title="${esc(m.nome)}">${miolo}</button><button type="button" class="x" data-del="${m.id}" aria-label="Apagar">✕</button></figure>`;
+      }).join("")}
+        <label class="anexo add" title="${esc(opts.rotulo || "Anexar")}"><span>➕</span><small>${esc(opts.rotulo || "Anexar")}</small><input type="file" accept="${aceitar}" multiple hidden></label></div>`;
+      el.querySelector("input").addEventListener("change", async (e) => {
+        const arqs = [...e.target.files]; e.target.value = "";
+        for (const a of arqs) { try { await adicionar(imovel, a, ref); } catch (err) { window.UI.aviso("⚠️ " + (err.message || "Não foi possível salvar")); } }
+        await desenhar(); if (opts.aoMudar) opts.aoMudar(arqs.length);
+      });
+      el.querySelectorAll("[data-ver]").forEach((b) => (b.onclick = () => {
+        const m = l.find((x) => x.id === b.dataset.ver), u = URL.createObjectURL(m.blob); urls.add(u);
+        if (m.tipo === "doc") { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; if (!/pdf|text/.test(m.blob.type)) a.download = m.nome || "documento"; document.body.appendChild(a); a.click(); a.remove(); return; }
+        const md = window.UI.modal(m.tipo === "video" ? "🎬 Vídeo" : "📷 Foto", (m.tipo === "video" ? `<video class="midia-grande" src="${u}" controls playsinline autoplay></video>` : `<img class="midia-grande" src="${u}" alt="">`)
+          + `<p class="nota">${esc(m.nome)} · ${new Date(m.data).toLocaleString("pt-BR")}</p>`, { ok: "Fechar", soFechar: true });
+        md.classList.add("largo");
+      }));
+      el.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => window.UI.modal("Apagar anexo", "<p>Apagar este arquivo do aparelho? Não dá para desfazer.</p>", {
+        ok: "Apagar", perigo: true, aoSalvar() { apagar(b.dataset.del).then(desenhar).then(() => opts.aoMudar && opts.aoMudar(-1)); }
+      })));
+    });
+    desenhar();
+  }
+  // Libera memória das miniaturas ao trocar de guia.
+  window.addEventListener("hashchange", () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); });
+
+  window.Midia = { adicionar, listar, apagar, apagarDoImovel, apagarTudo, painel };
 })();

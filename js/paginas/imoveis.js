@@ -118,7 +118,7 @@
     if (vd) vd.onclick = () => { verDescartados = !verDescartados; redesenhar(); };
     acoesComuns(raiz, redesenhar);
     // capas: primeira foto de cada imóvel
-    ativos.forEach((im) => window.Midia.listar(im.id).then((l) => {
+    ativos.forEach((im) => window.Midia.listar(im.id, "").then((l) => {
       const f = l.find((x) => x.tipo === "foto"), el = raiz.querySelector(`[data-capa="${im.id}"]`);
       if (!f || !el) return;
       const u = URL.createObjectURL(f.blob); urls.push(u);
@@ -241,7 +241,7 @@
   }
 
   function galeria(raiz, im, redesenhar) {
-    window.Midia.listar(im.id).then((l) => {
+    window.Midia.listar(im.id, "").then((l) => {
       const g = raiz.querySelector("#galeria"); if (!g) return;
       if (!l.length) { g.innerHTML = `<div class="empty">📷 Nenhuma foto ou vídeo ainda.<br>Fotografe fachada, cômodos, defeitos e a vista da janela.</div>`; return; }
       g.innerHTML = l.map((m) => {
