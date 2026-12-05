@@ -1,0 +1,29 @@
+# Temporário: confere quais fontes públicas respondem a partir do GitHub Actions.
+name: Teste de fontes
+on:
+  push:
+    branches: [claude/teste-fontes]
+permissions:
+  contents: read
+jobs:
+  fontes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Banco Central (SGS)
+        run: |
+          for s in 432 226 7811 7812 13522 433 192 7456 7457 20772 25497 25498 1178; do
+            echo "== SGS $s"; curl -sS -m 60 -w "\nHTTP %{http_code}\n" -H "Accept: application/json" "https://api.bcb.gov.br/dados/serie/bcdata.sgs.$s/dados/ultimos/3?formato=json" | head -c 700; echo
+          done
+          echo "== CORS"; curl -sS -m 60 -D - -o /dev/null -H "Origin: https://mmendeswse.github.io" "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json" | grep -i -E "^HTTP|access-control" || true
+      - name: Banco Central (Olinda, taxas por banco)
+        run: |
+          curl -sS -m 120 "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?\$format=json&\$top=3" | head -c 1500; echo
+          curl -sS -m 180 "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?\$format=json&\$select=Modalidade,Mes&\$top=100000" -o mensal.json; node -e 'const j=require("./mensal.json");const m={};for(const x of j.value){m[x.Modalidade]=(m[x.Modalidade]>x.Mes?m[x.Modalidade]:x.Mes)};console.log(m)'
+          curl -sS -m 180 "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo?\$format=json&\$select=Modalidade,InicioPeriodo&\$top=200000" -o diaria.json; node -e 'const j=require("./diaria.json");const m={};for(const x of j.value){m[x.Modalidade]=(m[x.Modalidade]>x.InicioPeriodo?m[x.Modalidade]:x.InicioPeriodo)};console.log(m)'
+          curl -sS -m 180 -G "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes" --data-urlencode "\$format=json" --data-urlencode "\$filter=startswith(Modalidade,'Financiamento imobili')" --data-urlencode "\$orderby=Mes desc" --data-urlencode "\$top=40" | head -c 6000; echo
+      - name: Caixa (lista de imóveis à venda)
+        run: |
+          for uf in SP DF; do
+            echo "== $uf"; curl -sS -m 120 -L -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36" -D headers.txt -o lista.csv "https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_$uf.csv" || true
+            head -5 headers.txt; ls -la lista.csv; file lista.csv; iconv -f latin1 -t utf-8 lista.csv | head -8 | cut -c1-400; wc -l lista.csv
+          done
