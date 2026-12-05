@@ -181,20 +181,19 @@
     });
   }
 
-  function card(titulo, corpo, { sub = "", acoes = "", pad = true, classe = "" } = {}) {
-    return `<section class="card ${classe}"><header><button type="button" class="recolher" aria-expanded="true" aria-label="Recolher ou abrir">▾</button><div class="card-tit"><h2>${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div>
-      ${acoes ? `<div class="acoes">${acoes}</div>` : ""}</header><div class="body${pad ? " pad" : ""}">${corpo}</div></section>`;
+  // Cards de consulta (regras, fontes, obrigações) começam recolhidos para a tela ficar leve.
+  const RECOLHIDOS = new Set(["💼 FGTS na casa própria", "📌 Regras que você precisa saber", "🏙️ Unidades HIS e HMP (cidade de São Paulo)",
+    "📚 Todas as fontes", "📜 Obrigações do corretor", "🏗️ Obrigações da construtora", "📅 Ano a ano"]);
+  // fechado: true → o card começa recolhido (o usuário pode abrir; a escolha fica guardada).
+  function card(titulo, corpo, { sub = "", acoes = "", pad = true, classe = "", fechado = RECOLHIDOS.has(titulo) } = {}) {
+    return `<section class="card ${classe}"${fechado ? " data-fechado" : ""}><header><div class="card-tit"><h2>${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div>
+      ${acoes ? `<div class="acoes">${acoes}</div>` : ""}<button type="button" class="recolher" aria-expanded="true" aria-label="Recolher ou abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header><div class="body${pad ? " pad" : ""}">${corpo}</div></section>`;
   }
-  function kpi({ rotulo, valor, sub = "", fracao = null, centro = "", cor = "var(--cy)" }) {
-    let anel = "";
-    if (fracao !== null) {
-      const f = Math.max(0, Math.min(1, fracao || 0)), c = 2 * Math.PI * 25;
-      anel = `<div class="kpi-gauge"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="gauge-fundo" cx="30" cy="30" r="25" stroke-width="5"/>
-        <circle class="gauge-valor" cx="30" cy="30" r="25" stroke-width="5" style="stroke:${cor};stroke-dasharray:${c};stroke-dashoffset:${c * (1 - f)};opacity:${f ? 1 : 0}"/></svg>
-        <div class="kpi-gauge-txt">${esc(centro || Math.round(f * 100) + "%")}</div></div>`;
-    }
-    return `<div class="kpi"><div class="kpi-rotulo">${esc(rotulo)}</div><div class="kpi-corpo"><div class="kpi-info">
-      <div class="kpi-valor">${esc(valor)}</div><div class="kpi-sub">${esc(sub)}</div></div>${anel}</div></div>`;
+  // Indicador: rótulo, valor, legenda e, se houver fração, uma barra fina de progresso.
+  function kpi({ rotulo, valor, sub = "", fracao = null, cor = "var(--cy)" }) {
+    const f = fracao === null ? null : Math.max(0, Math.min(1, fracao || 0));
+    const barra = f === null ? "" : `<div class="kpi-barra" aria-hidden="true"><i style="width:${(f * 100).toFixed(1)}%;background:${cor}"></i></div>`;
+    return `<div class="kpi"><div class="kpi-rotulo">${esc(String(rotulo).replace(/^[^\p{L}\p{N}]+/u, ""))}</div><div class="kpi-valor">${esc(valor)}</div>${sub ? `<div class="kpi-sub">${esc(sub)}</div>` : ""}${barra}</div>`;
   }
   const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "🚨", aviso: "⚠️", sucesso: "✅", info: "💡" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
   const alertas = (lista) => (lista.length ? `<div class="alertas-lista">${lista.map((a) => alerta(...a)).join("")}</div>` : "");

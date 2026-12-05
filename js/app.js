@@ -35,6 +35,15 @@
     desenhar
   };
 
+  // Rótulo "👤 Meu perfil" → emoji e texto separados (a lateral alinha os emojis numa coluna).
+  const partes = (t) => { const i = t.indexOf(" "); return i > 0 ? [t.slice(0, i), t.slice(i + 1)] : ["", t]; };
+  const lateral = document.getElementById("lateral");
+  lateral.innerHTML = ETAPAS.filter((e) => e[0] !== "ajustes").map(([id, nome, l], n) => `<div class="lat-etapa" data-etapa="${id}">
+      <div class="lat-tit"><span class="num">${n + 1}</span>${esc(partes(nome)[1])}</div>
+      ${l.map(([pg, t]) => `<a href="#${pg}" data-pg="${pg}"><span class="em" aria-hidden="true">${partes(t)[0]}</span><span>${esc(partes(t)[1])}</span></a>`).join("")}</div>`).join("")
+    + `<div class="lat-rodape">🔒 Tudo fica só neste aparelho. <a href="#ajustes">Fazer backup</a> de vez em quando.</div>`;
+  const lnkAjustes = document.getElementById("lnkAjustes");
+
   function desenhar() {
     const nome = location.hash.slice(1);
     const chave = Object.prototype.hasOwnProperty.call(window.Paginas, nome) ? nome : "inicio";
@@ -42,21 +51,26 @@
     window.UI.fechar();
     const etapa = ETAPAS.find((e) => e[2].some(([pg]) => pg === chave)) || ETAPAS[0];
     const pos = ordem.findIndex((x) => x.pg === chave), prox = ordem[pos + 1], ant = ordem[pos - 1];
-    // Sub-abas da etapa numa linha, com setas para a seção anterior e a próxima (atravessa etapas).
-    subnav.innerHTML = pos < 0 && etapa[2].length < 2 ? "" : `${ant ? `<a class="seta" href="#${ant.pg}" title="Anterior: ${esc(ant.t)}" aria-label="Anterior: ${esc(ant.t)}">‹</a>` : '<span class="seta vazia"></span>'}
-      <div class="chips">${etapa[2].map(([pg, t]) => `<a href="#${pg}"${pg === chave ? ' class="ativo" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</div>
-      ${prox ? `<a class="seta" href="#${prox.pg}" title="Próximo: ${esc(prox.t)}" aria-label="Próximo: ${esc(prox.t)}">›</a>` : '<span class="seta vazia"></span>'}`;
+    // Celular: sub-abas da etapa numa linha. Computador: a lateral mostra o roteiro inteiro.
+    const temChips = etapa[2].length > 1;
+    subnav.innerHTML = temChips ? `<div class="chips">${etapa[2].map(([pg, t]) => `<a href="#${pg}"${pg === chave ? ' class="ativo" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</div>` : "";
     const ativoSub = subnav.querySelector(".chips .ativo");
     if (ativoSub) ativoSub.scrollIntoView({ block: "nearest", inline: "center" });
-    document.getElementById("tituloSecao").classList.toggle("so-leitor", etapa[2].length > 1);
-    proximo.innerHTML = pos < 0 ? "" : `<div class="proximo">${ant ? `<a class="btn" href="#${ant.pg}">← ${esc(ant.t)}</a>` : "<span></span>"}
-      ${prox ? `<a class="btn primario" href="#${prox.pg}">Próximo passo: ${esc(prox.t)} →</a>` : `<span class="dim">🎉 Fim do roteiro. Volte às guias sempre que algo mudar: o resumo se atualiza sozinho.</span>`}</div>`;
+    document.getElementById("tituloSecao").classList.toggle("com-chips", temChips);
+    proximo.innerHTML = pos < 0 ? "" : `<div class="proximo">${ant ? `<a class="btn" href="#${ant.pg}">← ${esc(partes(ant.t)[1])}</a>` : "<span></span>"}
+      ${prox ? `<a class="btn primario" href="#${prox.pg}">Próximo: ${esc(prox.t)} →</a>` : `<span class="dim">🎉 Fim do roteiro. Volte quando algo mudar: o resumo se atualiza sozinho.</span>`}</div>`;
     nav.querySelectorAll("a").forEach((a) => {
       const on = a.dataset.etapa === etapa[0];
       a.classList.toggle("ativo", on);
-      if (on) { a.setAttribute("aria-current", "step"); nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2; }
-      else a.removeAttribute("aria-current");
+      if (on) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
     });
+    lateral.querySelectorAll(".lat-etapa").forEach((d) => d.classList.toggle("ativa", d.dataset.etapa === etapa[0]));
+    lateral.querySelectorAll("a[data-pg]").forEach((a) => {
+      const on = a.dataset.pg === chave;
+      a.classList.toggle("ativo", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    lnkAjustes.classList.toggle("ativo", chave === "ajustes");
     document.title = pag.titulo + " · Minha Casa";
     document.getElementById("tituloSecao").textContent = pag.titulo;
     const area = document.createElement("div"); // área nova: não sobram eventos da guia anterior
@@ -65,13 +79,32 @@
     window.scrollTo(0, 0);
   }
 
+  /* Tema claro ou escuro: o botão alterna e guarda a escolha; sem escolha, segue o aparelho. */
+  const raizHtml = document.documentElement;
+  const midiaEscura = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function aplicarTema(t) {
+    raizHtml.setAttribute("data-tema", t);
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", t === "escuro" ? "#0E1311" : "#F5F4F0"));
+  }
+  document.getElementById("btnTema").addEventListener("click", () => {
+    const t = raizHtml.getAttribute("data-tema") === "escuro" ? "claro" : "escuro";
+    try { localStorage.setItem("mc-tema", t); } catch (e) { /* sem armazenamento */ }
+    aplicarTema(t);
+  });
+  if (midiaEscura && midiaEscura.addEventListener) midiaEscura.addEventListener("change", (e) => {
+    let escolhido = null;
+    try { escolhido = localStorage.getItem("mc-tema"); } catch (er) { /* sem armazenamento */ }
+    if (!escolhido) aplicarTema(e.matches ? "escuro" : "claro");
+  });
+
   /* Cards recolhíveis: toque no título fecha ou abre; a escolha fica guardada por página e título. */
   const CHAVE_REC = "mc-recolhidos";
   let recolhidos = {};
   try { recolhidos = JSON.parse(localStorage.getItem(CHAVE_REC)) || {}; } catch (e) { recolhidos = {}; }
   const idCard = (c) => (location.hash || "#inicio") + "|" + ((c.querySelector(":scope > header h2") || {}).textContent || "").trim();
   function aplicar(c) {
-    const f = !!recolhidos[idCard(c)];
+    const v = recolhidos[idCard(c)];
+    const f = v === undefined ? c.hasAttribute("data-fechado") : !!v;
     c.classList.toggle("fechado", f);
     const b = c.querySelector(":scope > header > .recolher");
     if (b) b.setAttribute("aria-expanded", String(!f));
@@ -80,7 +113,7 @@
     const h = e.target.closest(".card > header");
     if (!h || (e.target.closest("a, input, select, textarea, label, button") && !e.target.closest(".recolher"))) return;
     const c = h.parentElement, k = idCard(c);
-    if (recolhidos[k]) delete recolhidos[k]; else recolhidos[k] = 1;
+    recolhidos[k] = c.classList.contains("fechado") ? 0 : 1;
     try { localStorage.setItem(CHAVE_REC, JSON.stringify(recolhidos)); } catch (er) { /* sem armazenamento */ }
     aplicar(c);
   });
@@ -92,8 +125,6 @@
   }))).observe(conteudo, { childList: true, subtree: true });
 
   window.addEventListener("hashchange", desenhar);
-  const hoje = document.getElementById("dataTopbar");
-  hoje.textContent = new Date().toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
   desenhar();
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {

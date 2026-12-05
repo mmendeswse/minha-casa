@@ -4,7 +4,7 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 
 ## Guias
 
-O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (negociação, contrato, golpes e cuidados) → **5 🔑 Receber** (vistoria e garantias, 📋 resumo final). Cada guia tem um botão de próximo passo.
+O app segue a ordem da compra em 5 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (negociação, contrato, golpes e cuidados) → **5 🔑 Receber** (vistoria e garantias, 📋 resumo final). Cada guia tem um botão de próximo passo.
 
 | Guia | O que faz |
 |---|---|
@@ -24,6 +24,10 @@ O app segue a ordem da compra em 4 etapas: **1 💰 Planejar** (perfil, MCMV, si
 | 🔦 Vistoria | 27 itens com fotos dos defeitos, prazos de garantia a partir das chaves, carta de pendências e obrigações da construtora |
 | 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF, cópia em texto e dossiê para advogado ou processo |
 | ⚙️ Ajustes e backup | Regras editáveis; backup completo em .zip (dados + fotos, vídeos e documentos), backup só de dados em .json, restauração e espaço usado |
+
+## Visual
+
+Tema claro e escuro (segue o aparelho; o botão 🌙 no topo alterna e guarda a escolha). No computador, o roteiro fica numa coluna à esquerda; no celular, as 5 etapas ficam numa barra embaixo e as seções da etapa em abas no topo. Cards de consulta (regras, fontes, obrigações) começam recolhidos.
 
 ## Privacidade
 
