@@ -40,7 +40,7 @@
           "mes": 0.63
         },
         {
-          "banco": "Ape Poupex",
+          "banco": "APE Poupex",
           "cnpj8": "00655522",
           "ano": 8.48,
           "mes": 0.68
@@ -58,19 +58,19 @@
           "mes": 0.79
         },
         {
-          "banco": "Banco do Est. do Pa",
+          "banco": "Banco do Est. do PA",
           "cnpj8": "04913711",
           "ano": 10.38,
           "mes": 0.83
         },
         {
-          "banco": "Banco do Est. de Se",
+          "banco": "Banco do Est. de SE",
           "cnpj8": "13009717",
           "ano": 10.44,
           "mes": 0.83
         },
         {
-          "banco": "Banco do Estado do Rs",
+          "banco": "Banco do Estado do RS",
           "cnpj8": "92702067",
           "ano": 10.49,
           "mes": 0.83
@@ -94,7 +94,7 @@
           "mes": 0.85
         },
         {
-          "banco": "Brb - Banco de Brasilia",
+          "banco": "BRB - Banco de Brasilia",
           "cnpj8": "00000208",
           "ano": 10.65,
           "mes": 0.85
@@ -124,7 +124,7 @@
       "mes": "2026-10",
       "lista": [
         {
-          "banco": "Ape Poupex",
+          "banco": "APE Poupex",
           "cnpj8": "00655522",
           "ano": 7.9,
           "mes": 0.64
@@ -154,13 +154,13 @@
       "mes": "2026-10",
       "lista": [
         {
-          "banco": "Banco do Est. do Pa",
+          "banco": "Banco do Est. do PA",
           "cnpj8": "04913711",
           "ano": 10,
           "mes": 0.8
         },
         {
-          "banco": "Banco do Estado do Rs",
+          "banco": "Banco do Estado do RS",
           "cnpj8": "92702067",
           "ano": 10.49,
           "mes": 0.83
@@ -178,7 +178,7 @@
           "mes": 0.87
         },
         {
-          "banco": "Banco do Est. de Se",
+          "banco": "Banco do Est. de SE",
           "cnpj8": "13009717",
           "ano": 11.35,
           "mes": 0.9
@@ -244,7 +244,7 @@
           "mes": 1.17
         },
         {
-          "banco": "Ape Poupex",
+          "banco": "APE Poupex",
           "cnpj8": "00655522",
           "ano": 19.06,
           "mes": 1.46
@@ -255,12 +255,6 @@
       "modalidade": "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em IPCA",
       "mes": "2026-10",
       "lista": [
-        {
-          "banco": "Banco Rodobens",
-          "cnpj8": "33603457",
-          "ano": 0,
-          "mes": 0
-        },
         {
           "banco": "Banco Semear",
           "cnpj8": "00795423",
@@ -294,10 +288,10 @@
       ]
     }
   },
-  "jurosForaDoPrograma": {
+  "mediaSfhTr": {
     "pct": 7.87,
     "ate": "2026-10",
-    "origem": "Caixa, SFH com TR (média do mês)"
+    "origem": "Caixa, SFH com TR"
   },
-  "atualizadoEm": "2026-12-06T03:35:06.555Z"
+  "atualizadoEm": "2026-12-06T03:39:50.394Z"
 }
