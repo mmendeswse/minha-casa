@@ -45,24 +45,29 @@ export function selicHoje(linhas, hoje = new Date().toISOString().slice(0, 10)) 
   return ultimo(l.length ? l : linhas, { mensal: false });
 }
 const mensalParaAnual = (pctMes) => r4((Math.pow(1 + pctMes / 100, 12) - 1) * 100);
-const nomeBanco = (n) => String(n || "").replace(/\s+/g, " ").replace(/\b(S\.?A\.?|S\/A|LTDA)\b\.?/gi, "").replace(/\bBCO\b/g, "Banco").replace(/\s*\(BRASIL\)/i, "").replace(/\s+-\s*$/, "").trim()
-  .toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\bDo\b|\bDa\b|\bDe\b/g, (p) => p.toLowerCase());
+// Siglas que ficam em maiúsculas (estados e nomes de banco)
+const SIGLAS = new Set("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO APE BRB BNB BRDE BV BTG XP".split(" "));
+export const nomeBanco = (n) => String(n || "").replace(/\s+/g, " ").replace(/\b(S\.?A\.?|S\/A|LTDA)\b\.?/gi, "").replace(/\bBCO\b/g, "Banco").replace(/\s*\(BRASIL\)/i, "").replace(/\s+-\s*$/, "").trim()
+  .toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\bDo\b|\bDa\b|\bDe\b|\bDos\b|\bDas\b/g, (p) => p.toLowerCase())
+  .replace(/\b[A-Za-z]{2,4}\b/g, (w) => (SIGLAS.has(w.toUpperCase()) ? w.toUpperCase() : w));
 // Linhas do Olinda (vários meses) → só o mês mais recente, ordenado pela posição (menor taxa primeiro)
 export function bancosDoMes(linhas) {
-  const l = (linhas || []).filter((x) => x && x.anoMes && Number.isFinite(+x.TaxaJurosAoAno));
+  const l = (linhas || []).filter((x) => x && x.anoMes && Number.isFinite(+x.TaxaJurosAoAno) && +x.TaxaJurosAoAno > 0);
   if (!l.length) return null;
   const mes = l.map((x) => x.anoMes).sort().pop();
   const doMes = l.filter((x) => x.anoMes === mes).sort((a, b) => (a.Posicao || 99) - (b.Posicao || 99));
   return { mes, lista: doMes.map((x) => ({ banco: nomeBanco(x.InstituicaoFinanceira), cnpj8: x.cnpj8, ano: r4(+x.TaxaJurosAoAno), mes: r4(+x.TaxaJurosAoMes) })) };
 }
-// Juros "fora do programa" usados nas contas: a Caixa no SFH (TR); sem ela, a mediana dos bancos.
-export function jurosForaDoPrograma(bancos) {
+// Média do que a Caixa cobrou no SFH com TR no mês (sem ela, a mediana dos bancos). Só referência:
+// nas linhas "reguladas" entram também contratos com FGTS (Minha Casa, Minha Vida, Pró-Cotista),
+// então a média fica abaixo da taxa de balcão e NÃO substitui os juros fora do programa nas contas.
+export function mediaSfhTr(bancos) {
   const b = bancos && bancos["reguladas-tr"];
   if (!b || !b.lista.length) return null;
   const caixa = b.lista.find((x) => x.cnpj8 === CNPJ_CAIXA);
   const v = caixa ? caixa.ano : b.lista.map((x) => x.ano).sort((x, y) => x - y)[Math.floor(b.lista.length / 2)];
-  if (!(v >= 5 && v <= 20)) return null;
-  return { pct: v, ate: b.mes, origem: caixa ? "Caixa, SFH com TR (média do mês)" : "mediana dos bancos, SFH com TR" };
+  if (!(v > 0 && v <= 30)) return null;
+  return { pct: v, ate: b.mes, origem: caixa ? "Caixa, SFH com TR" : "mediana dos bancos, SFH com TR" };
 }
 
 /* ---------- rede ---------- */
@@ -126,7 +131,7 @@ export async function montar() {
     const b = await tentar(`bancos ${k}`, () => olinda(m));
     if (b) out.bancos[k] = { modalidade: m, ...b };
   }
-  out.jurosForaDoPrograma = jurosForaDoPrograma(out.bancos);
+  out.mediaSfhTr = mediaSfhTr(out.bancos);
   return { out, falhas };
 }
 
@@ -137,14 +142,14 @@ async function principal() {
   const { out, falhas } = await montar();
   falhas.forEach((f) => console.warn("⚠️", f));
   // O que falhou hoje fica com o valor anterior (o arquivo nunca perde um número que já tinha).
-  for (const k of ["selic", "trAnual", "ipca12m", "incc12m", "mediaMercado", "mediaReguladas", "jurosForaDoPrograma"]) if (!out[k] && antigo && antigo[k]) out[k] = antigo[k];
+  for (const k of ["selic", "trAnual", "ipca12m", "incc12m", "mediaMercado", "mediaReguladas", "mediaSfhTr"]) if (!out[k] && antigo && antigo[k]) out[k] = antigo[k];
   if (antigo && antigo.bancos) for (const k of Object.keys(antigo.bancos)) if (!out.bancos[k]) out.bancos[k] = antigo.bancos[k];
   const semData = (o) => { if (!o) return ""; const c = { ...o }; delete c.atualizadoEm; return JSON.stringify(c); };
   if (antigo && semData(antigo) === semData(out)) { console.log("Nada mudou."); return; }
   out.atualizadoEm = new Date().toISOString();
   await mkdir(dirname(arquivo), { recursive: true });
   await writeFile(arquivo, JSON.stringify(out, null, 2) + "\n");
-  console.log("Indicadores gravados:", JSON.stringify({ selic: out.selic, tr: out.trAnual, incc: out.incc12m, juros: out.jurosForaDoPrograma }));
+  console.log("Indicadores gravados:", JSON.stringify({ selic: out.selic, tr: out.trAnual, incc: out.incc12m, sfh: out.mediaSfhTr }));
   if (!out.selic && !out.trAnual && !out.incc12m) process.exitCode = 1;
 }
 

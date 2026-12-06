@@ -48,7 +48,9 @@ O app junta as mudanças dos aparelhos campo a campo e sincroniza ao abrir, algu
 
 ## Taxas automáticas
 
-O workflow `.github/workflows/indicadores.yml` roda todo dia, busca no Banco Central (séries SGS e juros por banco) a Selic, a TR, o IPCA, o INCC-M e as taxas de financiamento imobiliário de cada banco, e grava `dados/indicadores.json` quando algo muda. O app lê esse arquivo e, se ele faltar, consulta o Banco Central direto do navegador. Sem internet, usa os valores conferidos em `js/dados.js`. Em ⚙️ Ajustes → 📈 Taxas automáticas dá para ver a data de cada taxa e atualizar na hora. O que você ajustar à mão (nas regras ou nas calculadoras) continua valendo.
+O workflow `.github/workflows/indicadores.yml` roda todo dia, busca no Banco Central (séries SGS e juros por banco) a Selic, a TR, o IPCA, o INCC-M e as taxas de financiamento imobiliário de cada banco, e grava `dados/indicadores.json` quando algo muda. O app lê esse arquivo e, se ele faltar, consulta o Banco Central direto do navegador. Sem internet, usa os valores conferidos em `js/dados.js`.
+
+Entram nas contas a TR e o INCC-M. A Selic, o IPCA e os juros médios de cada banco aparecem para comparar: nas linhas do SFH o Banco Central soma contratos com FGTS (Minha Casa, Minha Vida e Pró-Cotista), então a média fica abaixo da taxa de balcão, e os juros fora do programa continuam vindo de `js/dados.js`. Em ⚙️ Ajustes → 📈 Taxas automáticas dá para ver a data de cada taxa e atualizar na hora. O que você ajustar à mão (nas regras ou nas calculadoras) continua valendo.
 
 ## Mapa e anúncios
 
@@ -86,7 +88,7 @@ O workflow `.github/workflows/testes.yml` roda todos a cada envio para a `main`.
 
 ## Aviso
 
-Os valores são estimativas educativas. As regras do programa foram conferidas em 30/11/2026 (MCMV de abril/2026, teto do SFH de R$ 2,25 milhões); TR, INCC-M e juros dos bancos vêm do Banco Central quando há internet. As taxas mudam com frequência, parte das regras veio de fontes não oficiais e os seguros MIP e DFI são estimativas. Confirme no banco e, antes de assinar, consulte um profissional de sua confiança.
+Os valores são estimativas educativas. As regras do programa foram conferidas em 30/11/2026 (MCMV de abril/2026, teto do SFH de R$ 2,25 milhões); TR e INCC-M vêm do Banco Central quando há internet; os juros de balcão fora do programa foram conferidos na mesma data. As taxas mudam com frequência, parte das regras veio de fontes não oficiais e os seguros MIP e DFI são estimativas. Confirme no banco e, antes de assinar, consulte um profissional de sua confiança.
 
 ## Bibliotecas
 

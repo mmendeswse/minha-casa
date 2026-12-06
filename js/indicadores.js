@@ -2,6 +2,8 @@
    1) dados/indicadores.json: gravado todo dia pelo GitHub Actions com números do Banco Central
       (Selic, TR, IPCA, INCC-M e juros médios de cada banco no financiamento imobiliário);
    2) se o arquivo estiver velho e houver internet, o próprio app consulta o Banco Central (Selic, TR, IPCA e INCC-M).
+   Entram nas contas só a TR e o INCC-M. Os juros médios dos bancos são referência: nas linhas do SFH
+   entram contratos com FGTS, e a média fica abaixo da taxa de balcão usada fora do programa.
    O que a pessoa digitar em Ajustes continua valendo por cima de tudo. */
 (function () {
   "use strict";
@@ -18,7 +20,6 @@
     info = j;
     R.trAnual = ok(j.trAnual, -1, 15) ? j.trAnual.pct / 100 : PADRAO.trAnual;
     R.incc = ok(j.incc12m, -5, 30) ? j.incc12m.pct / 100 : PADRAO.incc;
-    R.taxaForaDoPrograma = ok(j.jurosForaDoPrograma, 5, 20) ? j.jurosForaDoPrograma.pct / 100 : PADRAO.taxaForaDoPrograma;
   }
   try { aplicar(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) { /* sem cache */ }
 
@@ -80,8 +81,8 @@
     const blocos = b ? TIPOS.filter(([k]) => b[k] && b[k].lista && b[k].lista.length).map(([k, nome]) => Object.assign({ k, nome }, b[k])) : [];
     if (!blocos.length) return "";
     const { card, tabela, esc } = window.UI;
-    return card("🏦 Juros médios por banco", blocos.map((x, i) => `<details${i ? "" : " open"}><summary>${esc(x.nome)} · ${mesTxt(x.mes)}</summary>${tabela(["Banco", "Ao ano", "Ao mês"], x.lista.slice(0, max).map((l) => [l.banco, pctTxt(l.ano), pctTxt(l.mes)]))}</details>`).join("")
-      + `<p class="nota pad2">Média dos contratos de cada banco no mês, informada ao Banco Central. É uma referência: a sua proposta depende de renda, relacionamento, seguro e prazo.</p>`,
+    return card("🏦 Juros médios por banco", blocos.map((x, i) => `<details${i ? "" : " open"}><summary>${esc(x.nome)} · ${mesTxt(x.mes)}</summary>${tabela(["Banco", "Ao ano", "Ao mês"], x.lista.slice(0, max).map((l) => [l.banco, pctTxt(l.ano), pctTxt(l.mes)]), { compacta: true })}</details>`).join("")
+      + `<p class="nota pad2">Média dos contratos de cada banco no mês, informada ao Banco Central. No SFH entram também contratos com FGTS (Minha Casa, Minha Vida e Pró-Cotista), então a média fica abaixo da taxa de balcão. É só referência: a sua proposta depende de renda, relacionamento, seguro e prazo.</p>`,
     { pad: false, sub: "Banco Central · atualizado sozinho todo dia" });
   }
   window.Indicadores = { info: () => info, carregar, PADRAO, mesTxt, pctTxt, referencia, tabelaBancos };

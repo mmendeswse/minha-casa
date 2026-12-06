@@ -85,7 +85,8 @@
         ${i.trAnual ? linha("TR acumulada em 12 meses", pctTxt(i.trAnual.pct), "até " + mesTxt(i.trAnual.ate), true, "tr") : ""}
         ${i.incc12m ? linha("INCC-M em 12 meses (obra)", pctTxt(i.incc12m.pct), "até " + mesTxt(i.incc12m.ate), true, "incc") : ""}
         ${i.ipca12m ? linha("IPCA em 12 meses", pctTxt(i.ipca12m.pct), "até " + mesTxt(i.ipca12m.ate), false) : ""}
-        ${i.jurosForaDoPrograma ? linha("Juros fora do programa", pctTxt(i.jurosForaDoPrograma.pct) + " ao ano", esc(i.jurosForaDoPrograma.origem) + " · " + mesTxt(i.jurosForaDoPrograma.ate), true, "sbpe") : ""}
+        ${linha("Juros fora do programa (balcão)", pctTxt(R.taxaForaDoPrograma * 100) + " ao ano + TR", "taxa de balcão conferida em " + D.DATA_REVISAO, true, "sbpe")}
+        ${(i.mediaSfhTr || i.jurosForaDoPrograma) ? linha("Média cobrada no SFH com TR", pctTxt((i.mediaSfhTr || i.jurosForaDoPrograma).pct) + " ao ano", esc((i.mediaSfhTr || i.jurosForaDoPrograma).origem) + " · inclui contratos com FGTS · " + mesTxt((i.mediaSfhTr || i.jurosForaDoPrograma).ate), false) : ""}
         ${i.mediaMercado ? linha("Média do mercado (pessoa física)", pctTxt(i.mediaMercado.pct) + " ao ano", "taxas de mercado · " + mesTxt(i.mediaMercado.ate), false) : ""}
       </ul>
       <p class="nota">Atualizadas todo dia pelo GitHub Actions a partir do Banco Central${i.atualizadoEm ? ` (última mudança em ${new Date(i.atualizadoEm).toLocaleDateString("pt-BR")})` : ""}${i.consultaDireta ? "; conferidas direto no Banco Central em " + new Date(i.consultaDireta).toLocaleDateString("pt-BR") : ""}. O que você preencher em "Regras usadas nas contas" vale por cima.</p>`;

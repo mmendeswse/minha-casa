@@ -31,14 +31,20 @@ const vm = require("vm");
   assert.strictEqual(b.mes, "2026-10");
   assert.deepStrictEqual(b.lista.map((x) => x.banco), ["Caixa Economica Federal", "Banco Santander"]);
   assert.strictEqual(I.bancosDoMes([]), null);
-  // Juros fora do programa: a Caixa no SFH com TR; sem ela, a mediana
-  assert.deepStrictEqual(I.jurosForaDoPrograma({ "reguladas-tr": b }).pct, 10.94);
+  // Linha com taxa zero (banco sem contratos no mês) fica de fora
+  assert.strictEqual(I.bancosDoMes([{ anoMes: "2026-10", Posicao: 1, InstituicaoFinanceira: "BCO RODOBENS S.A.", TaxaJurosAoAno: 0, TaxaJurosAoMes: 0, cnpj8: "9" }]), null);
+  // Nomes: siglas de estado e de banco em maiúsculas
+  assert.strictEqual(I.nomeBanco("BCO DO EST. DO PA S.A."), "Banco do Est. do PA");
+  assert.strictEqual(I.nomeBanco("BCO DO ESTADO DO RS S.A."), "Banco do Estado do RS");
+  assert.strictEqual(I.nomeBanco("APE POUPEX"), "APE Poupex");
+  // Média do SFH com TR (referência): a Caixa; sem ela, a mediana
+  assert.deepStrictEqual(I.mediaSfhTr({ "reguladas-tr": b }).pct, 10.94);
   const semCaixa = { mes: "2026-10", lista: [{ cnpj8: "1", ano: 11 }, { cnpj8: "2", ano: 12 }, { cnpj8: "3", ano: 13 }] };
-  assert.strictEqual(I.jurosForaDoPrograma({ "reguladas-tr": semCaixa }).pct, 12);
-  assert.strictEqual(I.jurosForaDoPrograma({ "reguladas-tr": { mes: "x", lista: [{ cnpj8: "00360305", ano: 45 }] } }), null, "valor absurdo é ignorado");
+  assert.strictEqual(I.mediaSfhTr({ "reguladas-tr": semCaixa }).pct, 12);
+  assert.strictEqual(I.mediaSfhTr({ "reguladas-tr": { mes: "x", lista: [{ cnpj8: "00360305", ano: 45 }] } }), null, "valor absurdo é ignorado");
 
   // No app: o arquivo guardado muda as regras das contas; valor estranho volta ao padrão
-  const guardado = { "mc-indicadores": JSON.stringify({ trAnual: { pct: 1.9706, ate: "2026-12" }, incc12m: { pct: 6.1, ate: "2026-11" }, jurosForaDoPrograma: { pct: 99 } }) };
+  const guardado = { "mc-indicadores": JSON.stringify({ trAnual: { pct: 1.9706, ate: "2026-12" }, incc12m: { pct: 6.1, ate: "2026-11" }, mediaSfhTr: { pct: 7.87 }, jurosForaDoPrograma: { pct: 7.87 } }) };
   const ctx = { console, Promise, JSON, Math, Date, Number, Object, String, setTimeout: () => 0, fetch: () => new Promise(() => {}), CustomEvent: function () {},
     localStorage: { getItem: (k) => guardado[k] || null, setItem() {} }, navigator: { onLine: false },
     document: { readyState: "complete", addEventListener() {}, dispatchEvent() {} } };
@@ -49,7 +55,7 @@ const vm = require("vm");
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../js/indicadores.js"), "utf8"), ctx);
   quase(ctx.Dados.REGRAS.trAnual, 0.019706, 1e-9);
   quase(ctx.Dados.REGRAS.incc, 0.061, 1e-9);
-  assert.strictEqual(ctx.Dados.REGRAS.taxaForaDoPrograma, padraoJuros, "99% ao ano não entra nas contas");
+  assert.strictEqual(ctx.Dados.REGRAS.taxaForaDoPrograma, padraoJuros, "a média dos bancos (com FGTS) não troca os juros de balcão");
   // Pedidos ao Olinda: espaço vira %20 (o Olinda lê "+" ao pé da letra) e o mês de corte vem certo
   assert.strictEqual(I.mesesAtras(4, new Date("2026-12-06T03:00:00Z")), "2026-08");
   assert.strictEqual(I.mesesAtras(12, new Date("2026-01-31T12:00:00Z")), "2025-01");

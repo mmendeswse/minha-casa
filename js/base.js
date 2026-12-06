@@ -205,8 +205,9 @@
   const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "🚨", aviso: "⚠️", sucesso: "✅", info: "💡" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
   const alertas = (lista) => (lista.length ? `<div class="alertas-lista">${lista.map((a) => alerta(...a)).join("")}</div>` : "");
   const kv = (linhas) => linhas.map(([a, b, c]) => `<div class="kv"><span>${esc(a)}</span><b class="${c || ""}">${esc(b)}</b></div>`).join("");
-  function tabela(cabecalho, linhas) {
-    return `<div class="tabela-scroll"><table class="t"><thead><tr>${cabecalho.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+  // compacta: tabela curta (poucas colunas) que continua tabela no celular, sem virar cartões.
+  function tabela(cabecalho, linhas, { compacta = false } = {}) {
+    return `<div class="tabela-scroll"><table class="t${compacta ? " compacta" : ""}"><thead><tr>${cabecalho.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
       ${linhas.map((l) => `<tr>${l.map((c, i) => `<td data-th="${esc(cabecalho[i])}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
   const fontes = (...chaves) => `<p class="fontes">Fontes: ${chaves.map((k) => `<a href="${D.F[k][1]}" target="_blank" rel="noopener noreferrer">${esc(D.F[k][0])}</a>`).join(" · ")}</p>`;

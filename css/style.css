@@ -265,14 +265,18 @@ table.t td:first-child, table.t th:first-child { padding-left: 20px; }
 table.t td:first-child { font-weight: 650; }
 table.t tbody tr:hover td { background: var(--painel-2); }
 @container pagina (max-width: 700px) {
-  table.t thead { display: none; }
-  table.t, table.t tbody, table.t tr, table.t td { display: block; width: 100%; }
-  table.t tr { border-top: 1px solid var(--linha); padding: 10px 0; }
-  table.t td { display: flex; justify-content: space-between; gap: 14px; border: 0; padding: 4px 20px; text-align: right; }
-  table.t td::before { content: attr(data-th); color: var(--dim); font-weight: 500; text-align: left; flex: none; max-width: 50%; }
-  table.t td:first-child { font-family: var(--serif); font-size: 16px; color: var(--texto); }
-  table.t tbody tr:hover td { background: none; }
+  table.t:not(.compacta) thead { display: none; }
+  table.t:not(.compacta), table.t:not(.compacta) tbody, table.t:not(.compacta) tr, table.t:not(.compacta) td { display: block; width: 100%; }
+  table.t:not(.compacta) tr { border-top: 1px solid var(--linha); padding: 10px 0; }
+  table.t:not(.compacta) td { display: flex; justify-content: space-between; gap: 14px; border: 0; padding: 4px 20px; text-align: right; }
+  table.t:not(.compacta) td::before { content: attr(data-th); color: var(--dim); font-weight: 500; text-align: left; flex: none; max-width: 50%; }
+  table.t:not(.compacta) td:first-child { font-family: var(--serif); font-size: 16px; color: var(--texto); }
+  table.t:not(.compacta) tbody tr:hover td { background: none; }
+  table.t.compacta th, table.t.compacta td { padding: 9px 10px; }
+  table.t.compacta td:first-child, table.t.compacta th:first-child { padding-left: 18px; }
+  table.t.compacta td:last-child, table.t.compacta th:last-child { padding-right: 18px; }
 }
+table.t.compacta td:not(:first-child), table.t.compacta th:not(:first-child) { text-align: right; white-space: nowrap; }
 table.comparar { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; width: 100%; }
 table.comparar thead th { background: var(--painel); color: var(--texto); font-family: var(--serif); font-size: 16px; font-weight: 600; text-align: left; padding: 10px 14px; position: sticky; top: 0; border-bottom: 1.5px solid var(--texto); }
 table.comparar th[scope="row"] { text-align: left; white-space: nowrap; color: var(--dim); font-weight: 600; padding: 10px 14px 10px 20px; border-top: 1px solid var(--linha); font-size: 13.5px; position: sticky; left: 0; background: var(--painel); z-index: 1; }
