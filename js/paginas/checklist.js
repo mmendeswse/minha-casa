@@ -3,7 +3,8 @@
   "use strict";
   const { esc, card, kpi, aviso } = window.UI;
   const D = window.Dados, C = window.Calc;
-  let filtro = "todos";
+  let filtro = null; // sem escolha: no modo simples começa nos essenciais
+  const filtroAtual = () => filtro || (window.App && window.App.modo === "simples" ? "essenciais" : "todos");
 
   const imovel = (id) => Loja.e.imoveis.find((i) => i.id === id);
   // Sem imóvel escolhido, usa o tipo e a situação do simulador.
@@ -43,9 +44,9 @@
         const grupos = itens(id).map(([etapa, lista]) => {
           const vis = lista.filter(([k, , , , crit]) => {
             const s = (marcas[k] || {}).s;
-            if (filtro === "pendentes") return !s;
-            if (filtro === "problemas") return s === "problema";
-            if (filtro === "essenciais") return crit;
+            if (filtroAtual() === "pendentes") return !s;
+            if (filtroAtual() === "problemas") return s === "problema";
+            if (filtroAtual() === "essenciais") return crit;
             return true;
           });
           if (!vis.length) return "";
@@ -63,7 +64,7 @@
           <div class="kpi-row">${kpi({ rotulo: "✅ Conferidos", valor: `${r.ok} de ${r.total}`, sub: r.nome, fracao: r.total ? r.ok / r.total : 0, cor: "var(--up)" })}
             ${kpi({ rotulo: "🚩 Problemas", valor: String(r.problemas), sub: r.problemas ? "Resolva antes de pagar" : "Nenhum marcado", fracao: r.total ? r.problemas / r.total : 0, cor: "var(--down)" })}
             ${kpi({ rotulo: "⭐ Essenciais pendentes", valor: String(pendenciasCriticas(id).filter((x) => !x.problema).length), sub: "Não assine com pendência" })}</div>
-          <div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"], ["problemas", "🚩 Problemas"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtro === v ? "ativo" : ""}" aria-pressed="${filtro === v}">${t}</button>`).join("")}</div>
+          <div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"], ["problemas", "🚩 Problemas"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtroAtual() === v ? "ativo" : ""}" aria-pressed="${filtroAtual() === v}">${t}</button>`).join("")}</div>
             <button class="btn" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div>
           ${grupos || card("Nada neste filtro", `<div class="empty">Escolha outro filtro.</div>`)}`;
         window.App.ligarSeletor(raiz, desenhar);

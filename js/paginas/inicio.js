@@ -46,7 +46,9 @@
         const maxImovel = Math.max(c.sac.imovel, c.price.imovel);
         const feitos = ck.ok + dc.ok, totalItens = ck.total + dc.total;
         raiz.querySelector("#topo").innerHTML = !c.renda
-          ? `<div class="boas-vindas"><span class="bv-ic" aria-hidden="true">👋</span><div><b>Comece pelo seu perfil</b><p>Com a renda preenchida, o app mostra a parcela que cabe no bolso, a faixa do Minha Casa, Minha Vida e o valor aproximado do imóvel.</p></div></div>`
+          ? `<div class="boas-vindas"><svg class="bv-ic" viewBox="0 0 512 512" aria-hidden="true"><rect x="8" y="8" width="496" height="496" rx="120" fill="#F3EEE4" stroke="#1F4E8C" stroke-width="16"/><path d="M112 256 256 132l144 124M150 236v140a24 24 0 0 0 24 24h164a24 24 0 0 0 24-24V236" fill="none" stroke="#1F4E8C" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><rect x="208" y="262" width="96" height="96" rx="14" fill="#F2B33D"/><path d="M256 262v96M208 310h96" stroke="#1F4E8C" stroke-width="12"/></svg>
+              <div><b>Vamos começar pela sua renda</b><p>Com ela, o app calcula a parcela que cabe no bolso, a faixa do Minha Casa, Minha Vida e o valor aproximado do imóvel. Depois é seguir o roteiro, uma etapa por vez.</p></div>
+              <div class="botoes"><button type="button" class="btn primario" id="irRenda">Preencher meu perfil</button>${window.Sync ? '<button type="button" class="btn" id="jaUso">Já uso em outro aparelho</button>' : ""}</div></div>`
           : `<div class="kpi-row">
           ${kpi({ rotulo: "Parcela máxima", valor: brl(c.parcela), sub: pct(c.R.limiteRenda, 0) + " da renda bruta" })}
           ${kpi({ rotulo: "Faixa do programa", valor: c.faixa ? c.faixa.nome : "Fora do programa", sub: c.faixa ? "Imóvel até " + brl0(c.faixa.teto) : "Juros de mercado" })}
@@ -80,6 +82,10 @@
           } else avisos.push(["aviso", "Preencha as despesas", "Só assim dá para saber se a parcela cabe de verdade no seu mês."]);
           corpo += alertas(avisos);
         }
+        const irRenda = raiz.querySelector("#irRenda");
+        if (irRenda) irRenda.onclick = () => { const r = raiz.querySelector("#renda"); r.scrollIntoView({ block: "center", behavior: "smooth" }); r.focus({ preventScroll: true }); };
+        const jaUso = raiz.querySelector("#jaUso");
+        if (jaUso) jaUso.onclick = () => window.Sync.abrirEntrar();
         raiz.querySelector("#quanto").innerHTML = !c.renda ? "" : card("💰 Quanto posso comprar", corpo, { sub: "Estimativa: quem define o valor é a análise do banco", pad: false });
 
         const lista = window.Paginas.checklist.pendenciasCriticas();

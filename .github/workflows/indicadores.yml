@@ -1,0 +1,41 @@
+# Busca todo dia no Banco Central a Selic, a TR, o IPCA, o INCC-M e os juros médios de cada banco
+# no financiamento imobiliário, e grava dados/indicadores.json na main (só quando algum número muda).
+name: Indicadores
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # 8h17 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/atualizar-indicadores.mjs
+      - .github/workflows/indicadores.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indicadores
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Buscar indicadores
+        run: node scripts/atualizar-indicadores.mjs
+      - name: Gravar na main se mudou
+        run: |
+          git add -N dados/indicadores.json 2>/dev/null || true
+          if git diff --quiet -- dados/indicadores.json; then echo "Sem mudanças."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/indicadores.json
+          git commit -m "Indicadores do Banco Central atualizados"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main

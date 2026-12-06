@@ -3,7 +3,8 @@
   "use strict";
   const { esc, card, kpi, alertas, fontes } = window.UI;
   const D = window.Dados;
-  let filtro = "todos";
+  let filtro = null; // sem escolha: no modo simples começa nos essenciais
+  const filtroAtual = () => filtro || (window.App && window.App.modo === "simples" ? "essenciais" : "todos");
 
   const todos = () => D.PESQUISA.flatMap(([, , l]) => l);
   function resumo() {
@@ -22,7 +23,7 @@
       const desenhar = () => {
         const r = resumo();
         const grupos = D.PESQUISA.map(([emoji, nome, lista]) => {
-          const vis = lista.filter(([k, , , , ess]) => filtro === "essenciais" ? ess : filtro === "pendentes" ? !m[k] : true);
+          const vis = lista.filter(([k, , , , ess]) => filtroAtual() === "essenciais" ? ess : filtroAtual() === "pendentes" ? !m[k] : true);
           if (!vis.length) return "";
           const feitos = lista.filter(([k]) => m[k]).length;
           return `<div class="c6">${card(`${emoji} ${esc(nome)}`, vis.map(([k, ic, titulo, porque, ess]) =>
@@ -45,7 +46,7 @@
             ${kpi({ rotulo: "⭐ Essenciais", valor: `${r.essenciais - r.faltam.length} de ${r.essenciais}`, sub: r.faltam.length ? "Não pague sinal com pendência" : "Tudo certo", fracao: r.essenciais ? (r.essenciais - r.faltam.length) / r.essenciais : 0, cor: r.faltam.length ? "var(--acc)" : "var(--up)" })}
           </div>
           ${alertas([veredito])}
-          <div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtro === v ? "ativo" : ""}" aria-pressed="${filtro === v}">${t}</button>`).join("")}</div>
+          <div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtroAtual() === v ? "ativo" : ""}" aria-pressed="${filtroAtual() === v}">${t}</button>`).join("")}</div>
             <button class="btn" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div>
           ${grupos.length ? `<div class="grid">${grupos.join("")}</div>` : card("🎉 Nada pendente neste filtro", `<div class="empty">Escolha outro filtro.</div>`)}
           ${card("🔗 Próximos passos no app", `<div class="atalhos">

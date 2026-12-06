@@ -80,6 +80,14 @@
     });
     m.classList.add("largo");
   }
+  // Cabe no bolso? Custo mensal (1ª parcela + condomínio + IPTU/12) contra a parcela máxima do perfil.
+  function bolso(n) {
+    const cap = window.Paginas.inicio.capacidade();
+    if (!cap.renda || !n.preco || !n.mensal) return "";
+    const r = n.mensal / cap.parcela;
+    const [cls, txt] = r <= 0.85 ? ["cabe", "✓ Cabe no bolso"] : r <= 1 ? ["justo", "No limite do bolso"] : ["nao", "Acima do bolso"];
+    return `<span class="selo-bolso ${cls}" title="Parcela máxima pelo perfil: ${brl(cap.parcela)}">${txt} · ${brl0(n.mensal)}/mês</span>`;
+  }
   const fmtCampo = (k, v) => (!v ? "vazio" : ["preco", "avaliacao", "condominio", "iptu"].includes(k) ? brl0(num(v)) : k === "area" ? v + " m²" : v);
 
   /* ---------- lista e comparação ---------- */
@@ -94,7 +102,7 @@
         <button class="capa" data-ac="abrir" data-id="${im.id}" data-capa="${im.id}" aria-label="Abrir ficha de ${esc(im.nome)}"><span>${im.tipo === "casa" ? "🏡" : "🏢"}</span></button>
         <div class="linha1"><div><div class="nome">${esc(im.nome)}</div><div class="tipo">${esc(TIPO[im.tipo] || "Imóvel")} · ${esc(SIT[im.situacao] || "")}</div></div>
           <span class="selo-tag selo-cat">${esc(statusTxt(im))}</span></div>
-        <div class="saldo">${n.preco ? brl0(n.preco) : "Sem preço"}</div>
+        <div class="saldo">${n.preco ? brl0(n.preco) : "Sem preço"}</div>${bolso(n)}
         ${im.estrelas ? `<div class="estrelas" aria-label="Nota ${im.estrelas} de 5">${estrelas(im.estrelas)}</div>` : ""}
         <div class="rodape">📍 ${esc(im.endereco || "Endereço não informado")}</div>
         <div class="mini">${[n.m2 ? brl0(n.m2) + "/m²" : "", n.area ? "📐 " + im.area + " m²" : "", im.quartos ? "🛏️ " + im.quartos : "", im.vagas ? "🚗 " + im.vagas : "",
@@ -295,6 +303,8 @@
     numeros, TIPO, SIT, urlSegura,
     abrir(id) { aberto = id; },
     montar(raiz) {
+      // Vindo do mapa: abre direto a ficha do imóvel escolhido.
+      try { const id = sessionStorage.getItem("mc-abrir-imovel"); if (id) { aberto = id; sessionStorage.removeItem("mc-abrir-imovel"); } } catch (e) { /* ignora */ }
       const desenhar = () => {
         urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
         const y = window.scrollY;

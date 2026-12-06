@@ -58,13 +58,19 @@
     const item = { id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), imovel, ref, tipo: video ? "video" : foto ? "foto" : "doc", nome: arquivo.name || "", data: new Date().toISOString(), blob };
     await tx("readwrite", (s) => s.put(item));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    document.dispatchEvent(new Event("dados-salvos"));
     return item;
   }
   // ref omitido = todos os arquivos do imóvel; ref "" = só a galeria; prefixo terminado em ":" = todos daquele tipo.
   const listar = (imovel, ref) => tx("readonly", (s) => s.index("imovel").getAll(imovel))
     .then((l) => (l || []).filter((m) => ref === undefined || (ref.endsWith(":") ? (m.ref || "").startsWith(ref) : (m.ref || "") === ref))
       .sort((a, b) => a.data.localeCompare(b.data))).catch(() => []);
-  const apagar = (id) => tx("readwrite", (s) => s.delete(id));
+  // Apagados ficam anotados (id → data) para a sincronização apagar nos outros aparelhos também.
+  const CHAVE_APAGADOS = "mc-midia-apagada";
+  function apagados() { try { return JSON.parse(localStorage.getItem(CHAVE_APAGADOS)) || {}; } catch (e) { return {}; } }
+  function anotarApagados(lista) { try { localStorage.setItem(CHAVE_APAGADOS, JSON.stringify(lista)); } catch (e) { /* sem espaço */ } }
+  const apagarSemAnotar = (id) => tx("readwrite", (s) => s.delete(id));
+  const apagar = (id) => apagarSemAnotar(id).then(() => { const a = apagados(); a[id] = new Date().toISOString(); anotarApagados(a); document.dispatchEvent(new Event("dados-salvos")); });
   const apagarDoImovel = (imovel) => listar(imovel).then((l) => Promise.all(l.map((m) => apagar(m.id))));
   const apagarTudo = () => tx("readwrite", (s) => s.clear()).catch(() => {});
   const listarTodos = () => tx("readonly", (s) => s.getAll()).then((l) => l || []).catch(() => []);
@@ -108,5 +114,5 @@
   // Libera memória das miniaturas ao trocar de guia.
   window.addEventListener("hashchange", () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); });
 
-  window.Midia = { adicionar, listar, listarTodos, restaurar, uso, apagar, apagarDoImovel, apagarTudo, painel };
+  window.Midia = { adicionar, listar, listarTodos, restaurar, uso, apagar, apagarSemAnotar, apagados, anotarApagados, apagarDoImovel, apagarTudo, painel };
 })();

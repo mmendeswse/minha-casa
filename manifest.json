@@ -1,13 +1,13 @@
 {
   "name": "Minha Casa — Primeiro imóvel",
   "short_name": "Minha Casa",
-  "description": "Simulador, checklists e cuidados para comprar o primeiro imóvel. Funciona offline.",
+  "description": "Roteiro da compra do primeiro imóvel: quanto cabe no bolso, Minha Casa, Minha Vida, pesquisas, contrato e vistoria. Funciona offline.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F5F4F0",
-  "theme_color": "#0C7A63",
+  "background_color": "#F3EEE4",
+  "theme_color": "#F3EEE4",
   "icons": [
     {
       "src": "assets/icon-192.png",

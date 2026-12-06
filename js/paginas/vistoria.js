@@ -3,7 +3,8 @@
   "use strict";
   const { esc, card, kpi, campo, ligar, alertas, copiar } = window.UI;
   const D = window.Dados;
-  let filtro = "todos";
+  let filtro = null; // sem escolha: no modo simples começa nos essenciais
+  const filtroAtual = () => filtro || (window.App && window.App.modo === "simples" ? "essenciais" : "todos");
 
   const dataTxt = (d) => (d ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }) : "—");
   const somar = (iso, dias, anos = 0) => { const d = new Date(iso + "T12:00:00"); d.setFullYear(d.getFullYear() + anos); d.setDate(d.getDate() + dias); return d; };
@@ -51,7 +52,7 @@
         const v = doImovel(id), p = pendencias(id), pz = prazos(v);
         const todos = D.VISTORIA.flatMap(([, , l]) => l), feitos = todos.filter(([k]) => (v.itens[k] || {}).s).length;
         const grupos = D.VISTORIA.map(([e, g, l]) => {
-          const vis = l.filter(([k, , , crit]) => { const s = (v.itens[k] || {}).s; return filtro === "defeitos" ? s === "defeito" : filtro === "pendentes" ? !s : filtro === "essenciais" ? crit : true; });
+          const vis = l.filter(([k, , , crit]) => { const s = (v.itens[k] || {}).s; return filtroAtual() === "defeitos" ? s === "defeito" : filtroAtual() === "pendentes" ? !s : filtroAtual() === "essenciais" ? crit : true; });
           if (!vis.length) return "";
           return card(`${e} ${esc(g)}`, vis.map(([k, t, como, crit]) => { const m = v.itens[k] || {}; return `<div class="item ${m.s === "defeito" ? "problema" : m.s || ""}">
               <div class="item-txt"><b>${esc(t)}</b>${crit ? ' <span class="selo-tag selo-pendente">⭐ essencial</span>' : ""}<span>${esc(como)}</span></div>
@@ -77,7 +78,7 @@
               <div class="espaco"></div>
               ${card("🏗️ Obrigações da construtora", `<ul class="lista">${window.Analise.OBRIGACOES.construtora.map(([t, base]) => `<li>${esc(t)} <span class="dim">(${esc(base)})</span></li>`).join("")}</ul>
                 <p class="nota">Se ela não reparar: registre no Procon e no Consumidor.gov, envie notificação extrajudicial e procure o Juizado Especial (até 40 salários mínimos) ou um advogado. No MCMV, a Caixa pode responder junto.</p>`)}</div>
-            <div class="c7"><div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"], ["defeitos", "🚩 Defeitos"]].map(([f, t]) => `<button data-filtro="${f}" class="${filtro === f ? "ativo" : ""}" aria-pressed="${filtro === f}">${t}</button>`).join("")}</div>
+            <div class="c7"><div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"], ["defeitos", "🚩 Defeitos"]].map(([f, t]) => `<button data-filtro="${f}" class="${filtroAtual() === f ? "ativo" : ""}" aria-pressed="${filtroAtual() === f}">${t}</button>`).join("")}</div>
               <button class="btn" id="imprimir">🖨️ Imprimir</button></div>
               ${grupos || card("Nada neste filtro", `<div class="empty">Escolha outro filtro.</div>`)}</div></div>`;
 

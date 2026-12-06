@@ -3,7 +3,7 @@
    Antes de migrar, base.js guarda uma cópia dos dados antigos no próprio navegador. */
 (function (raiz) {
   "use strict";
-  const VERSAO = 2;
+  const VERSAO = 3;
 
   // MIGRACOES[n] leva os dados da versão n para a n + 1.
   const MIGRACOES = {
@@ -11,6 +11,14 @@
     1(e) {
       e.meta = { ...(e.meta && typeof e.meta === "object" ? e.meta : {}) };
       e.meta.migracoes = [...(Array.isArray(e.meta.migracoes) ? e.meta.migracoes : []), { de: 1, para: 2, em: new Date().toISOString() }];
+      return e;
+    },
+    // v2 → v3: cria o bloco "mapa" (região escolhida, raio e filtros da busca de anúncios).
+    // Os imóveis podem ganhar lat e lon (posição no mapa); nada do que existia muda.
+    2(e) {
+      e.mapa = e.mapa && typeof e.mapa === "object" && !Array.isArray(e.mapa) ? e.mapa : {};
+      e.meta = { ...(e.meta && typeof e.meta === "object" ? e.meta : {}) };
+      e.meta.migracoes = [...(Array.isArray(e.meta.migracoes) ? e.meta.migracoes : []), { de: 2, para: 3, em: new Date().toISOString() }];
       return e;
     }
   };

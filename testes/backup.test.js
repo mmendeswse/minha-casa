@@ -34,7 +34,17 @@ const M = require("../js/migracao.js");
   assert.strictEqual(m.estado.perfil.renda, "6000");
   assert.deepStrictEqual(m.estado.imoveis, v1.imoveis);
   assert.deepStrictEqual(m.estado.checks, v1.checks);
-  assert.ok(Array.isArray(m.estado.meta.migracoes) && m.estado.meta.migracoes.length === 1);
+  assert.ok(Array.isArray(m.estado.meta.migracoes) && m.estado.meta.migracoes.length === M.VERSAO - 1);
+  assert.deepStrictEqual(m.estado.mapa, {}, "v3 cria o bloco do mapa");
+  // Migração v2 -> v3: mantém tudo e cria o mapa; um mapa que já exista não é apagado
+  const v2 = { versao: 2, meta: { migracoes: [{ de: 1, para: 2 }] }, perfil: { renda: "7000" }, imoveis: [{ id: "i2", nome: "Casa", lat: -23.5, lon: -46.6 }] };
+  const m2 = M.migrar(v2);
+  assert.strictEqual(m2.de, 2); assert.strictEqual(m2.passos, M.VERSAO - 2);
+  assert.strictEqual(m2.estado.perfil.renda, "7000");
+  assert.deepStrictEqual(m2.estado.imoveis, v2.imoveis);
+  assert.deepStrictEqual(m2.estado.mapa, {});
+  assert.strictEqual(m2.estado.meta.migracoes.length, 2);
+  assert.deepStrictEqual(M.migrar({ versao: 2, imoveis: [], mapa: { lat: 1, raio: 5 } }).estado.mapa, { lat: 1, raio: 5 });
   assert.strictEqual(v1.versao, 1, "o original não é alterado");
   // Sem versão = v1; versão atual não muda; versão futura é recusada
   assert.strictEqual(M.migrar({ imoveis: [] }).de, 1);

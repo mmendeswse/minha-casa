@@ -20,7 +20,8 @@
     contratoDoc: {},
     mcmv: {},
     calc: {},
-    regras: {}
+    regras: {},
+    mapa: {}
   });
 
   const objeto = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -57,6 +58,8 @@
   function salvar() {
     try { localStorage.setItem(CHAVE, JSON.stringify(estado)); }
     catch (e) { if (!avisouFalha) { avisouFalha = true; aviso("Este navegador não está guardando os dados. Faça um backup em Ajustes."); } }
+    // Avisa quem acompanha as mudanças (a sincronização entre aparelhos).
+    try { document.dispatchEvent(new Event("dados-salvos")); } catch (e) { /* fora do navegador */ }
   }
 
   if (migrou) setTimeout(salvar, 0);
@@ -185,8 +188,12 @@
   const RECOLHIDOS = new Set(["💼 FGTS na casa própria", "📌 Regras que você precisa saber", "🏙️ Unidades HIS e HMP (cidade de São Paulo)",
     "📚 Todas as fontes", "📜 Obrigações do corretor", "🏗️ Obrigações da construtora", "📅 Ano a ano"]);
   // fechado: true → o card começa recolhido (o usuário pode abrir; a escolha fica guardada).
-  function card(titulo, corpo, { sub = "", acoes = "", pad = true, classe = "", fechado = RECOLHIDOS.has(titulo) } = {}) {
-    return `<section class="card ${classe}"${fechado ? " data-fechado" : ""}><header><div class="card-tit"><h2>${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div>
+  // Cards de detalhe que o modo simples esconde (continuam no modo completo).
+  const SO_COMPLETO = new Set(["📉 Saldo devedor", "📅 Ano a ano", "🧮 Faça as contas como o banco", "💼 FGTS na casa própria", "📌 Regras que você precisa saber",
+    "🏙️ Unidades HIS e HMP (cidade de São Paulo)", "📚 Todas as fontes", "🏗️ Obrigações da construtora", "📜 Histórico de todos os imóveis", "📜 Histórico deste imóvel"]);
+  // completo: true → o card só aparece no modo completo.
+  function card(titulo, corpo, { sub = "", acoes = "", pad = true, classe = "", fechado = RECOLHIDOS.has(titulo), completo = SO_COMPLETO.has(titulo) } = {}) {
+    return `<section class="card ${classe}${completo ? " so-completo" : ""}"${fechado ? " data-fechado" : ""}><header><div class="card-tit"><h2>${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div>
       ${acoes ? `<div class="acoes">${acoes}</div>` : ""}<button type="button" class="recolher" aria-expanded="true" aria-label="Recolher ou abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header><div class="body${pad ? " pad" : ""}">${corpo}</div></section>`;
   }
   // Indicador: rótulo, valor, legenda e, se houver fração, uma barra fina de progresso.
@@ -221,9 +228,11 @@
     return m;
   }
   function fechar() {
-    document.getElementById("modal").classList.remove("on");
+    const m = document.getElementById("modal"), aberta = m.classList.contains("on");
+    m.classList.remove("on");
     document.getElementById("scrim").classList.remove("on");
     if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus();
+    if (aberta) document.dispatchEvent(new Event("modal-fechado"));
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
 

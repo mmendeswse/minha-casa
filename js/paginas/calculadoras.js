@@ -123,7 +123,8 @@
         return {
           linhas: ofs.map((o) => [`${o === melhor && ofs.length > 1 ? "🏆 " : ""}${o.nome}`, `1ª ${brl(o.p1)} · CET ${p2(o.cet)} · total ${brl0(o.total)}`]),
           av,
-          passos: [["Como comparamos", "mesmo valor, prazo e sistema; seguros proporcionais ao saldo", "CET = taxa que iguala o valor recebido (menos tarifas) às parcelas"]]
+          passos: [["Como comparamos", "mesmo valor, prazo e sistema; seguros proporcionais ao saldo", "CET = taxa que iguala o valor recebido (menos tarifas) às parcelas"]],
+          extra: window.Indicadores ? window.Indicadores.tabelaBancos() : ""
         };
       }
     },
