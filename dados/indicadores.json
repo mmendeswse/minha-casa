@@ -1,0 +1,303 @@
+{
+  "versao": 1,
+  "fonte": "Banco Central do Brasil: SGS (séries 432, 7811, 13522, 7456, 20772, 25498) e taxas de juros por instituição financeira",
+  "selic": {
+    "pct": 13.75,
+    "data": "2026-12-06"
+  },
+  "trAnual": {
+    "pct": 1.9537,
+    "ate": "2026-12",
+    "meses": 12
+  },
+  "ipca12m": {
+    "pct": 4.63,
+    "ate": "2026-10"
+  },
+  "incc12m": {
+    "pct": 6.7669,
+    "ate": "2026-11",
+    "meses": 12
+  },
+  "mediaMercado": {
+    "pct": 14.05,
+    "ate": "2026-10"
+  },
+  "mediaReguladas": {
+    "pct": 10.2961,
+    "pctMes": 0.82,
+    "ate": "2026-10"
+  },
+  "bancos": {
+    "reguladas-tr": {
+      "modalidade": "Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em TR",
+      "mes": "2026-10",
+      "lista": [
+        {
+          "banco": "Caixa Economica Federal",
+          "cnpj8": "00360305",
+          "ano": 7.87,
+          "mes": 0.63
+        },
+        {
+          "banco": "Ape Poupex",
+          "cnpj8": "00655522",
+          "ano": 8.48,
+          "mes": 0.68
+        },
+        {
+          "banco": "Banco Inter",
+          "cnpj8": "00416968",
+          "ano": 9.09,
+          "mes": 0.73
+        },
+        {
+          "banco": "Banco Sicoob",
+          "cnpj8": "02038232",
+          "ano": 9.89,
+          "mes": 0.79
+        },
+        {
+          "banco": "Banco do Est. do Pa",
+          "cnpj8": "04913711",
+          "ano": 10.38,
+          "mes": 0.83
+        },
+        {
+          "banco": "Banco do Est. de Se",
+          "cnpj8": "13009717",
+          "ano": 10.44,
+          "mes": 0.83
+        },
+        {
+          "banco": "Banco do Estado do Rs",
+          "cnpj8": "92702067",
+          "ano": 10.49,
+          "mes": 0.83
+        },
+        {
+          "banco": "Banco do Brasil",
+          "cnpj8": "00000000",
+          "ano": 10.56,
+          "mes": 0.84
+        },
+        {
+          "banco": "Banco Banestes",
+          "cnpj8": "28127603",
+          "ano": 10.61,
+          "mes": 0.84
+        },
+        {
+          "banco": "Banco Cooperativo Sicredi",
+          "cnpj8": "01181521",
+          "ano": 10.64,
+          "mes": 0.85
+        },
+        {
+          "banco": "Brb - Banco de Brasilia",
+          "cnpj8": "00000208",
+          "ano": 10.65,
+          "mes": 0.85
+        },
+        {
+          "banco": "Banco Bradesco",
+          "cnpj8": "60746948",
+          "ano": 11.78,
+          "mes": 0.93
+        },
+        {
+          "banco": "Banco Santander",
+          "cnpj8": "90400888",
+          "ano": 11.86,
+          "mes": 0.94
+        },
+        {
+          "banco": "Itaú Unibanco",
+          "cnpj8": "60701190",
+          "ano": 11.86,
+          "mes": 0.94
+        }
+      ]
+    },
+    "reguladas-pre": {
+      "modalidade": "Financiamento imobiliário com taxas reguladas - Prefixado",
+      "mes": "2026-10",
+      "lista": [
+        {
+          "banco": "Ape Poupex",
+          "cnpj8": "00655522",
+          "ano": 7.9,
+          "mes": 0.64
+        },
+        {
+          "banco": "Caixa Economica Federal",
+          "cnpj8": "00360305",
+          "ano": 10.94,
+          "mes": 0.87
+        }
+      ]
+    },
+    "reguladas-ipca": {
+      "modalidade": "Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em IPCA",
+      "mes": "2026-10",
+      "lista": [
+        {
+          "banco": "Caixa Economica Federal",
+          "cnpj8": "00360305",
+          "ano": 4.84,
+          "mes": 0.39
+        }
+      ]
+    },
+    "mercado-tr": {
+      "modalidade": "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em TR",
+      "mes": "2026-10",
+      "lista": [
+        {
+          "banco": "Banco do Est. do Pa",
+          "cnpj8": "04913711",
+          "ano": 10,
+          "mes": 0.8
+        },
+        {
+          "banco": "Banco do Estado do Rs",
+          "cnpj8": "92702067",
+          "ano": 10.49,
+          "mes": 0.83
+        },
+        {
+          "banco": "Banco Banestes",
+          "cnpj8": "28127603",
+          "ano": 10.71,
+          "mes": 0.85
+        },
+        {
+          "banco": "Banco Sicoob",
+          "cnpj8": "02038232",
+          "ano": 10.93,
+          "mes": 0.87
+        },
+        {
+          "banco": "Banco do Est. de Se",
+          "cnpj8": "13009717",
+          "ano": 11.35,
+          "mes": 0.9
+        },
+        {
+          "banco": "Caixa Economica Federal",
+          "cnpj8": "00360305",
+          "ano": 11.97,
+          "mes": 0.95
+        },
+        {
+          "banco": "Itaú Unibanco",
+          "cnpj8": "60701190",
+          "ano": 12.22,
+          "mes": 0.97
+        },
+        {
+          "banco": "Banco Cooperativo Sicredi",
+          "cnpj8": "01181521",
+          "ano": 12.23,
+          "mes": 0.97
+        },
+        {
+          "banco": "Banco Bradesco",
+          "cnpj8": "60746948",
+          "ano": 12.27,
+          "mes": 0.97
+        },
+        {
+          "banco": "Banco Santander",
+          "cnpj8": "90400888",
+          "ano": 12.32,
+          "mes": 0.97
+        },
+        {
+          "banco": "Banco Inter",
+          "cnpj8": "00416968",
+          "ano": 12.97,
+          "mes": 1.02
+        },
+        {
+          "banco": "Banco do Brasil",
+          "cnpj8": "00000000",
+          "ano": 14.42,
+          "mes": 1.13
+        }
+      ]
+    },
+    "mercado-pre": {
+      "modalidade": "Financiamento imobiliário com taxas de mercado - Prefixado",
+      "mes": "2026-10",
+      "lista": [
+        {
+          "banco": "Caixa Economica Federal",
+          "cnpj8": "00360305",
+          "ano": 10.94,
+          "mes": 0.87
+        },
+        {
+          "banco": "Banco Santander",
+          "cnpj8": "90400888",
+          "ano": 14.98,
+          "mes": 1.17
+        },
+        {
+          "banco": "Ape Poupex",
+          "cnpj8": "00655522",
+          "ano": 19.06,
+          "mes": 1.46
+        }
+      ]
+    },
+    "mercado-ipca": {
+      "modalidade": "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em IPCA",
+      "mes": "2026-10",
+      "lista": [
+        {
+          "banco": "Banco Rodobens",
+          "cnpj8": "33603457",
+          "ano": 0,
+          "mes": 0
+        },
+        {
+          "banco": "Banco Semear",
+          "cnpj8": "00795423",
+          "ano": 9.17,
+          "mes": 0.73
+        },
+        {
+          "banco": "Banco Sicoob",
+          "cnpj8": "02038232",
+          "ano": 10.28,
+          "mes": 0.82
+        },
+        {
+          "banco": "Banco Daycoval",
+          "cnpj8": "62232889",
+          "ano": 15.49,
+          "mes": 1.21
+        },
+        {
+          "banco": "Bari Cia Hipotecária",
+          "cnpj8": "14511781",
+          "ano": 15.77,
+          "mes": 1.23
+        },
+        {
+          "banco": "Banco Bari",
+          "cnpj8": "00556603",
+          "ano": 16.7,
+          "mes": 1.3
+        }
+      ]
+    }
+  },
+  "jurosForaDoPrograma": {
+    "pct": 7.87,
+    "ate": "2026-10",
+    "origem": "Caixa, SFH com TR (média do mês)"
+  },
+  "atualizadoEm": "2026-12-06T03:35:06.555Z"
+}
