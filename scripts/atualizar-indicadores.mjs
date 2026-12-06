@@ -1,7 +1,8 @@
 // Busca no Banco Central os indicadores usados nas contas do app e grava dados/indicadores.json.
 // Roda todo dia pelo GitHub Actions (.github/workflows/indicadores.yml). Também roda à mão: node scripts/atualizar-indicadores.mjs
 // Só reescreve o arquivo quando algum número muda (o horário da consulta não entra no arquivo).
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SGS = (serie, n) => `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/${n}?formato=json`;
@@ -70,17 +71,44 @@ async function pegar(url, tentativas = 3) {
   for (let i = 0; i < tentativas; i++) {
     try {
       const r = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "minha-casa-indicadores (github.com/mmendeswse/minha-casa)" }, signal: AbortSignal.timeout(60000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status} em ${url}`);
+      if (!r.ok) {
+        const msg = (await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+        throw Object.assign(new Error(`HTTP ${r.status} em ${url}${msg ? ` (${msg})` : ""}`), { status: r.status });
+      }
       return await r.json();
-    } catch (e) { erro = e; await new Promise((ok) => setTimeout(ok, 3000 * (i + 1))); }
+    } catch (e) {
+      erro = e;
+      if (e.status >= 400 && e.status < 500 && e.status !== 429) break; // pedido errado: repetir não adianta
+      await new Promise((ok) => setTimeout(ok, 3000 * (i + 1)));
+    }
   }
   throw erro;
 }
-function mesesAtras(n) { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - n); return d.toISOString().slice(0, 7); }
+export function mesesAtras(n, hoje = new Date()) { const d = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), 1)); d.setUTCMonth(d.getUTCMonth() - n); return d.toISOString().slice(0, 7); }
+// O Olinda não entende "+" como espaço (como o URLSearchParams escreve): espaço vira %20.
+export function urlOlinda(opcoes) {
+  return OLINDA + "?" + Object.entries(opcoes).map(([k, v]) => `$${k}=${encodeURIComponent(v)}`).join("&");
+}
+// Três jeitos de pedir, do mais leve ao mais pesado; vale o primeiro que trouxer um mês recente.
+export function pedidosOlinda(modalidade, desde) {
+  const m = `Modalidade eq '${modalidade}'`;
+  return [
+    urlOlinda({ format: "json", top: "1000", filter: `${m} and anoMes ge '${desde}'` }),
+    urlOlinda({ format: "json", top: "500", filter: m, orderby: "anoMes desc" }),
+    urlOlinda({ format: "json", top: "10000", filter: m })
+  ];
+}
 async function olinda(modalidade) {
-  const q = new URLSearchParams({ $format: "json", $top: "1000", $filter: `Modalidade eq '${modalidade}' and anoMes ge '${mesesAtras(4)}'` });
-  const j = await pegar(`${OLINDA}?${q}`);
-  return bancosDoMes(j.value);
+  const desde = mesesAtras(4), recente = mesesAtras(8);
+  let erro = null;
+  for (const url of pedidosOlinda(modalidade, desde)) {
+    try {
+      const b = bancosDoMes((await pegar(url, 2)).value);
+      if (b && b.mes >= recente) return b;
+      erro = new Error(b ? `mês mais recente é ${b.mes}` : "nenhuma linha");
+    } catch (e) { erro = e; }
+  }
+  throw erro;
 }
 
 export async function montar() {
@@ -114,6 +142,7 @@ async function principal() {
   const semData = (o) => { if (!o) return ""; const c = { ...o }; delete c.atualizadoEm; return JSON.stringify(c); };
   if (antigo && semData(antigo) === semData(out)) { console.log("Nada mudou."); return; }
   out.atualizadoEm = new Date().toISOString();
+  await mkdir(dirname(arquivo), { recursive: true });
   await writeFile(arquivo, JSON.stringify(out, null, 2) + "\n");
   console.log("Indicadores gravados:", JSON.stringify({ selic: out.selic, tr: out.trAnual, incc: out.incc12m, juros: out.jurosForaDoPrograma }));
   if (!out.selic && !out.trAnual && !out.incc12m) process.exitCode = 1;

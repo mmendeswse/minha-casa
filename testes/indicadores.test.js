@@ -50,5 +50,18 @@ const vm = require("vm");
   quase(ctx.Dados.REGRAS.trAnual, 0.019706, 1e-9);
   quase(ctx.Dados.REGRAS.incc, 0.061, 1e-9);
   assert.strictEqual(ctx.Dados.REGRAS.taxaForaDoPrograma, padraoJuros, "99% ao ano não entra nas contas");
+  // Pedidos ao Olinda: espaço vira %20 (o Olinda lê "+" ao pé da letra) e o mês de corte vem certo
+  assert.strictEqual(I.mesesAtras(4, new Date("2026-12-06T03:00:00Z")), "2026-08");
+  assert.strictEqual(I.mesesAtras(12, new Date("2026-01-31T12:00:00Z")), "2025-01");
+  const pedidos = I.pedidosOlinda("Financiamento imobiliário com taxas reguladas - Prefixado", "2026-08");
+  assert.strictEqual(pedidos.length, 3);
+  for (const u of pedidos) {
+    assert.ok(!u.includes("+"), "não pode ter + na URL: " + u);
+    assert.ok(u.startsWith("https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?$format=json&$top="), u);
+    assert.ok(u.includes("$filter=Modalidade%20eq%20'Financiamento%20imobili%C3%A1rio%20com%20taxas%20reguladas%20-%20Prefixado'"), u);
+  }
+  assert.ok(pedidos[0].endsWith("%20and%20anoMes%20ge%20'2026-08'"), pedidos[0]);
+  assert.ok(pedidos[1].endsWith("$orderby=anoMes%20desc"), pedidos[1]);
+
   console.log("Indicadores conferem.");
 })().catch((e) => { console.error(e); process.exit(1); });
