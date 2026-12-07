@@ -130,4 +130,23 @@ assert.strictEqual(lerBR(C.moedaDigitando("6000000,5")), 6000000.5);
   assert.deepStrictEqual(r.foraDeOrdem, [{ id: "pisos", antes: ["teto"] }], "piso começou antes do forro; etapa dispensada não conta");
   assert.strictEqual(C.reformaResumo([{ id: "a", s: "feito", orcado: "100", pago: "150" }], ler).acimaDoOrcado, true);
 }
+// juros abusivos: taxa implícita, comparação com a média do BC e quanto se paga a mais
+{
+  const pmt = (v, i, k) => v * i / (1 - Math.pow(1 + i, -k));
+  const r = C.jurosAbusivos({ valor: 10000, parcelas: 24, parcela: pmt(10000, 0.04, 24), media: 0.02 });
+  assert.ok(Math.abs(r.mensal - 0.04) < 1e-6, "taxa implícita de 4% ao mês");
+  assert.ok(Math.abs(r.anual - (Math.pow(1.04, 12) - 1)) < 1e-6);
+  assert.ok(Math.abs(r.razao - 2) < 1e-4); assert.strictEqual(r.classe, "abusiva");
+  assert.ok(Math.abs(r.parcelaMedia - pmt(10000, 0.02, 24)) < 1e-6);
+  assert.ok(Math.abs(r.excesso - (pmt(10000, 0.04, 24) - pmt(10000, 0.02, 24)) * 24) < 1e-4);
+  const faixa = (i) => C.jurosAbusivos({ valor: 5000, parcelas: 12, parcela: pmt(5000, i, 12), media: 0.02 }).classe;
+  assert.strictEqual(faixa(0.018), "vantajosa"); assert.strictEqual(faixa(0.023), "media");
+  assert.strictEqual(faixa(0.029), "acima"); assert.strictEqual(faixa(0.031), "abusiva");
+  // contrato diz 2% ao mês, mas a parcela embute 2,5%: custo escondido (tarifas, seguros)
+  const e = C.jurosAbusivos({ valor: 5000, parcelas: 12, parcela: pmt(5000, 0.025, 12), informada: 0.02 });
+  assert.ok(Math.abs(e.escondido - 0.005) < 1e-6); assert.strictEqual(e.razao, null);
+  assert.strictEqual(C.jurosAbusivos({ valor: 5000, parcelas: 12, parcela: pmt(5000, 0.02, 12), informada: 0.02 }).escondido, null);
+  assert.strictEqual(C.jurosAbusivos({ valor: 0, parcelas: 12, parcela: 100 }), null);
+  assert.strictEqual(C.jurosAbusivos({ valor: 1200, parcelas: 12, parcela: 100 }).mensal, 0, "sem juros");
+}
 console.log("Todas as contas conferem.");

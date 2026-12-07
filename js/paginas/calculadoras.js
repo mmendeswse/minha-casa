@@ -178,6 +178,53 @@
           rodape: fontes("bcCalc", "cmn3517") };
       }
     },
+    juros: {
+      nome: "⚖️ Juros abusivos? (taxa x média do Banco Central)", curto: "⚖️ Juros abusivos", sub: "Descubra a taxa real do contrato e compare com a média do mercado no mês em que assinou",
+      campos: () => ["💳 O contrato", ["valor", "Valor liberado (R$)", "", "o que caiu na conta, sem tarifas", "dica"], ["parcelas", "Número de parcelas"], ["parcela", "Valor da parcela (R$)"],
+        ["informada", "Taxa escrita no contrato (% ao mês)", "", "opcional", "dica"],
+        "🏦 Média do Banco Central", ["media", "Taxa média da modalidade (% ao mês)", "", "no imobiliário vem da última média; nas outras, consulte o BC", "dica"]],
+      escolhas: [["modalidade", "Modalidade do contrato", [["imob", "🏠 Financiamento imobiliário (taxa de mercado)"], ["imobReg", "🏠 Financiamento imobiliário (SFH, taxas reguladas)"],
+        ["pessoal", "💵 Crédito pessoal não consignado"], ["consignado", "🧾 Crédito consignado"], ["veiculo", "🚗 Financiamento de veículo"],
+        ["cheque", "🏧 Cheque especial"], ["cartao", "💳 Cartão de crédito (rotativo ou parcelado)"], ["outro", "📄 Outra modalidade"]]]],
+      conta(v, bruto) {
+        const mod = bruto.modalidade || "imob", I = (window.Indicadores && window.Indicadores.info()) || {};
+        const auto = mod === "imob" && I.mediaMercado ? { m: C.mensalDeAnual(I.mediaMercado.pct / 100), ate: I.mediaMercado.ate }
+          : mod === "imobReg" && I.mediaReguladas ? { m: (I.mediaReguladas.pctMes || 0) / 100 || C.mensalDeAnual(I.mediaReguladas.pct / 100), ate: I.mediaReguladas.ate } : null;
+        const manual = String(bruto.media || "").trim() !== "";
+        const media = manual ? v.media / 100 : auto ? auto.m : 0;
+        const r = C.jurosAbusivos({ valor: v.valor, parcelas: v.parcelas, parcela: v.parcela, media, informada: v.informada / 100 });
+        const mesTxt = window.Indicadores ? window.Indicadores.mesTxt : (x) => x;
+        const pm = (x) => (x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "% ao mês";
+        const rodape = fontes("bcTaxas", "stjTema27", "stjMedia", "dpesp139", "dpespCalc", "dpersCalc", "cmn3517");
+        if (!r) return { linhas: [["Preencha valor liberado, parcelas e valor da parcela", "—"]],
+          av: [["info", "Como funciona", "Com o valor que você recebeu, o número de parcelas e o valor de cada uma, a calculadora descobre a taxa real do contrato e compara com a média que o Banco Central divulga para a mesma modalidade e o mesmo mês. As Defensorias Públicas usam este método."]], rodape };
+        const CL = { vantajosa: ["sucesso", "✅ Abaixo da média", "A taxa do contrato está abaixo da média do mercado para a modalidade."],
+          media: ["sucesso", "🟢 Dentro da média", "Até 20% acima da média é considerado normal pelas calculadoras das Defensorias."],
+          acima: ["aviso", "🟡 Acima da média: atenção", "Entre 20% e 50% acima da média. Peça ao banco a planilha de evolução e o CET, e compare com propostas de outros bancos."],
+          abusiva: ["perigo", "🔴 Possível abusividade", "Mais de 50% acima da média (1,5 vez). Muitos tribunais usam esse parâmetro para rever juros. Reúna o contrato e os comprovantes e procure a Defensoria Pública, o Procon ou um advogado."] };
+        const linhas = [["Taxa real do contrato", `${pm(r.mensal)} · ${pct(r.anual, 2)} ao ano`], ["Total que você vai pagar", brl(r.total)], ["Só de juros e encargos", brl(r.juros)]];
+        if (media > 0) {
+          linhas.push(["Média do Banco Central", `${pm(media)}${!manual && auto ? ` · ${mesTxt(auto.ate)}` : ""}`],
+            ["Contrato ÷ média", dec(r.razao, 2) + " vez" + (r.razao >= 2 ? "es" : ""), r.razao > 1.5 ? "down" : r.razao <= 1.2 ? "up" : ""],
+            ["Parcela se fosse na média", brl(r.parcelaMedia)], ["Você paga a mais que na média", brl(r.excesso), r.excesso > 0 ? "down" : ""]);
+        }
+        const av = [];
+        if (media > 0) av.push(CL[r.classe]);
+        else av.push(["aviso", "Falta a taxa média", "Informe a taxa média da modalidade no mês em que assinou. Ela está no site do Banco Central, em “Taxas de juros” (link nas fontes abaixo). Use a média do mês da contratação, não a de hoje."]);
+        if (r.escondido) av.push(["aviso", "A parcela embute mais que os juros escritos", `O contrato diz ${pm(v.informada / 100)}, mas a parcela corresponde a ${pm(r.mensal)}. A diferença costuma ser tarifa, seguro ou IOF financiados. Confira o CET: ele deve estar no contrato (Resolução CMN 3.517/2007).`]);
+        if (manual && auto) av.push(["info", "Você trocou a média automática", `A última média do BC para esta modalidade é ${pm(auto.m)} (${mesTxt(auto.ate)}). Para contratos antigos, use a do mês da assinatura.`]);
+        if (mod.startsWith("imob")) av.push(["info", "Financiamento imobiliário tem correção", "Se o contrato tem TR, IPCA ou INCC, a parcela muda com o tempo. Use a parcela sem a correção (a primeira, ou a da planilha sem TR) para comparar só os juros."]);
+        av.push(["info", "Não é parecer jurídico", "O STJ decide que juros acima da média, sozinhos, não provam abuso: é preciso mostrar vantagem exagerada no caso concreto (REsp 1.061.530, Tema 27). A comparação é o ponto de partida que Defensorias e advogados usam. Leve este resultado, o contrato e os comprovantes."]);
+        return { linhas, av,
+          passos: [["Taxa real", "acha a taxa i que faz valor liberado = Σ parcela ÷ (1 + i)^k (fluxo de caixa)", pm(r.mensal)],
+            ["Ao ano", "(1 + i)¹² − 1", pct(r.anual, 2)],
+            ...(media > 0 ? [["Comparação", "taxa do contrato ÷ média do Banco Central", dec(r.razao, 2)],
+              ["Faixas", "até 1,2: normal · 1,2 a 1,5: atenção · acima de 1,5: possível abuso", ""],
+              ["Parcela na média", "valor × média ÷ (1 − (1 + média)^−parcelas)", brl(r.parcelaMedia)],
+              ["Pago a mais", "(parcela − parcela na média) × parcelas", brl(r.excesso)]] : [])],
+          rodape };
+      }
+    },
     orcamento: {
       nome: "💳 Cabe no bolso?", curto: "💳 Orçamento", sub: "Quanto sobra por mês com a casa nova",
       campos: () => [["liquida", "Renda líquida (R$)", Loja.e.perfil.liquida], ["despesas", "Despesas atuais, sem aluguel (R$)", Loja.e.perfil.despesas], ["parcela", "Parcela do financiamento (R$)"], ["construtora", "Parcela da construtora (R$)"], ["condo", "Condomínio (R$)"], ["iptu", "IPTU por ano (R$)"], ["contas", "Luz, água, gás, internet novas (R$)"], ["manut", "Manutenção e reparos (R$)"], ["reserva", "Reserva já guardada (R$)"]],
@@ -301,11 +348,11 @@
         const valor = (id, d) => (guardado[id] !== undefined ? guardado[id] : d || "");
         raiz.innerHTML = `<div class="abas abas-rolar" role="tablist">${Object.entries(CALCS).map(([k, c]) => `<button role="tab" aria-selected="${k === atual}" class="${k === atual ? "ativo" : ""}" data-calc="${k}">${c.curto}</button>`).join("")}</div>
           <div class="grid"><div class="c5">${card(def.nome, `<div class="campos2">${campos.map((c) => typeof c === "string" ? `<h4 class="span2">${esc(c)}</h4>`
-              : campo({ id: c[0], rotulo: c[1], valor: valor(c[0], c[2]), dica: c[3] ? (c[4] === "text" ? c[3] : "automático: " + c[3]) : "", modo: c[4] || "decimal" })).join("")}</div>
+              : campo({ id: c[0], rotulo: c[1], valor: valor(c[0], c[2]), dica: c[3] ? (c[4] === "text" || c[4] === "dica" ? c[3] : "automático: " + c[3]) : "", modo: c[4] === "dica" ? "decimal" : c[4] || "decimal" })).join("")}</div>
             ${(def.escolhas || []).map(([id, rotulo, opcoes]) => selecao({ id, rotulo, opcoes, valor: guardado[id] })).join("")}
             ${(def.marcas || []).map(([id, rotulo]) => marca({ id, rotulo, valor: guardado[id] })).join("")}
             <div class="botoes"><button class="btn" id="zerar">🧹 Limpar campos</button></div>
-            ${reais.some((c) => c[3] && c[4] !== "text") ? `<p class="nota">💡 Campos com "automático" usam o perfil e as regras do programa quando ficam vazios.</p>` : ""}`, { sub: def.sub })}</div>
+            ${reais.some((c) => c[3] && c[4] !== "text" && c[4] !== "dica") ? `<p class="nota">💡 Campos com "automático" usam o perfil e as regras do programa quando ficam vazios.</p>` : ""}`, { sub: def.sub })}</div>
             <div class="c7" id="saida"></div></div>`;
         const contar = () => {
           const v = {};

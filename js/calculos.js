@@ -175,6 +175,28 @@
     return { mensal: r, anual: Math.pow(1 + r, 12) - 1 };
   }
 
+  /* ---------- juros abusivos ---------- */
+  // Compara a taxa do contrato com a média do Banco Central para a mesma modalidade e mês (método usado pelas Defensorias).
+  // valor: quanto foi liberado; parcelas: quantidade; parcela: valor fixo; media: taxa média ao mês (fração, ex.: 0.02);
+  // informada: taxa ao mês escrita no contrato (opcional). Faixas: até 20% acima da média, de 20% a 50% e acima de 50%.
+  function jurosAbusivos({ valor, parcelas, parcela, media, informada }) {
+    valor = n(valor); parcelas = Math.round(n(parcelas)); parcela = n(parcela); media = n(media); informada = n(informada);
+    if (valor <= 0 || parcelas <= 0 || parcela <= 0) return null;
+    const total = parcela * parcelas;
+    const mensal = total > valor ? tirMensal(valor, Array(parcelas).fill(parcela)) : 0;
+    const anual = Math.pow(1 + mensal, 12) - 1;
+    const r = { mensal, anual, total, juros: total - valor, razao: null, classe: "", parcelaMedia: null, totalMedia: null, excesso: null, escondido: null };
+    if (informada > 0 && mensal - informada > 0.0005) r.escondido = mensal - informada; // custo além dos juros informados
+    if (media > 0) {
+      r.razao = mensal / media;
+      r.classe = r.razao <= 1 ? "vantajosa" : r.razao <= 1.2 ? "media" : r.razao <= 1.5 ? "acima" : "abusiva";
+      r.parcelaMedia = valor * media / (1 - Math.pow(1 + media, -parcelas));
+      r.totalMedia = r.parcelaMedia * parcelas;
+      r.excesso = Math.max(0, total - r.totalMedia);
+    }
+    return r;
+  }
+
   /* ---------- moeda ---------- */
   // Enquanto digita: pontos de milhar automáticos, vírgula para centavos (até 2). "6000000" → "6.000.000".
   function moedaDigitando(v) {
@@ -208,7 +230,7 @@
     return { total: conta.length, feitas, orcado, pago, aPagar: Math.max(0, orcado - pago), acimaDoOrcado: pago > orcado && orcado > 0, proxima, foraDeOrdem };
   }
 
-  const API = { reformaResumo, moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
+  const API = { jurosAbusivos, reformaResumo, moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
     imovelMaximo, naPlanta, custosCompra, mesesParaJuntar,
     efetivaDeNominal, nominalDeEfetiva, mensalDeAnual, mipPorIdade, tabelaBanco, financiavelBanco, tirMensal, cet };
   if (typeof module !== "undefined") module.exports = API;
