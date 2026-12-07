@@ -11,7 +11,7 @@
     ["pesquisar", "🔎 Pesquisar", [["pesquisa", "🔎 Antes de comprar", 1], ["imoveis", "🏠 Imóveis", 1], ["mapa", "🗺️ Mapa e anúncios", 1], ["construtoras", "🏢 Construtoras", 0]]],
     ["conferir", "✅ Conferir", [["checklist", "✅ Checklist do imóvel", 1], ["documentos", "📂 Documentos", 1]]],
     ["fechar", "✍️ Fechar", [["negociacao", "🤝 Negociação", 0], ["contrato", "✍️ Contrato", 1], ["guia", "🛡️ Golpes e cuidados", 1]]],
-    ["receber", "🔑 Receber", [["vistoria", "🔦 Vistoria e garantias", 1], ["reforma", "🛠️ Reforma", 1], ["resumo", "📋 Resumo final", 1]]]
+    ["receber", "🔑 Receber", [["vistoria", "🔦 Vistoria e garantias", 1], ["resumo", "📋 Resumo final", 1]]]
   ];
   // Uma frase por seção: o que fazer aqui.
   const LEADS = {
@@ -28,7 +28,7 @@
     negociacao: "Registre visitas, propostas e promessas com data, e os dados do corretor.",
     contrato: "Envie o contrato em PDF: o app procura cláusulas abusivas e lista as obrigações de cada lado.",
     guia: "Golpes comuns, erros de quem compra pela primeira vez e perguntas para fazer ao corretor.",
-    vistoria: "Na entrega das chaves, vistorie item por item, fotografe defeitos e acompanhe as garantias.",
+    vistoria: "Antes de aceitar as chaves: energia e documentos primeiro, depois do teto ao piso, bancadas, pintura, móveis e acabamentos. Fotografe cada defeito e assine o termo só com ressalvas.",
     reforma: "Organize a obra depois das chaves na ordem certa: energia, documentação, forro, revestimentos, impermeabilização, pisos, pedras, pintura, móveis e decoração.",
     resumo: "Tudo o que você preencheu, na ordem da compra, com o painel \"pronto para assinar?\".",
     ajustes: "Sincronização entre aparelhos, taxas usadas nas contas, backup e restauração."

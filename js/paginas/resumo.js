@@ -52,9 +52,10 @@
     }
     const an = P().contrato.analiseDe(d.id);
     if (d.im) g.push(an ? [an.alertas ? "perigo" : an.avisos ? "aviso" : "sucesso", "📤 Análise do contrato", `${an.alertas} alerta(s) e ${an.avisos} ponto(s) a conferir na leitura automática.`, "contrato"] : ["aviso", "📤 Análise do contrato", "Envie a minuta na guia Contrato para conferir as cláusulas.", "contrato"]);
-    if (d.im && (d.im.status === "comprado" || (Loja.e.vistoria[d.id] || {}).entrega)) {
-      const pv = P().vistoria.pendencias(d.id);
-      g.push([pv.length ? "aviso" : "sucesso", "🔦 Vistoria", pv.length ? `${pv.length} defeito(s) para a construtora reparar.` : "Sem defeitos anotados.", "vistoria"]);
+    const vi = d.im && Loja.e.vistoria[d.id];
+    if (d.im && (d.im.status === "comprado" || (vi && (vi.entrega || Object.keys(vi.itens || {}).length)))) {
+      const [sit, tit, det] = P().vistoria.veredito(d.id)[0];
+      g.push([sit === "info" ? "aviso" : sit, "🔦 Vistoria: " + tit, det, "vistoria"]);
     }
     const rf = d.im && P().reforma.resumo(d.id);
     if (rf && rf.iniciada) g.push([rf.foraDeOrdem.length || rf.acimaDoOrcado ? "aviso" : rf.feitas === rf.total ? "sucesso" : "aviso", "🛠️ Reforma",

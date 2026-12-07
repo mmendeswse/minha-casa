@@ -4,7 +4,7 @@ Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco na
 
 ## Guias
 
-O app segue a ordem da compra em 5 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, mapa e anúncios, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (negociação, contrato, golpes e cuidados) → **5 🔑 Receber** (vistoria e garantias, 🛠️ reforma, 📋 resumo final). Cada guia termina com o botão do próximo passo.
+O app segue a ordem da compra em 5 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, mapa e anúncios, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (negociação, contrato, golpes e cuidados) → **5 🔑 Receber** (vistoria e garantias, 📋 resumo final). Cada guia termina com o botão do próximo passo.
 
 | Guia | O que faz |
 |---|---|
@@ -22,7 +22,6 @@ O app segue a ordem da compra em 5 etapas: **1 💰 Planejar** (perfil, MCMV, si
 | ✍️ Contrato | Envio do PDF (lido no próprio aparelho), análise automática de 20 cláusulas, obrigações suas, da construtora e do corretor com base legal, checklist e direitos |
 | 🛡️ Golpes e cuidados | Golpes, erros comuns, perguntas ao corretor e links para conferir |
 | 🔦 Vistoria e garantias | 27 itens com fotos dos defeitos, prazos de garantia a partir das chaves, carta de pendências e obrigações da construtora |
-| 🛠️ Reforma | As 10 etapas da obra depois das chaves, na ordem (energia, ART e laudo, forro, retirada de revestimentos, impermeabilização, pisos, marmoraria, pintura, móveis planejados e decoração), com fornecedor, orçado, pago, datas, anexos, cuidados e alerta de etapa fora da ordem |
 | 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF, cópia em texto e dossiê para advogado ou processo |
 | ⚙️ Ajustes e backup | Sincronização entre aparelhos, taxas automáticas, modo simples ou completo, backup completo em .zip (dados + fotos, vídeos e documentos), backup só de dados em .json, restauração, espaço usado e regras editáveis |
 

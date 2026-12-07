@@ -53,6 +53,10 @@
     procon: ["Band: Procon-SP e atrasos de imóveis em 2025", "https://www.band.com.br/economia/atrasos-novos-imoveis-em-sp"],
     idec: ["Idec: problemas mais frequentes na compra na planta", "https://idec.org.br/consultas/dicas-e-direitos/planeja-comprar-imovel-na-planta"],
     recJud: ["InfoMoney: construção e recuperações judiciais", "https://www.infomoney.com.br/?p=2947183"],
+    vistoriaCreci: ["Creci-ES: dicas para a vistoria na entrega das chaves", "https://crecies.gov.br/nove-dicas-para-a-vistoria-na-hora-da-entrega-das-chaves"],
+    vistoriaRessalva: ["Itatiaia: o que verificar antes de receber as chaves", "https://www.itatiaia.com.br/economia/negocios/o-que-verificar-na-vistoria-antes-de-receber-as-chaves-do-apartamento/"],
+    entregaLegitima: ["Migalhas: quando a entrega do imóvel é considerada feita", "https://www.migalhas.com.br/depeso/441671/comprou-um-imovel-saiba-quando-a-entrega-e-considerada-feita"],
+    nbr14037: ["CREA-RS: manual do proprietário (ABNT NBR 14037)", "https://www.crea-rs.org.br/site/documentos/APRESENTACAO-GABRIEL_V06.pdf"],
     golpes: ["Castan: sinais de golpe imobiliário (blog privado)", "https://castan.com.br/blog/quero-vender-2/golpes-imobiliarios/"],
     cmn3517: ["Banco Central: Resolução CMN 3.517/2007 (CET)", "https://www.bcb.gov.br/estabilidadefinanceira/buscanormas"],
     bcCalc: ["Banco Central: Calculadora do Cidadão (TR e juros)", "https://www3.bcb.gov.br/CALCIDADAO/"],
@@ -399,54 +403,86 @@
 
 
   // Vistoria de entrega das chaves. [emoji, grupo, [[id, item, como verificar, crítico]]]
+  // Vistoria de entrega (antes de aceitar as chaves), na ordem do roteiro: preparar, documentar e conferir de cima a baixo.
+  // Os códigos dos itens antigos foram mantidos para não perder o que já foi marcado. [emoji, grupo, [[id, item, como verificar, essencial]]]
   const VISTORIA = [
-    ["🧱", "Estrutura e paredes", [
+    ["⚡", "Energia, água e gás para testar", [
+      ["ven", "Energia e água ligadas no dia da vistoria", "Peça à construtora. Sem elas, elétrica e hidráulica não podem ser testadas: registre isso no termo e marque nova vistoria.", 1],
+      ["ve2", "Quadro de disjuntores", "Circuitos identificados, DR (dispositivo diferencial) e aterramento.", 1],
+      ["ve1", "Todas as tomadas e interruptores", "Teste com carregador de celular ou testador de tomada. Confira se a voltagem (127 V ou 220 V) está identificada.", 1],
+      ["ve3", "Pontos de luz, interfone, campainha e antena", "Funcionam e estão onde a planta mostra.", 0],
+      ["vh1", "Torneiras, chuveiro e descargas", "Abra tudo ao mesmo tempo: pressão, água quente e fria, vazamentos e descarga que não fica correndo.", 1],
+      ["vh3", "Registros e medidores", "Feche cada registro; com tudo fechado o hidrômetro deve parar. Anote e fotografe a leitura dos medidores de água, luz e gás.", 1],
+      ["vgs", "Ponto de gás e ventilação", "Registro, ponto do fogão ou aquecedor e ventilação permanente onde houver gás.", 0]
+    ]],
+    ["📄", "Documentação, ART e laudo técnico", [
+      ["vmd", "Memorial descritivo, planta e contrato em mãos", "A vistoria compara o imóvel com o que foi vendido; sem eles você aceita o que estiver lá.", 1],
+      ["vlt", "Laudo de vistoria do seu engenheiro ou arquiteto, com ART ou RRT", "Um profissional enxerga o que o leigo não vê, e o laudo assinado tem peso para cobrar a construtora.", 1],
+      ["vd1", "Manual do proprietário", "A construtora deve entregar, com uso, manutenção e prazos de garantia (ABNT NBR 14037 e NBR 17170).", 1],
+      ["vd2", "Habite-se e matrícula individual", "Peça cópia; sem eles não há escritura nem registro em seu nome.", 1],
+      ["vab", "Documentos do prédio", "Auto de vistoria do Corpo de Bombeiros, alvarás, projetos e manual das áreas comuns (normalmente entregues ao síndico).", 0],
+      ["vd4", "Notas e garantias de equipamentos", "Aquecedor, elevador, portões, bombas e outros.", 0],
+      ["vd3", "Termo de vistoria com as pendências", "Assine só com cada defeito anotado (local, foto e descrição) e prazo para corrigir. Nunca assine \"sem ressalvas\" havendo defeito.", 1]
+    ]],
+    ["🏗️", "Teto e forro (rebaixamento)", [
+      ["vtf1", "Forro de gesso: trincas e manchas", "Trincas nas juntas e nos cantos, manchas de umidade e emendas aparentes. Use lanterna.", 1],
+      ["vtf2", "Nível, altura e acabamento", "Forro alinhado, pé-direito conforme o projeto, sancas e tabicas bem acabadas.", 0],
+      ["vtf3", "Alçapões de acesso", "Onde há registros, ar-condicionado ou caixas de passagem acima do forro.", 0]
+    ]],
+    ["🧱", "Paredes e revestimentos", [
       ["vt1", "Rachaduras e fissuras", "Paredes, tetos, vigas e encontros com janelas. Fissura inclinada ou que atravessa a parede é grave.", 1],
+      ["vrv", "Azulejos e revestimentos de parede", "Peças ocas (bata de leve), trincadas, lascadas, desalinhadas ou de tonalidade diferente; rejunte completo. Trocar revestimento depois pode tirar a garantia daquele item.", 1],
       ["vt2", "Prumo e esquadro", "Paredes retas e cantos a 90°: use trena e um nível.", 0],
       ["vt3", "Reboco e massa", "Bata de leve: som oco indica reboco solto.", 0]
     ]],
-    ["💧", "Umidade e impermeabilização", [
+    ["💧", "Impermeabilização e áreas molhadas", [
+      ["vu2", "Teste com água no box, na sacada e na área de serviço", "Jogue água ou deixe uma lâmina d'água: deve escoar sem empoçar nem passar para o cômodo ao lado. Peça o laudo do teste de estanqueidade da construtora.", 1],
+      ["vcm", "Caimento para o ralo", "Uma bolinha de gude solta no piso deve rolar até o ralo.", 1],
+      ["vh2", "Ralos e esgoto", "Escoamento, cheiro e caixa sifonada.", 1],
       ["vu1", "Manchas, mofo ou bolhas na pintura", "Rodapés, cantos de teto, paredes externas e atrás de armários.", 1],
-      ["vu2", "Box, sacada e áreas molhadas", "Jogue água e veja se escoa para o ralo, sem empoçar nem passar para o cômodo vizinho.", 1],
       ["vu3", "Laje e cobertura (último andar ou casa)", "Manchas no teto, calhas e rufos.", 1]
     ]],
-    ["🚿", "Hidráulica", [
-      ["vh1", "Torneiras, chuveiro e descargas", "Pressão, água quente e fria, vazamentos e descarga que não fica correndo.", 1],
-      ["vh2", "Ralos e esgoto", "Escoamento, cheiro e caixa sifonada.", 1],
-      ["vh3", "Registros e hidrômetro", "Feche cada registro e confira se o hidrômetro para de girar com tudo fechado.", 1]
+    ["🧩", "Pisos", [
+      ["vp1", "Peças ocas, trincadas ou desniveladas", "Bata com o cabo da chave ou uma moeda: som oco indica peça solta.", 1],
+      ["vp2", "Rejunte e alinhamento", "Rejunte completo e uniforme, peças alinhadas e sem dentes entre elas.", 0],
+      ["vrd", "Rodapés e transições entre ambientes", "Rodapés fixos e sem trincas; desníveis só onde o projeto prevê.", 0]
     ]],
-    ["⚡", "Elétrica", [
-      ["ve1", "Todas as tomadas e interruptores", "Teste com um carregador ou testador de tomada. Confira a voltagem.", 1],
-      ["ve2", "Quadro de disjuntores", "Circuitos identificados, DR (dispositivo diferencial) e aterramento.", 1],
-      ["ve3", "Pontos de luz, interfone e antena", "Funcionam e estão onde a planta mostra.", 0]
+    ["🪨", "Bancadas, soleiras e peitoris (marmoraria)", [
+      ["vmb1", "Bancadas de pedra", "Trincas, manchas, emendas, nível e fixação firme.", 1],
+      ["vmb2", "Cubas e tanque", "Vedação com silicone, escoamento e furos de torneira no lugar certo.", 1],
+      ["vmb3", "Peitoris das janelas", "Inclinados para fora e com pingadeira, para a chuva não escorrer pela parede.", 0],
+      ["vmb4", "Soleiras", "Sem trincas, bem fixadas e segurando a água entre box ou sacada e o ambiente.", 0]
     ]],
-    ["🪟", "Portas e janelas", [
-      ["vj1", "Abrem e fecham sem esforço", "Portas, janelas, trilhos e fechaduras; todas as chaves entregues.", 0],
-      ["vj2", "Vedação e vidros", "Borrachas, silicone, vidros sem trinca. Jogue água na janela se possível.", 1]
+    ["🎨", "Pintura", [
+      ["va1", "Pintura de paredes e tetos", "Manchas, falhas, respingos e emendas. Passe a lanterna rente à parede: a luz mostra ondulações.", 0]
     ]],
-    ["🧩", "Pisos e revestimentos", [
-      ["vp1", "Peças ocas, trincadas ou desniveladas", "Bata com o cabo da chave: som oco indica peça solta.", 1],
-      ["vp2", "Rejunte e caimento", "Rejunte completo; piso do banheiro e da sacada com caimento para o ralo.", 0]
+    ["🪵", "Portas, janelas e móveis entregues", [
+      ["vj1", "Portas e janelas abrem e fecham sem esforço", "Trilhos, fechaduras e dobradiças; todas as chaves entregues.", 0],
+      ["vj2", "Vedação e vidros", "Borrachas, silicone, vidros sem trinca. Feche tudo e apague a luz: pontos de claridade indicam vedação falha.", 1],
+      ["vmv", "Armários ou móveis entregues pela construtora", "Portas alinhadas, dobradiças e corrediças funcionando, acabamento e medidas do memorial.", 0],
+      ["vpp", "Pontos para os futuros móveis planejados", "Tomadas, água e gás onde o projeto mostra, para os móveis caberem como planejado.", 0]
     ]],
-    ["🎨", "Acabamento", [
-      ["va1", "Pintura", "Manchas, falhas, respingos e emendas.", 0],
-      ["va2", "Louças, metais e bancadas", "Trincas, riscos, fixação e silicone.", 0]
-    ]],
-    ["📐", "Conforme o prometido", [
-      ["vm1", "Metragem e planta", "Meça os cômodos e compare com a planta do contrato.", 1],
+    ["🛋️", "Acabamentos, decoração e o prometido", [
+      ["va2", "Louças e metais", "Vasos, cubas, torneiras e chuveiros: trincas, riscos, fixação e silicone.", 0],
       ["vm2", "Itens do memorial descritivo", "Marcas, materiais e acabamentos iguais ao memorial e ao anúncio.", 1],
+      ["vdec", "Itens do apartamento decorado", "Móveis, luminárias e acabamentos do decorado só valem se estiverem no memorial ou no contrato.", 0],
+      ["vm1", "Metragem e planta", "Meça os cômodos e compare com a planta do contrato.", 1],
       ["vm3", "Vaga, depósito e varanda", "Existem, estão demarcados e são os do contrato.", 1]
     ]],
-    ["🛗", "Áreas comuns", [
+    ["🛗", "Áreas comuns e prédio", [
+      ["vpo", "Prédio pronto para morar", "Portaria, garagem, elevadores e acessos funcionando. Prédio ainda em obra não é entrega completa: você pode recusar por escrito.", 1],
       ["vc1", "Lazer e equipamentos prometidos", "Piscina, salão, academia, playground: entregues e funcionando.", 1],
       ["vc2", "Elevadores, portaria e acessibilidade", "Funcionam, com rampas e corrimãos.", 0]
-    ]],
-    ["📄", "Documentos na entrega", [
-      ["vd1", "Manual do proprietário", "Com prazos de garantia e manutenção (ABNT NBR 14037 e NBR 17170).", 1],
-      ["vd2", "Habite-se e matrícula individual", "Peça cópia; sem eles não há escritura.", 1],
-      ["vd3", "Termo de vistoria com as pendências", "Assine só com os defeitos anotados e prazo para corrigir.", 1],
-      ["vd4", "Notas e garantias de equipamentos", "Aquecedor, elevador, portões e outros.", 0]
     ]]
+  ];
+  // O que levar e como receber as chaves.
+  const VISTORIA_LEVAR = ["📄 Memorial descritivo, planta e contrato", "🔌 Carregador de celular ou testador de tomada", "🔦 Lanterna", "📏 Trena e nível", "🔵 Bolinha de gude e balde", "🟨 Fita crepe para marcar defeitos", "📱 Celular para fotos e vídeos", "👷 Seu engenheiro ou arquiteto, se puder"];
+  const VISTORIA_REGRAS = [
+    ["Assine só com ressalvas", "Cada defeito vai no termo com local, foto, descrição e prazo de reparo. Assinar \"sem ressalvas\" dificulta cobrar defeito aparente depois."],
+    ["Peça nova vistoria", "A construtora corrige e marca uma revistoria; confira cada pendência antes de dar o OK final."],
+    ["Defeito grave ou prédio inacabado", "Se o imóvel não está em condições de uso ou o prédio ainda está em obra, recuse por escrito, com os motivos, e guarde o protocolo."],
+    ["Energia desligada", "Se a elétrica e a hidráulica não puderam ser testadas, escreva isso no termo para não perder o direito de reclamar."],
+    ["Prazos depois das chaves", "Defeito aparente: 90 dias para reclamar; oculto: 90 dias depois de descobrir (CDC, art. 26). Solidez e segurança: 5 anos (Código Civil, art. 618)."]
   ];
 
   const TIPOS_NEGOCIACAO = {
@@ -552,5 +588,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, VISTORIA, TIPOS_NEGOCIACAO, REFORMA, REFORMA_STATUS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, VISTORIA, VISTORIA_LEVAR, VISTORIA_REGRAS, TIPOS_NEGOCIACAO, REFORMA, REFORMA_STATUS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();
