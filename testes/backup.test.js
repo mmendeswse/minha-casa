@@ -43,7 +43,13 @@ const M = require("../js/migracao.js");
   assert.strictEqual(m2.estado.perfil.renda, "7000");
   assert.deepStrictEqual(m2.estado.imoveis, v2.imoveis);
   assert.deepStrictEqual(m2.estado.mapa, {});
-  assert.strictEqual(m2.estado.meta.migracoes.length, 2);
+  assert.strictEqual(m2.estado.meta.migracoes.length, 1 + m2.passos);
+  // Migração v3 -> v4: cria o bloco da reforma e não mexe no resto; reforma existente não é apagada
+  const v3 = { versao: 3, perfil: { renda: "8000" }, imoveis: [{ id: "i3", nome: "Apto" }], mapa: { raio: 3 }, vistoria: { i3: { itens: { vt1: { s: "ok" } } } } };
+  const m3 = M.migrar(v3);
+  assert.deepStrictEqual(m3.estado.reforma, {}); assert.deepStrictEqual(m3.estado.mapa, { raio: 3 });
+  assert.deepStrictEqual(m3.estado.vistoria, v3.vistoria); assert.strictEqual(m3.estado.perfil.renda, "8000");
+  assert.deepStrictEqual(M.migrar({ versao: 3, imoveis: [], reforma: { i3: { etapas: { art: { s: "feito" } } } } }).estado.reforma, { i3: { etapas: { art: { s: "feito" } } } });
   assert.deepStrictEqual(M.migrar({ versao: 2, imoveis: [], mapa: { lat: 1, raio: 5 } }).estado.mapa, { lat: 1, raio: 5 });
   assert.strictEqual(v1.versao, 1, "o original não é alterado");
   // Sem versão = v1; versão atual não muda; versão futura é recusada

@@ -114,4 +114,20 @@ assert.strictEqual(C.moedaExibir("0", lerBR), "0,00");
 assert.strictEqual(C.moedaExibir("", lerBR), "");
 // o formato digitado é lido de volta pelo mesmo valor
 assert.strictEqual(lerBR(C.moedaDigitando("6000000,5")), 6000000.5);
+// reforma: totais, próxima etapa e ordem
+{
+  const ler = (v) => parseFloat(String(v || "0").replace(/\./g, "").replace(",", ".")) || 0;
+  const r = C.reformaResumo([
+    { id: "art", depende: [], s: "feito", orcado: "1.500,00", pago: "1.500,00" },
+    { id: "retirada", depende: ["art"], s: "na", orcado: "3.000,00" },
+    { id: "imper", depende: ["retirada"], s: "feito", orcado: "2.000,00", pago: "2.200,00" },
+    { id: "teto", depende: ["art"], s: "", orcado: "4.000,00" },
+    { id: "pisos", depende: ["teto", "imper"], s: "andamento", orcado: "10.000,00", pago: "5.000,00" }
+  ], ler);
+  assert.strictEqual(r.total, 4); assert.strictEqual(r.feitas, 2);
+  assert.strictEqual(r.orcado, 17500); assert.strictEqual(r.pago, 8700); assert.strictEqual(r.aPagar, 8800);
+  assert.strictEqual(r.proxima.id, "teto");
+  assert.deepStrictEqual(r.foraDeOrdem, [{ id: "pisos", antes: ["teto"] }], "piso começou antes do forro; etapa dispensada não conta");
+  assert.strictEqual(C.reformaResumo([{ id: "a", s: "feito", orcado: "100", pago: "150" }], ler).acimaDoOrcado, true);
+}
 console.log("Todas as contas conferem.");

@@ -4,7 +4,7 @@
   const FORMATO = "minha-casa-backup";
   const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "application/pdf": "pdf", "text/plain": "txt" };
   const limpo = (t, max = 40) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max) || "sem-nome";
-  const pasta = (ref) => !ref ? "fotos-e-videos" : ref === "corretor" ? "corretor" : ref === "contrato" ? "contrato" : ref === "vistoria" ? "vistoria" : ref.startsWith("neg:") ? "negociacao" : ref.startsWith("vist:") ? "vistoria-defeitos" : limpo(ref);
+  const pasta = (ref) => !ref ? "fotos-e-videos" : ref === "corretor" ? "corretor" : ref === "contrato" ? "contrato" : ref === "vistoria" ? "vistoria" : ref.startsWith("neg:") ? "negociacao" : ref.startsWith("vist:") ? "vistoria-defeitos" : ref.startsWith("ref:") ? "reforma" : limpo(ref);
 
   const LEIA_ME = `BACKUP DO APP MINHA CASA
 ========================

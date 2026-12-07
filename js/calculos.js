@@ -192,7 +192,23 @@
     return Number.isFinite(x) ? x.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
   }
 
-  const API = { moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
+  /* ---------- reforma ---------- */
+  // etapas: [{ id, depende: [ids], s: ""|"andamento"|"feito"|"na", orcado, pago }]; ler converte "1.234,56" em número.
+  // Devolve totais, próxima etapa e as etapas começadas antes de uma etapa de que dependem.
+  function reformaResumo(etapas, ler) {
+    const por = Object.fromEntries(etapas.map((e) => [e.id, e]));
+    const conta = etapas.filter((e) => e.s !== "na");
+    const feitas = conta.filter((e) => e.s === "feito").length;
+    const orcado = etapas.reduce((t, e) => t + (e.s === "na" ? 0 : ler(e.orcado)), 0);
+    const pago = etapas.reduce((t, e) => t + ler(e.pago), 0);
+    const proxima = conta.find((e) => e.s !== "feito") || null;
+    const foraDeOrdem = etapas.filter((e) => e.s === "andamento" || e.s === "feito").map((e) => ({
+      id: e.id, antes: (e.depende || []).filter((d) => por[d] && por[d].s !== "feito" && por[d].s !== "na")
+    })).filter((x) => x.antes.length);
+    return { total: conta.length, feitas, orcado, pago, aPagar: Math.max(0, orcado - pago), acimaDoOrcado: pago > orcado && orcado > 0, proxima, foraDeOrdem };
+  }
+
+  const API = { reformaResumo, moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
     imovelMaximo, naPlanta, custosCompra, mesesParaJuntar,
     efetivaDeNominal, nominalDeEfetiva, mensalDeAnual, mipPorIdade, tabelaBanco, financiavelBanco, tirMensal, cet };
   if (typeof module !== "undefined") module.exports = API;

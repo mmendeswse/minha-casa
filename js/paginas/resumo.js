@@ -1,6 +1,7 @@
 /* Resumo final: tudo o que foi preenchido nas guias, na ordem da compra, e se está pronto para assinar. */
 (function () {
   "use strict";
+  const UI = window.UI;
   const { num, brl, brl0, pct, prazoTxt, esc, card, kpi, kv, alertas, copiar } = window.UI;
   const D = window.Dados;
   const P = () => window.Paginas;
@@ -55,6 +56,9 @@
       const pv = P().vistoria.pendencias(d.id);
       g.push([pv.length ? "aviso" : "sucesso", "🔦 Vistoria", pv.length ? `${pv.length} defeito(s) para a construtora reparar.` : "Sem defeitos anotados.", "vistoria"]);
     }
+    const rf = d.im && P().reforma.resumo(d.id);
+    if (rf && rf.iniciada) g.push([rf.foraDeOrdem.length || rf.acimaDoOrcado ? "aviso" : rf.feitas === rf.total ? "sucesso" : "aviso", "🛠️ Reforma",
+      `${rf.feitas} de ${rf.total} etapas feitas · pago ${UI.brl(rf.pago)} de ${UI.brl(rf.orcado)}${rf.foraDeOrdem.length ? " · etapa fora da ordem" : ""}${rf.acimaDoOrcado ? " · acima do orçado" : ""}`, "reforma"]);
     const ub = (Loja.e.meta || {}).ultimoBackup;
     g.push(ub && ub.tipo === "completo" ? ["sucesso", "💾 Backup das provas", `Backup completo em ${new Date(ub.em).toLocaleDateString("pt-BR")}. Guarde o arquivo fora do aparelho.`, "ajustes"]
       : ["aviso", "💾 Backup das provas", ub ? "O último backup não levou fotos, vídeos e documentos." : "Nenhum backup feito: se o navegador for limpo, as provas se perdem.", "ajustes"]);
@@ -87,7 +91,7 @@
     const n = Loja.e.negociacoes[id], r = P().contrato.analiseDe(id), v = Loja.e.vistoria[id] || {};
     const pend = P().vistoria.pendencias(id), pz = P().vistoria.prazos(v);
     const dt = (x) => new Date(x).toLocaleDateString("pt-BR");
-    const REF = (ref) => !ref ? "Fotos do imóvel" : ref === "corretor" ? "Corretor" : ref === "contrato" ? "Contrato" : ref === "vistoria" ? "Vistoria" : ref.startsWith("neg:") ? "Negociação" : ref.startsWith("vist:") ? "Defeito da vistoria" : ref;
+    const REF = (ref) => !ref ? "Fotos do imóvel" : ref === "corretor" ? "Corretor" : ref === "contrato" ? "Contrato" : ref === "vistoria" ? "Vistoria" : ref.startsWith("neg:") ? "Negociação" : ref.startsWith("vist:") ? "Defeito da vistoria" : ref.startsWith("ref:") ? "Reforma" : ref;
     const L = [];
     const sec = (t) => L.push("", "════════ " + t + " ════════");
     L.push("DOSSIÊ DA COMPRA DO IMÓVEL", `Gerado em ${new Date().toLocaleString("pt-BR")} pelo app Minha Casa`, "Documento informativo para advogado, Defensoria Pública, Procon ou Juizado Especial.");
@@ -119,6 +123,12 @@
     L.push(`Vistoria: ${v.data ? dt(v.data + "T12:00") : "—"} · Chaves: ${v.entrega ? dt(v.entrega + "T12:00") : "—"} · Acompanhou: ${v.quem || "—"}`);
     pz.forEach(([t, dd, base]) => L.push(`${t.replace(/^\S+\s/, "")}: ${dd ? "até " + dd.toLocaleDateString("pt-BR") : "conta da descoberta"} (${base})`));
     if (pend.length) { L.push("", "Defeitos encontrados:"); pend.forEach((x, i) => L.push(`${i + 1}. ${x.grupo.replace(/^\S+\s/, "")} — ${x.item}${x.nota ? ": " + x.nota : ""}`)); }
+    const rfd = P().reforma.resumo(id);
+    if (rfd && rfd.iniciada) {
+      L.push("", "Reforma depois das chaves:");
+      rfd.lista.filter((e) => e.s || e.fornecedor || num(e.orcado) || num(e.pago)).forEach((e) => L.push(`- ${e.titulo}: ${window.Dados.REFORMA_STATUS[e.s || ""][1]}${e.fornecedor ? " · " + e.fornecedor : ""}${num(e.orcado) ? " · orçado " + UI.brl(num(e.orcado)) : ""}${num(e.pago) ? " · pago " + UI.brl(num(e.pago)) : ""}${e.inicio ? " · de " + dt(e.inicio + "T12:00") : ""}${e.fim ? " até " + dt(e.fim + "T12:00") : ""}`));
+      L.push(`Orçado: ${UI.brl(rfd.orcado)} · Pago: ${UI.brl(rfd.pago)}`);
+    }
     sec("7. HISTÓRICO DA CONSTRUTORA");
     if (d.ct) {
       L.push(`Risco calculado no app: ${d.ctAval.risco.nivel[1].replace(/^\S+\s/, "")} (${d.ctAval.risco.pontos} pontos)`);

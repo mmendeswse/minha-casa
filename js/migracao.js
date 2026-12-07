@@ -3,7 +3,7 @@
    Antes de migrar, base.js guarda uma cópia dos dados antigos no próprio navegador. */
 (function (raiz) {
   "use strict";
-  const VERSAO = 3;
+  const VERSAO = 4;
 
   // MIGRACOES[n] leva os dados da versão n para a n + 1.
   const MIGRACOES = {
@@ -19,6 +19,13 @@
       e.mapa = e.mapa && typeof e.mapa === "object" && !Array.isArray(e.mapa) ? e.mapa : {};
       e.meta = { ...(e.meta && typeof e.meta === "object" ? e.meta : {}) };
       e.meta.migracoes = [...(Array.isArray(e.meta.migracoes) ? e.meta.migracoes : []), { de: 2, para: 3, em: new Date().toISOString() }];
+      return e;
+    },
+    // v3 → v4: cria o bloco "reforma" (etapas da obra depois das chaves, por imóvel). Nada do que existia muda.
+    3(e) {
+      e.reforma = e.reforma && typeof e.reforma === "object" && !Array.isArray(e.reforma) ? e.reforma : {};
+      e.meta = { ...(e.meta && typeof e.meta === "object" ? e.meta : {}) };
+      e.meta.migracoes = [...(Array.isArray(e.meta.migracoes) ? e.meta.migracoes : []), { de: 3, para: 4, em: new Date().toISOString() }];
       return e;
     }
   };

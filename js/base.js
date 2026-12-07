@@ -21,7 +21,8 @@
     mcmv: {},
     calc: {},
     regras: {},
-    mapa: {}
+    mapa: {},
+    reforma: {}
   });
 
   const objeto = (v) => v && typeof v === "object" && !Array.isArray(v);

@@ -612,3 +612,7 @@ blockquote { margin: 6px 0 0; padding: 9px 12px; border-left: 3px solid var(--so
   body.so-dossie main > *:not(#conteudo), body.so-dossie #conteudo > div > *:not(#dossie) { display: none !important; }
   body.so-dossie pre.dossie { max-height: none; overflow: visible; color: #000; }
 }
+/* Reforma: dados da etapa recolhíveis */
+.rf-det { margin: 6px 0 4px; }
+.rf-det > summary { cursor: pointer; font-weight: 700; font-size: 13px; padding: 6px 0; }
+.rf-det[open] > summary { margin-bottom: 6px; }

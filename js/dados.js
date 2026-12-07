@@ -455,6 +455,53 @@
     documento: ["📄", "Documento recebido"], pagamento: ["💸", "Pagamento"], problema: ["⚠️", "Problema"], outro: ["📝", "Outro"]
   };
 
+
+  /* Reforma depois das chaves, na ordem em que deve acontecer.
+     [id, emoji, etapa, por que nesta ordem, cuidados, o que guardar, depende de (ids que devem vir antes)] */
+  const REFORMA = [
+    ["energia", "⚡", "Ligação de energia (e água e gás)",
+      "A obra precisa de luz desde o primeiro dia, e o pedido à distribuidora leva alguns dias. Peça assim que receber as chaves.",
+      ["Peça a ligação no seu nome, com a matrícula ou o contrato em mãos.", "Confira se o padrão de entrada (monofásico, bifásico ou trifásico) aguenta chuveiro, forno e ar-condicionado.", "Anote a leitura dos medidores de luz, água e gás no dia da entrega."],
+      "Protocolo do pedido, primeira conta, foto dos medidores", []],
+    ["art", "📄", "Documentação: ART e laudo técnico",
+      "Antes de qualquer quebra. Em prédio, a reforma precisa de um plano assinado por profissional e entregue ao condomínio antes de começar (ABNT NBR 16280).",
+      ["Engenheiro emite ART (CREA); arquiteto emite RRT (CAU).", "Nunca remova parede, pilar ou viga sem laudo de engenheiro.", "Leia o regimento interno: horários de obra, elevador de carga, caçamba e cadastro de prestadores.", "Fotografe tudo antes de começar: mostra o estado entregue pela construtora."],
+      "ART ou RRT, plano de reforma protocolado no condomínio, autorização do síndico", []],
+    ["teto", "🏗️", "Rebaixamento do teto (gesso ou drywall)",
+      "Antes dos pisos, para não sujar nem danificar o piso novo. E só depois de passar toda a infraestrutura que fica escondida acima dele.",
+      ["Antes de fechar o forro: pontos de luz, tubulação e dreno do ar-condicionado, som e rede.", "Deixe alçapão para manutenção perto de registros e do ar-condicionado.", "Confirme a altura final do pé-direito com o projeto."],
+      "Projeto de iluminação e de ar-condicionado, orçamento e contrato do gesseiro", ["art"]],
+    ["retirada", "🔨", "Retirada dos revestimentos existentes",
+      "Só depois do plano de reforma aprovado, e antes da impermeabilização e dos pisos novos.",
+      ["Quebrar piso ou revestimento entregue pode fazer você perder a garantia da construtora daquele item: confira o manual do proprietário.", "Respeite o horário de barulho do condomínio e avise os vizinhos.", "Entulho só em caçamba autorizada; proteja elevador e áreas comuns."],
+      "Fotos antes e depois, autorização da caçamba", ["art"]],
+    ["imper", "💧", "Impermeabilização",
+      "Depois da retirada e antes do piso: é o que impede a água do box, da cozinha, da área de serviço e da sacada de chegar ao vizinho de baixo.",
+      ["Áreas molhadas: box, banheiro, cozinha, área de serviço e sacada.", "Antes do piso, faça o teste de estanqueidade: lâmina d'água sobre a impermeabilização, que costuma ficar 72 horas.", "Suba a manta pelas paredes do box e nos ralos."],
+      "Termo de garantia do aplicador, fotos do teste de estanqueidade", ["retirada"]],
+    ["pisos", "🧩", "Aplicação de pisos e revestimentos",
+      "Depois do forro e da impermeabilização, e antes da marmoraria, que é medida sobre o piso pronto.",
+      ["Costuma-se comprar cerca de 10% a mais, do mesmo lote, para perdas e reposição futura.", "Confira o caimento para os ralos nas áreas molhadas.", "Bata nas peças: som oco indica peça solta."],
+      "Notas fiscais e lote dos pisos, sobras guardadas", ["teto", "imper"]],
+    ["marmoraria", "🪨", "Marmoraria",
+      "A medição só é feita com pisos e revestimentos prontos. Bancadas, soleiras e peitoris vêm antes dos móveis, que se apoiam neles.",
+      ["Escolha cuba, torneira e cooktop antes da medição: os furos dependem deles.", "Confira o nível e o caimento das bancadas molhadas."],
+      "Projeto das bancadas, especificação da pedra, contrato", ["pisos"]],
+    ["pintura", "🎨", "Pintura",
+      "Depois da obra que suja (gesso, pisos, pedra) e antes dos móveis planejados.",
+      ["Proteja pisos e bancadas antes de pintar.", "Deixe a última demão ou o retoque fino para depois da instalação dos móveis."],
+      "Cores e códigos das tintas, para retoques", ["teto", "pisos", "marmoraria"]],
+    ["moveis", "🪵", "Instalação dos móveis planejados",
+      "Com paredes pintadas e bancadas instaladas, para a medição final no local ser exata.",
+      ["Confira o projeto com os pontos de tomada, água e gás.", "Contrato com prazo, multa por atraso, garantia e pagamento ligado às entregas.", "Não pague tudo adiantado."],
+      "Projeto assinado, contrato, termo de garantia", ["pintura", "marmoraria"]],
+    ["decoracao", "🛋️", "Decoração",
+      "Por último, para nada novo sujar ou quebrar durante a obra.",
+      ["Cortinas, iluminação, eletrodomésticos e itens soltos.", "Guarde notas fiscais e garantias dos produtos."],
+      "Notas fiscais e garantias", ["moveis"]]
+  ];
+  const REFORMA_STATUS = { "": ["⏳", "A fazer"], andamento: ["🚧", "Em andamento"], feito: ["✅", "Feito"], na: ["➖", "Não vou fazer"] };
+
   const ETAPAS = [
     ["1. 💳 Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
     ["2. 🏦 Simule em 3 bancos", "Compare o CET e aprove o crédito antes de se apaixonar por um imóvel."],
@@ -505,5 +552,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, VISTORIA, TIPOS_NEGOCIACAO, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, VISTORIA, TIPOS_NEGOCIACAO, REFORMA, REFORMA_STATUS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();
