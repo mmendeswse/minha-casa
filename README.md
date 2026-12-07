@@ -19,7 +19,7 @@ O app segue a ordem da compra em 5 etapas: **1 💰 Planejar** (perfil, MCMV, si
 | ✅ Checklist do imóvel | Verificação do imóvel ou empreendimento, adaptada ao tipo e à situação |
 | 📂 Documentos | Comprador, vendedor, imóvel, planta e assinatura |
 | 🤝 Negociação | Corretor (CRECI, contato) e linha do tempo datada de visitas, propostas e promessas, com fotos, vídeos e documentos |
-| ✍️ Contrato | Envio do PDF (lido no próprio aparelho), análise automática de 20 cláusulas, obrigações suas, da construtora e do corretor com base legal, checklist e direitos |
+| ✍️ Contrato | Envio do PDF (lido no próprio aparelho); orientação completa (não assine ainda, cláusulas abusivas, de atenção, ambíguas e favoráveis, o que o contrato não define, prazos perigosos, o que negociar, o que levar ao advogado e perguntas); cláusula por cláusula com o que significa e o que diz a lei; pedido de análise para o Claude com dados pessoais escondidos; obrigações, checklist e direitos |
 | 🛡️ Golpes e cuidados | Golpes, erros comuns, perguntas ao corretor e links para conferir |
 | 🔦 Vistoria e garantias | 27 itens com fotos dos defeitos, prazos de garantia a partir das chaves, carta de pendências e obrigações da construtora |
 | 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF, cópia em texto e dossiê para advogado ou processo |

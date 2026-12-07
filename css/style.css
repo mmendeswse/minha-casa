@@ -616,3 +616,11 @@ blockquote { margin: 6px 0 0; padding: 9px 12px; border-left: 3px solid var(--so
 .rf-det { margin: 6px 0 4px; }
 .rf-det > summary { cursor: pointer; font-weight: 700; font-size: 13px; padding: 6px 0; }
 .rf-det[open] > summary { margin-bottom: 6px; }
+/* Contrato: cláusula por cláusula */
+.clausula { background: var(--painel); border: 1px solid var(--linha); border-left: 4px solid var(--linha-2); border-radius: var(--raio); padding: 12px 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.clausula.abusiva { border-left-color: var(--down); } .clausula.atencao, .clausula.ambigua { border-left-color: var(--acc); } .clausula.favoravel { border-left-color: var(--up); }
+.clausula.destaque { box-shadow: 0 0 0 2px var(--cy); }
+.clausula-topo { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.clausula-topo b { font-size: 13.5px; flex: 1; min-width: 200px; }
+.clausula .lista { margin: 0; } .clausula details p { font-size: 12.5px; margin: 8px 0; }
+.clausula details summary { font-size: 12.5px; font-weight: 700; cursor: pointer; }

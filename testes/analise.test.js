@@ -24,4 +24,24 @@ CLÁUSULA 6ª. Atraso nas parcelas: multa de 2% e juros de 1% ao mês.`;
 const b = A.analisar(bom), sb = (id) => b.itens.find((x) => x.id === id).status;
 for (const id of ["prazo", "tolerancia", "multaAtraso", "distrato", "financiamento", "afetacao", "incorporacao", "multaComprador"]) assert.strictEqual(sb(id), "ok", id);
 assert.ok(b.alertas === 0, "contrato bom sem alertas: " + b.itens.filter((x) => x.status === "alerta").map((x) => x.id));
+// Cláusula por cláusula
+const rr = A.relatorio(ruim), cl = (n) => rr.cls.find((c) => c.n === n);
+assert.strictEqual(rr.cls.length, rr.clausulas.length);
+assert.strictEqual(cl(9).categoria, "abusiva", "renúncia e critério exclusivo");
+assert.ok(cl(5).temas.some((t) => t.id === "distrato"), "cláusula quarta (trecho 5) trata de distrato");
+assert.ok(cl(5).percentuais.includes("40%"));
+assert.ok(cl(8).temas.some((t) => t.id === "mora") || cl(8).temas.some((t) => t.id === "preco"));
+assert.strictEqual(cl(8).categoria, "atencao", "multa só contra o comprador");
+assert.ok(rr.advogado.length >= 1 && rr.perguntas.length >= 3 && rr.contagem.abusiva >= 1);
+const rb = A.relatorio(bom);
+assert.strictEqual(rb.contagem.abusiva, 0);
+assert.ok(rb.cls.some((c) => c.categoria === "favoravel"), "devolução integral é favorável");
+// Prazo curto e ambiguidade
+const amb = A.analisarClausula({ n: 1, titulo: "x", texto: "CLÁUSULA 1ª. A entrega está prevista para aproximadamente dezembro. O comprador deverá purgar a mora em 2 (dois) dias, sob pena de rescisão." });
+assert.ok(amb.prazosCurtos.includes("2 dias")); assert.strictEqual(amb.categoria, "atencao");
+// Dados pessoais escondidos antes de copiar
+const m = A.mascarar("João, CPF 123.456.789-09, RG nº 12.345.678-9, tel. (11) 98765-4321, joao@mail.com, agência 1234 conta 56789-0. Construtora CNPJ 12.345.678/0001-90.");
+assert.ok(!/123\.456|98765|joao@|56789/.test(m), m);
+assert.ok(m.includes("[CPF]") && m.includes("[RG]") && m.includes("[TELEFONE]") && m.includes("[E-MAIL]") && m.includes("[DADOS BANCÁRIOS]"), m);
+assert.ok(m.includes("12.345.678/0001-90"), "CNPJ da empresa continua");
 console.log("Análise do contrato confere.");

@@ -26,7 +26,7 @@
     checklist: "Confira o imóvel item por item. A lista muda conforme o tipo e a situação dele.",
     documentos: "Reúna os documentos do comprador, do vendedor e do imóvel e acompanhe o que falta.",
     negociacao: "Registre visitas, propostas e promessas com data, e os dados do corretor.",
-    contrato: "Envie o contrato em PDF: o app procura cláusulas abusivas e lista as obrigações de cada lado.",
+    contrato: "Envie o contrato em PDF: o app lê cláusula por cláusula, compara com a lei, aponta o que é abusivo ou vago e orienta o que negociar e levar ao advogado.",
     guia: "Golpes comuns, erros de quem compra pela primeira vez e perguntas para fazer ao corretor.",
     vistoria: "Antes de aceitar as chaves: energia e documentos primeiro, depois do teto ao piso, bancadas, pintura, móveis e acabamentos. Fotografe cada defeito e assine o termo só com ressalvas.",
     reforma: "Organize a obra depois das chaves na ordem certa: energia, documentação, forro, revestimentos, impermeabilização, pisos, pedras, pintura, móveis e decoração.",

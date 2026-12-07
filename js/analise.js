@@ -169,6 +169,125 @@
       : { status: "ok", resumo: "Foro não citado. Você pode processar na sua cidade (CDC, art. 101)." };
   });
 
+
+  /* ---------- Cláusula por cláusula ---------- */
+  const L = {
+    lei4591: "https://www.planalto.gov.br/ccivil_03/leis/l4591.htm",
+    cdc: "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+    cc: "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+    lei9514: "https://www.planalto.gov.br/ccivil_03/leis/l9514.htm",
+    lgpd: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+    stj: "https://processo.stj.jus.br/repetitivos/temas_repetitivos/"
+  };
+  /* Assuntos que uma cláusula pode tratar: [id, emoji, nome, como reconhecer, o que significa para você, o que a lei diz, link, pergunta para fazer] */
+  const TEMAS = [
+    ["partes", "👥", "Partes", /\b(promitente|outorgante|outorgad[oa]|vendedor[a]?|comprador[a]?|adquirente|incorporadora)\b[^.]{0,80}(inscrit|cpf|cnpj|qualifica)/i,
+      "Quem vende e quem compra. Os dados precisam bater com a matrícula e com os documentos.", "Quem vende precisa ser o dono que está na matrícula; se for casado, o cônjuge também assina (Código Civil, art. 1.647).", L.cc, "O vendedor é o mesmo que consta na matrícula?"],
+    ["imovel", "🏠", "Imóvel", /\b(unidade|apartamento|im[óo]vel|lote|matr[íi]cula|fra[çc][ãa]o ideal|vaga)\b/i,
+      "Descrição do imóvel: unidade, área, vaga e matrícula. Tem de ser igual à matrícula e ao memorial.", "A descrição deve coincidir com o registro; diferença de área dá direito a abatimento (Código Civil, art. 500).", L.cc, "Área, vaga e número da unidade batem com a matrícula e o memorial?"],
+    ["preco", "💰", "Preço e pagamento", /\b(pre[çc]o|valor total|sinal|entrada|parcela|presta[çc][ãa]o|pagamento|intermedi[áa]ria)\b/i,
+      "Quanto você paga, quando e como. Confira cada valor, data e o total.", "Na compra na planta, preço, entrada e parcelas precisam estar no quadro-resumo (Lei 4.591/1964, art. 35-A).", L.lei4591, "A soma das parcelas dá o preço total combinado?"],
+    ["financiamento", "🏦", "Financiamento", /\b(financiamento|agente financeiro|cr[ée]dito imobili[áa]rio|repasse|FGTS)\b/i,
+      "Como o saldo será financiado e o que acontece se o banco não aprovar.", "Se a compra depende do crédito, o ideal é uma condição suspensiva: sem aprovação, o contrato não produz efeitos (Código Civil, art. 125).", L.cc, "Se o banco negar, recebo tudo de volta sem multa?"],
+    ["indice", "📈", "Correção das parcelas", /\b(INCC|IPCA|IGP-?M|INPC|corre[çc][ãa]o monet[áa]ria|reajust)/i,
+      "Qual índice atualiza as parcelas e até quando. Pode aumentar bastante o valor.", "O índice e o período de cada um devem estar escritos e no quadro-resumo (Lei 4.591/1964, art. 35-A).", L.lei4591, "Qual índice vale antes e depois das chaves?"],
+    ["mora", "⏱️", "Atraso nos seus pagamentos", /\b(mora|inadimpl|atraso no pagamento|impontualidade|juros morat[óo]rios|multa morat[óo]ria)\b/i,
+      "O que você paga se atrasar uma parcela: multa, juros e correção.", "A multa de mora em contratos de consumo com parcelamento é limitada a 2% (CDC, art. 52, § 1º).", L.cdc, "Qual a multa e os juros se eu atrasar uma parcela?"],
+    ["prazo", "📅", "Prazo de entrega", /\b(prazo (de|para) (a )?entrega|entrega das chaves|conclus[ãa]o da obra|data prevista)\b/i,
+      "Quando você recebe o imóvel.", "A data deve estar no contrato; a tolerância de atraso é de no máximo 180 dias (Lei 4.591/1964, art. 43-A).", L.lei4591, "Qual a data certa de entrega e a tolerância?"],
+    ["atraso", "⏰", "Atraso da construtora", /\b(toler[âa]ncia|atraso (na|da) (entrega|obra)|lucros cessantes|caso fortuito|for[çc]a maior)\b/i,
+      "O que acontece se a obra atrasar e o que a construtora paga a você.", "Passada a tolerância, você pode rescindir com devolução integral e multa, ou manter o contrato com indenização de 1% ao mês (Lei 4.591/1964, art. 43-A).", L.lei4591, "Qual a multa se a obra atrasar além da tolerância?"],
+    ["distrato", "↩️", "Distrato e rescisão", /\b(distrato|rescis[ãa]o|resolu[çc][ãa]o|desist[êe]ncia|resili[çc][ãa]o)\b/i,
+      "Como desfazer o negócio, quanto fica retido e quando você recebe de volta.", "Se você desistir: retenção de até 25% do que pagou (até 50% com patrimônio de afetação), mais a corretagem; devolução nos prazos da lei (Lei 4.591/1964, art. 67-A).", L.lei4591, "Se eu desistir, quanto perco e quando recebo o resto?"],
+    ["arrependimento", "🔙", "Arrependimento", /\b(arrependimento|direito de arrepender)\b/i,
+      "Prazo para desistir sem multa logo depois de assinar.", "Compra em estande ou fora da sede: 7 dias para desistir com devolução de tudo, inclusive corretagem (Lei 4.591/1964, art. 67-A, § 10).", L.lei4591, "Tenho os 7 dias para desistir?"],
+    ["corretagem", "🤝", "Corretagem", /\b(corretagem|comiss[ãa]o|intermedia[çc][ãa]o|assessoria t[ée]cnic)/i,
+      "Quem paga a comissão do corretor e quanto.", "Pode ser cobrada do comprador se informada antes e destacada do preço; taxa de assessoria (SATI) é abusiva (STJ, Tema 938).", L.stj, "A comissão está incluída no preço ou é à parte? Quem recebe?"],
+    ["tributos", "🧾", "Impostos, condomínio e despesas", /\b(ITBI|IPTU|condom[íi]nio|taxas condominiais|emolumentos|despesas (de|com) (escritura|registro|cart[óo]rio))\b/i,
+      "Quem paga ITBI, cartório, IPTU e condomínio e a partir de quando.", "Escritura e registro ficam com o comprador, salvo acordo (Código Civil, art. 490). Condomínio começa com a posse do imóvel (STJ, Tema 886).", L.cc, "Quem paga o condomínio e o IPTU até eu receber as chaves?"],
+    ["registro", "🖋️", "Escritura, registro e documentação", /\b(escritura|registro|averba[çc][ãa]o|habite-?se|individualiza[çc][ãa]o|documenta[çc][ãa]o)\b/i,
+      "Quando e como o imóvel passa para o seu nome.", "Só é dono quem registra no cartório (Código Civil, art. 1.245).", L.cc, "Em quanto tempo e por conta de quem sai a escritura?"],
+    ["garantia", "🔧", "Garantias e defeitos", /\b(garantia|v[íi]cios?|defeitos?|assist[êe]ncia t[ée]cnica|manual do propriet[áa]rio|solidez)\b/i,
+      "O que a construtora conserta e por quanto tempo.", "Defeito aparente: 90 dias; oculto: 90 dias após descobrir (CDC, art. 26). Solidez e segurança: 5 anos (Código Civil, art. 618).", L.cdc, "Quais os prazos de garantia de cada parte do imóvel?"],
+    ["entrega", "🔑", "Vistoria e entrega das chaves", /\b(vistoria|entrega das chaves|imiss[ãa]o na posse|termo de recebimento|posse)\b/i,
+      "Como é a vistoria e quando você recebe as chaves.", "Receba só com as pendências anotadas no termo; defeito aparente pode ser reclamado em 90 dias (CDC, art. 26).", L.cdc, "Posso vistoriar com engenheiro e anotar ressalvas no termo?"],
+    ["garantiaBanco", "🔓", "Hipoteca e alienação fiduciária", /\b(hipoteca|aliena[çc][ãa]o fiduci[áa]ria|garantia real|cess[ãa]o fiduci[áa]ria)\b/i,
+      "O imóvel fica como garantia de uma dívida (sua ou da construtora).", "A hipoteca da construtora com o banco não vale contra o comprador no SFH (STJ, Súmula 308). Na alienação fiduciária, atrasos podem levar à retomada sem processo (Lei 9.514/1997).", L.lei9514, "Como e quando a garantia sobre a minha unidade é liberada?"],
+    ["alteracoes", "📐", "Mudanças no projeto", /\b(alterar|modificar|substituir|altera[çc][õo]es)\b[^.]{0,80}\b(projeto|materiais|especifica|acabamento|memorial|planta)/i,
+      "Se a construtora pode trocar materiais ou mudar o projeto.", "A incorporadora não pode alterar o projeto da sua unidade e das áreas comuns sem autorização (Lei 4.591/1964, art. 43, IV). A oferta obriga (CDC, arts. 30 e 35).", L.lei4591, "Quais trocas podem ser feitas e com aviso a mim?"],
+    ["cessao", "🔄", "Cessão e transferência", /\b(cess[ãa]o|ceder|transferir (os )?direitos|repasse a terceiros)\b/i,
+      "Se você pode passar o contrato para outra pessoa e quanto custa.", "Confira se exige concordância da construtora e se há taxa de cessão; taxa desproporcional pode ser questionada (CDC, art. 51).", L.cdc, "Posso vender meus direitos antes das chaves? Há taxa?"],
+    ["dados", "🔐", "Seus dados pessoais", /\b(dados pessoais|LGPD|tratamento de dados|compartilh)/i,
+      "Como a empresa usa e compartilha seus dados.", "O uso dos dados precisa ter finalidade informada e base legal (Lei 13.709/2018, LGPD).", L.lgpd, "Com quem meus dados serão compartilhados?"],
+    ["foro", "🏛️", "Foro", /\bforo\b/i,
+      "Cidade onde um processo seria julgado.", "Como consumidor, você pode processar na sua cidade, mesmo com outro foro no contrato (CDC, art. 101, I).", L.cdc, ""]
+  ];
+
+  // Sinais dentro de uma cláusula. [id, rótulo, peso, como reconhecer]
+  const SINAIS = [
+    ["abusiva", "Possivelmente abusiva", /perda (total|integral)|perder[áa] (a totalidade|todos? os valores|as quantias)|ren[úu]ncia|renuncia|abre m[ãa]o|isenta(-se)? de (toda e )?qualquer responsabilidade|n[ãa]o caber[áa] (ao|à) (comprador|adquirente|promitente compradora?)[^.]{0,40}(indeniza|direito|devolu)|a (seu )?(exclusivo )?crit[ée]rio (exclusivo )?da (vendedora|incorporadora|construtora|promitente vendedora)|unilateralmente|independentemente de (aviso|notifica)/i],
+    ["ambigua", "Ambígua", /\b(aproximadamente|previs[ãa]o|previst[oa] para|eventualmente|oportunamente|a ser (definid|estabelecid|informad)|poder[áa] ser prorrogad|em momento oportuno|conforme disponibilidade|salvo motivo|a crit[ée]rio)\b/i],
+    ["favoravel", "Favorável a você", /\b(devolu[çc][ãa]o integral|restitui[çc][ãa]o integral|sem (qualquer )?[ôo]nus para o (comprador|adquirente)|em dobro|1% \(um por cento\) ao m[êe]s|1% ao m[êe]s|direito de arrependimento|indeniza[çc][ãa]o ao (comprador|adquirente)|ser[áa] restitu[íi]d)/i]
+  ];
+
+  // Prazos curtos para o comprador agir (notificação, purgar mora, pagar) e percentuais citados.
+  function prazosCurtos(t) {
+    const r = [];
+    const re = /(\d{1,2})\s*(?:\([^)]{0,25}\))?\s*(dias?|horas?)\b/gi;
+    let m;
+    while ((m = re.exec(t))) {
+      const n = +m[1], ctx = t.slice(Math.max(0, m.index - 120), m.index + 60);
+      if ((/hora/i.test(m[2]) || n <= 5) && /(notifica|purga|pagar|pagamento|comparecer|manifest|apresentar|assinar|sob pena|prazo)/i.test(ctx)) r.push(`${n} ${m[2].toLowerCase()}`);
+    }
+    return [...new Set(r)];
+  }
+  const percentuais = (t) => [...new Set((t.match(/\d{1,3}(?:[,.]\d+)?\s*%/g) || []).map((x) => x.replace(/\s/g, "")))];
+
+  // Multa só para um lado: a cláusula fala de multa contra o comprador e não menciona penalidade à vendedora.
+  const desequilibrio = (t) => /multa|penalidade|cl[áa]usula penal/i.test(t) && /(comprador|adquirente|promitente comprador)/i.test(t) && !/(vendedora|incorporadora|construtora|promitente vendedora)[^.]{0,80}(pagar[áa]|incorrer[áa]|multa|indeniz)/i.test(t);
+
+  function analisarClausula(c) {
+    const temas = TEMAS.filter((x) => x[3].test(c.texto)).map(([id, ic, nome, , significa, lei, link, pergunta]) => ({ id, ic, nome, significa, lei, link, pergunta }));
+    const sinais = SINAIS.filter(([, , re]) => re.test(c.texto)).map(([id, rotulo]) => id);
+    const curtos = prazosCurtos(c.texto), pcts = percentuais(c.texto), deseq = desequilibrio(c.texto);
+    const mMulta = c.texto.match(/(atraso|mora|inadimpl|impontualidade)[^.]{0,160}multa[^.%]{0,60}?(\d{1,2}(?:[,.]\d+)?)\s*%/i);
+    const multaAlta = mMulta && num(mMulta[2]) > 2;
+    // As verificações gerais rodadas só sobre esta cláusula: um alerta com trecho é um problema dela.
+    const alertasGerais = V.map((v) => ({ v, r: v.fn(limpar(c.texto)) })).filter(({ r }) => r.status === "alerta" && r.trecho);
+    const motivos = alertasGerais.map(({ v, r }) => `${v.ic} ${v.titulo}: ${r.resumo}`);
+    if (multaAlta && !alertasGerais.some(({ v }) => v.id === "multaComprador")) motivos.push(`Multa de ${mMulta[2]}% por atraso de parcela: o CDC limita a multa de mora a 2% (art. 52, § 1º).`);
+    if (sinais.includes("abusiva")) motivos.push("Tem expressão típica de cláusula abusiva (perda total, renúncia, decisão unilateral ou isenção de responsabilidade). O CDC considera essas cláusulas nulas (arts. 51 e 53).");
+    if (deseq) motivos.push("Prevê multa ou penalidade para você, sem a equivalente para a vendedora.");
+    if (curtos.length) motivos.push(`Prazo curto para você agir: ${curtos.join(", ")}.`);
+    if (sinais.includes("ambigua")) motivos.push("Usa termos vagos (\"aproximadamente\", \"previsão\", \"a critério\", \"poderá ser prorrogado\"): peça que vire data, valor ou regra objetiva.");
+    if (sinais.includes("favoravel")) motivos.push("Traz proteção para você (devolução integral, indenização, arrependimento).");
+    const categoria = sinais.includes("abusiva") || alertasGerais.some(({ v }) => v.id === "abusivas") ? "abusiva" : deseq || curtos.length || multaAlta || alertasGerais.length ? "atencao" : sinais.includes("ambigua") ? "ambigua" : sinais.includes("favoravel") ? "favoravel" : "neutra";
+    return { ...c, temas, categoria, motivos, percentuais: pcts, prazosCurtos: curtos };
+  }
+
+  // Relatório completo: cláusulas classificadas, pontos ausentes, o que negociar e o que levar ao advogado.
+  function relatorio(texto) {
+    const geral = analisar(texto);
+    const cls = geral.clausulas.map(analisarClausula);
+    const por = (k) => cls.filter((c) => c.categoria === k);
+    const ausentes = geral.itens.filter((x) => x.status === "ausente" || (x.status === "alerta" && !x.trecho));
+    const negociar = geral.itens.filter((x) => x.status === "alerta" || x.status === "aviso");
+    const advogado = [...por("abusiva").map((c) => `Cláusula ${c.n} (${c.titulo.slice(0, 60)}): possível abuso`), ...geral.itens.filter((x) => x.status === "alerta").map((x) => `${x.titulo}: ${x.resumo}`)];
+    const perguntas = [...new Set(cls.flatMap((c) => (c.categoria === "neutra" ? [] : c.temas.map((t) => t.pergunta))).concat(ausentes.map((x) => `O contrato não trata de: ${x.titulo.toLowerCase()}. Como fica?`)).filter(Boolean))];
+    const temasAusentes = TEMAS.filter(([id]) => ["prazo", "atraso", "distrato", "preco", "tributos", "registro", "garantia"].includes(id) && !cls.some((c) => c.temas.some((t) => t.id === id))).map(([, ic, nome]) => `${ic} ${nome}`);
+    return { ...geral, cls, contagem: { abusiva: por("abusiva").length, atencao: por("atencao").length, ambigua: por("ambigua").length, favoravel: por("favoravel").length, neutra: por("neutra").length }, ausentes, negociar, advogado, perguntas, temasAusentes };
+  }
+
+  // Esconde dados pessoais antes de copiar o texto para fora do app (CPF, RG, telefone, e-mail, dados bancários).
+  function mascarar(texto) {
+    return String(texto || "")
+      .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[CPF]")
+      .replace(/\b(RG|R\.G\.|C[ée]dula de identidade)([^\d]{0,25})[\dXx.\-\/]{5,}/gi, "$1$2[RG]")
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[E-MAIL]")
+      .replace(/(\(?\b\d{2}\)?\s?)?\b9?\d{4}-\d{4}\b/g, "[TELEFONE]")
+      .replace(/\b(ag[êe]ncia|conta(?: corrente)?|c\/c|pix)\b([^\d]{0,20})[\d.\-xX]{3,}/gi, "$1$2[DADOS BANCÁRIOS]");
+  }
+
   function analisar(texto) {
     const t = limpar(texto);
     const r = V.map((v) => ({ ...v, ...v.fn(t) }));
@@ -212,7 +331,7 @@
     ]
   };
 
-  const API = { limpar, clausulas, analisar, OBRIGACOES, VERIFICACOES: V };
+  const API = { limpar, clausulas, analisar, analisarClausula, relatorio, mascarar, OBRIGACOES, VERIFICACOES: V, TEMAS };
   if (typeof module !== "undefined") module.exports = API;
   raiz.Analise = API;
 })(typeof window !== "undefined" ? window : globalThis);
