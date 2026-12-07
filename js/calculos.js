@@ -176,25 +176,50 @@
   }
 
   /* ---------- juros abusivos ---------- */
-  // Compara a taxa do contrato com a média do Banco Central para a mesma modalidade e mês (método usado pelas Defensorias).
-  // valor: quanto foi liberado; parcelas: quantidade; parcela: valor fixo; media: taxa média ao mês (fração, ex.: 0.02);
-  // informada: taxa ao mês escrita no contrato (opcional). Faixas: até 20% acima da média, de 20% a 50% e acima de 50%.
-  function jurosAbusivos({ valor, parcelas, parcela, media, informada }) {
-    valor = n(valor); parcelas = Math.round(n(parcelas)); parcela = n(parcela); media = n(media); informada = n(informada);
-    if (valor <= 0 || parcelas <= 0 || parcela <= 0) return null;
+  // Mesmo método das calculadoras das Defensorias: taxa do contrato x taxa média do Banco Central da modalidade no mês da assinatura.
+  // valor: valor liberado (principal); iof e tac: financiados junto (valor financiado = valor + iof + tac);
+  // parcelas e parcela: quantidade e valor fixo; media: média ao mês (fração, ex.: 0.02); informada: taxa ao mês escrita no contrato;
+  // primeiraNoAto: 1ª parcela paga na assinatura (é pagamento à vista, sem juros).
+  // Faixas: até 20% acima da média, de 20% a 50% e acima de 50% (1,5 vez).
+  function jurosAbusivos({ valor, iof, tac, parcelas, parcela, media, informada, primeiraNoAto }) {
+    valor = n(valor); iof = n(iof); tac = n(tac); parcelas = Math.round(n(parcelas)); parcela = n(parcela); media = n(media); informada = n(informada);
+    if (valor <= 0 || parcelas <= 0 || parcela <= 0 || (primeiraNoAto && parcelas < 2)) return null;
+    const financiado = valor + iof + tac, ato = primeiraNoAto ? parcela : 0, k = parcelas - (primeiraNoAto ? 1 : 0);
     const total = parcela * parcelas;
-    const mensal = total > valor ? tirMensal(valor, Array(parcelas).fill(parcela)) : 0;
+    const taxa = (base) => (total > base ? tirMensal(base - ato, Array(k).fill(parcela)) : 0);
+    const mensal = taxa(financiado), cetMensal = taxa(valor);
     const anual = Math.pow(1 + mensal, 12) - 1;
-    const r = { mensal, anual, total, juros: total - valor, razao: null, classe: "", parcelaMedia: null, totalMedia: null, excesso: null, escondido: null };
+    const r = { financiado, mensal, anual, cetMensal, cetAnual: Math.pow(1 + cetMensal, 12) - 1, total, juros: total - financiado, custos: iof + tac,
+      razao: null, classe: "", parcelaMedia: null, totalMedia: null, excesso: null, escondido: null };
     if (informada > 0 && mensal - informada > 0.0005) r.escondido = mensal - informada; // custo além dos juros informados
     if (media > 0) {
       r.razao = mensal / media;
       r.classe = r.razao <= 1 ? "vantajosa" : r.razao <= 1.2 ? "media" : r.razao <= 1.5 ? "acima" : "abusiva";
-      r.parcelaMedia = valor * media / (1 - Math.pow(1 + media, -parcelas));
+      r.parcelaMedia = financiado * media / (1 - Math.pow(1 + media, -parcelas)) / (primeiraNoAto ? 1 + media : 1);
       r.totalMedia = r.parcelaMedia * parcelas;
       r.excesso = Math.max(0, total - r.totalMedia);
     }
     return r;
+  }
+  // "10/2024", "10-2024" ou "2024-10" → "2024-10"
+  function mesRef(t) {
+    const s = String(t || "").trim();
+    let m = s.match(/^(\d{1,2})[/-](\d{4})$/), a, mm;
+    if (m) { mm = +m[1]; a = +m[2]; } else if ((m = s.match(/^(\d{4})-(\d{1,2})$/))) { a = +m[1]; mm = +m[2]; } else return null;
+    return mm >= 1 && mm <= 12 && a >= 1990 && a <= 2100 ? `${a}-${String(mm).padStart(2, "0")}` : null;
+  }
+  // Média da série (% ao ano) no mês pedido: { anual, mes, aproximado }. Sem dado no mês, usa o mês mais próximo antes (ou o último).
+  function mediaDoMes(serie, ym) {
+    if (!serie || !Array.isArray(serie.anual) || !serie.inicio) return null;
+    const idx = (x) => { const [a, m] = x.split("-").map(Number); return a * 12 + m - 1; };
+    const i0 = idx(serie.inicio), ult = serie.anual.length - 1;
+    const de = (i) => `${Math.floor((i0 + i) / 12)}-${String(((i0 + i) % 12) + 1).padStart(2, "0")}`;
+    let i = ym ? idx(ym) - i0 : ult;
+    if (i < 0) return null;
+    const pedido = i;
+    if (i > ult) i = ult;
+    while (i >= 0 && !(serie.anual[i] > 0)) i--;
+    return i < 0 ? null : { anual: serie.anual[i], mes: de(i), aproximado: !!ym && i !== pedido };
   }
 
   /* ---------- moeda ---------- */
@@ -230,7 +255,7 @@
     return { total: conta.length, feitas, orcado, pago, aPagar: Math.max(0, orcado - pago), acimaDoOrcado: pago > orcado && orcado > 0, proxima, foraDeOrdem };
   }
 
-  const API = { jurosAbusivos, reformaResumo, moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
+  const API = { jurosAbusivos, mesRef, mediaDoMes, reformaResumo, moedaDigitando, moedaExibir, faixa, taxaSugerida, aplica, prazoMaximo, primeiraSAC, parcelaPrice, financiavel, tabela,
     imovelMaximo, naPlanta, custosCompra, mesesParaJuntar,
     efetivaDeNominal, nominalDeEfetiva, mensalDeAnual, mipPorIdade, tabelaBanco, financiavelBanco, tirMensal, cet };
   if (typeof module !== "undefined") module.exports = API;

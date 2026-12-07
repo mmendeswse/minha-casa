@@ -27,6 +27,21 @@
     return { R, faixa, taxa, prazo, prazoIdade, mip, dfi, cota, limite, tr, vazio };
   }
 
+  // Tipos de crédito: [nome, chave da média em dados/indicadores.json (séries do Banco Central), explicação]
+  const MODALIDADES = {
+    pessoal: ["💵 Crédito pessoal não consignado", "pessoal", "Empréstimo sem garantia, pedido pelo próprio cliente. Desconto em conta corrente não o transforma em consignado."],
+    consigPrivado: ["🧾 Consignado: trabalhador do setor privado", "consigPrivado", "Parcela descontada direto do salário por empresa conveniada ao banco."],
+    consigPublico: ["🧾 Consignado: servidor público", "consigPublico", "Parcela descontada direto do vencimento. Estados e municípios têm regras próprias de margem."],
+    consigInss: ["🧾 Consignado: aposentado ou pensionista do INSS", "consigInss", "Parcela descontada do benefício. O INSS fixa o teto de juros e não permite TAC nem outras taxas administrativas."],
+    veiculo: ["🚗 Financiamento de veículo", "veiculo", "Crédito para comprar um veículo, que fica como garantia da dívida."],
+    cheque: ["🏧 Cheque especial", "cheque", "Limite pré-aprovado na conta. O empréstimo acontece quando o limite é usado."],
+    cartaoRotativo: ["💳 Cartão de crédito rotativo", "cartaoRotativo", "Quando se paga só parte da fatura. O saldo vai para a fatura seguinte com juros."],
+    cartaoParcelado: ["💳 Cartão de crédito parcelado (fatura)", "cartaoParcelado", "Parcelamento do saldo da fatura, que deve ter condições melhores que o rotativo."],
+    imob: ["🏠 Financiamento imobiliário (taxa de mercado)", "imob", "Financiamento de imóvel fora das linhas reguladas (SFH). Use a parcela sem correção."],
+    imobReg: ["🏠 Financiamento imobiliário (SFH, taxas reguladas)", "", "SFH e programas com FGTS. A média do Banco Central inclui contratos subsidiados."],
+    outro: ["📄 Outro tipo de crédito", "", "Sem média automática: informe a média do Banco Central para o tipo de crédito e o mês."]
+  };
+
   const CALCS = {
     banco: {
       nome: "🏦 Financiamento (como o banco calcula)", curto: "🏦 Método do banco", sub: "Juros, TR, seguros MIP e DFI, taxa de administração, cota, 30% da renda e CET",
@@ -179,49 +194,67 @@
       }
     },
     juros: {
-      nome: "⚖️ Juros abusivos? (taxa x média do Banco Central)", curto: "⚖️ Juros abusivos", sub: "Descubra a taxa real do contrato e compare com a média do mercado no mês em que assinou",
-      campos: () => ["💳 O contrato", ["valor", "Valor liberado (R$)", "", "o que caiu na conta, sem tarifas", "dica"], ["parcelas", "Número de parcelas"], ["parcela", "Valor da parcela (R$)"],
+      nome: "⚖️ Juros abusivos? (contrato x média do Banco Central)", curto: "⚖️ Juros abusivos", sub: "O mesmo método das Defensorias: compara os juros do contrato com a média do mercado no mês em que você assinou",
+      escolhasPrimeiro: true,
+      campos: () => ["📅 Quando assinou", ["mes", "Mês da assinatura (mm/aaaa)", "", "ex.: 03/2025", "text"],
+        "💳 Valores do contrato", ["valor", "Valor liberado (R$)", "", "o que você recebeu ou foi usado para quitar outra dívida", "dica"],
+        ["iof", "IOF financiado (R$)", "", "0 se não houver", "dica"], ["tac", "TAC / tarifa de cadastro (R$)", "", "0 se não houver", "dica"],
+        ["parcelas", "Quantidade de parcelas"], ["parcela", "Valor da parcela (R$)"],
         ["informada", "Taxa escrita no contrato (% ao mês)", "", "opcional", "dica"],
-        "🏦 Média do Banco Central", ["media", "Taxa média da modalidade (% ao mês)", "", "no imobiliário vem da última média; nas outras, consulte o BC", "dica"]],
-      escolhas: [["modalidade", "Modalidade do contrato", [["imob", "🏠 Financiamento imobiliário (taxa de mercado)"], ["imobReg", "🏠 Financiamento imobiliário (SFH, taxas reguladas)"],
-        ["pessoal", "💵 Crédito pessoal não consignado"], ["consignado", "🧾 Crédito consignado"], ["veiculo", "🚗 Financiamento de veículo"],
-        ["cheque", "🏧 Cheque especial"], ["cartao", "💳 Cartão de crédito (rotativo ou parcelado)"], ["outro", "📄 Outra modalidade"]]]],
+        "🏦 Média do Banco Central", ["media", "Trocar a média (% ao mês)", "", "vazio: usa a média do mês da assinatura", "dica"]],
+      escolhas: [["modalidade", "Tipo de crédito (pessoa física)", Object.entries(MODALIDADES).map(([k, m]) => [k, m[0]])]],
+      marcas: [["noAto", "Paguei a 1ª parcela no dia da assinatura"]],
       conta(v, bruto) {
-        const mod = bruto.modalidade || "imob", I = (window.Indicadores && window.Indicadores.info()) || {};
-        const auto = mod === "imob" && I.mediaMercado ? { m: C.mensalDeAnual(I.mediaMercado.pct / 100), ate: I.mediaMercado.ate }
-          : mod === "imobReg" && I.mediaReguladas ? { m: (I.mediaReguladas.pctMes || 0) / 100 || C.mensalDeAnual(I.mediaReguladas.pct / 100), ate: I.mediaReguladas.ate } : null;
-        const manual = String(bruto.media || "").trim() !== "";
-        const media = manual ? v.media / 100 : auto ? auto.m : 0;
-        const r = C.jurosAbusivos({ valor: v.valor, parcelas: v.parcelas, parcela: v.parcela, media, informada: v.informada / 100 });
+        const mod = MODALIDADES[bruto.modalidade] ? bruto.modalidade : "pessoal", M = MODALIDADES[mod];
+        const I = (window.Indicadores && window.Indicadores.info()) || {}, mc = I.mediasCredito || {};
         const mesTxt = window.Indicadores ? window.Indicadores.mesTxt : (x) => x;
+        const ym = C.mesRef(bruto.mes), mesInvalido = String(bruto.mes || "").trim() !== "" && !ym;
+        let auto = M[1] && mc[M[1]] ? C.mediaDoMes(mc[M[1]], ym) : null;
+        if (!auto && mod === "imobReg" && I.mediaReguladas) auto = { anual: I.mediaReguladas.pct, mes: I.mediaReguladas.ate, aproximado: !!ym && ym !== I.mediaReguladas.ate };
+        if (!auto && mod === "imob" && I.mediaMercado) auto = { anual: I.mediaMercado.pct, mes: I.mediaMercado.ate, aproximado: !!ym && ym !== I.mediaMercado.ate };
+        const manual = String(bruto.media || "").trim() !== "";
+        const media = manual ? v.media / 100 : auto ? C.mensalDeAnual(auto.anual / 100) : 0;
+        const r = C.jurosAbusivos({ valor: v.valor, iof: v.iof, tac: v.tac, parcelas: v.parcelas, parcela: v.parcela, media, informada: v.informada / 100, primeiraNoAto: v.noAto });
         const pm = (x) => (x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "% ao mês";
-        const rodape = fontes("bcTaxas", "stjTema27", "stjMedia", "dpesp139", "dpespCalc", "dpersCalc", "cmn3517");
+        const rodape = fontes("bcTaxas", "stjTema27", "stjMedia", "sumula565", "dpesp139", "dpespCalc", "dpersCalc", "cmn3517");
         if (!r) return { linhas: [["Preencha valor liberado, parcelas e valor da parcela", "—"]],
-          av: [["info", "Como funciona", "Com o valor que você recebeu, o número de parcelas e o valor de cada uma, a calculadora descobre a taxa real do contrato e compara com a média que o Banco Central divulga para a mesma modalidade e o mesmo mês. As Defensorias Públicas usam este método."]], rodape };
-        const CL = { vantajosa: ["sucesso", "✅ Abaixo da média", "A taxa do contrato está abaixo da média do mercado para a modalidade."],
+          av: [["info", "Como funciona", "Com o valor liberado, as tarifas financiadas, o número de parcelas e o valor de cada uma, a calculadora descobre a taxa real do contrato e compara com a média que o Banco Central divulga para o mesmo tipo de crédito no mês da assinatura. É o método das calculadoras das Defensorias Públicas."],
+            ["info", M[0], M[2]]], rodape };
+        const CL = { vantajosa: ["sucesso", "✅ Abaixo da média", "Os juros do contrato estão abaixo da média do mercado para este tipo de crédito no mês."],
           media: ["sucesso", "🟢 Dentro da média", "Até 20% acima da média é considerado normal pelas calculadoras das Defensorias."],
           acima: ["aviso", "🟡 Acima da média: atenção", "Entre 20% e 50% acima da média. Peça ao banco a planilha de evolução e o CET, e compare com propostas de outros bancos."],
           abusiva: ["perigo", "🔴 Possível abusividade", "Mais de 50% acima da média (1,5 vez). Muitos tribunais usam esse parâmetro para rever juros. Reúna o contrato e os comprovantes e procure a Defensoria Pública, o Procon ou um advogado."] };
-        const linhas = [["Taxa real do contrato", `${pm(r.mensal)} · ${pct(r.anual, 2)} ao ano`], ["Total que você vai pagar", brl(r.total)], ["Só de juros e encargos", brl(r.juros)]];
+        const linhas = [["Valor financiado (liberado + IOF + TAC)", brl(r.financiado)], ["Juros do contrato", `${pm(r.mensal)} · ${pct(r.anual, 2)} ao ano`]];
+        if (r.custos > 0) linhas.push(["Custo efetivo sobre o que você recebeu (CET)", `${pm(r.cetMensal)} · ${pct(r.cetAnual, 2)} ao ano`]);
+        linhas.push(["Total pago", brl(r.total)], ["Juros e encargos", brl(r.total - v.valor)]);
         if (media > 0) {
-          linhas.push(["Média do Banco Central", `${pm(media)}${!manual && auto ? ` · ${mesTxt(auto.ate)}` : ""}`],
+          linhas.push(["Média do Banco Central", `${pm(media)}${!manual && auto ? ` · ${dec(auto.anual, 2)}% ao ano · ${mesTxt(auto.mes)}` : " (informada por você)"}`],
             ["Contrato ÷ média", dec(r.razao, 2) + " vez" + (r.razao >= 2 ? "es" : ""), r.razao > 1.5 ? "down" : r.razao <= 1.2 ? "up" : ""],
-            ["Parcela se fosse na média", brl(r.parcelaMedia)], ["Você paga a mais que na média", brl(r.excesso), r.excesso > 0 ? "down" : ""]);
+            ["Parcela com a taxa média", brl(r.parcelaMedia)], ["Total com a taxa média", brl(r.totalMedia)],
+            ["Você paga a mais que na média", brl(r.excesso), r.excesso > 0 ? "down" : ""]);
         }
         const av = [];
         if (media > 0) av.push(CL[r.classe]);
-        else av.push(["aviso", "Falta a taxa média", "Informe a taxa média da modalidade no mês em que assinou. Ela está no site do Banco Central, em “Taxas de juros” (link nas fontes abaixo). Use a média do mês da contratação, não a de hoje."]);
-        if (r.escondido) av.push(["aviso", "A parcela embute mais que os juros escritos", `O contrato diz ${pm(v.informada / 100)}, mas a parcela corresponde a ${pm(r.mensal)}. A diferença costuma ser tarifa, seguro ou IOF financiados. Confira o CET: ele deve estar no contrato (Resolução CMN 3.517/2007).`]);
-        if (manual && auto) av.push(["info", "Você trocou a média automática", `A última média do BC para esta modalidade é ${pm(auto.m)} (${mesTxt(auto.ate)}). Para contratos antigos, use a do mês da assinatura.`]);
+        else av.push(["aviso", "Falta a taxa média", "Para esta modalidade não há média automática. Informe a média do Banco Central do mês da assinatura (link “taxas de juros” nas fontes)."]);
+        if (mesInvalido) av.push(["aviso", "Mês não reconhecido", "Escreva o mês da assinatura como 03/2025."]);
+        else if (!ym && !manual && auto) av.push(["info", "Usando a média mais recente", `Sem o mês da assinatura, a comparação usa ${mesTxt(auto.mes)}. Informe o mês: a média muda bastante de um ano para outro.`]);
+        else if (auto && auto.aproximado && !manual) av.push(["info", "Média de outro mês", `Não há média do Banco Central para ${mesTxt(ym)}. Usei a de ${mesTxt(auto.mes)}, a mais próxima antes.`]);
+        if (r.escondido) av.push(["aviso", "A parcela embute mais que os juros escritos", `O contrato diz ${pm(v.informada / 100)}, mas a parcela corresponde a ${pm(r.mensal)}. A diferença costuma ser seguro ou outra tarifa embutida. Confira o CET, que deve estar no contrato (Resolução CMN 3.517/2007).`]);
+        if (v.tac > 0 && mod === "consigInss") av.push(["perigo", "TAC no consignado do INSS", "Nos empréstimos consignados de aposentados e pensionistas do INSS, as regras do INSS não permitem cobrar TAC nem outras taxas administrativas."]);
+        else if (v.tac > 0 && (!ym || ym >= "2008-05")) av.push(["aviso", "TAC cobrada", "O STJ (Súmula 565) só admite TAC e tarifa de emissão de carnê em contratos anteriores a 30/04/2008. A tarifa de cadastro pode ser cobrada uma vez, no início do relacionamento com o banco. Peça explicação por escrito."]);
+        if (v.noAto) av.push(["info", "1ª parcela no ato", "A parcela paga na assinatura é pagamento à vista: não pode ter juros. A conta já considera isso."]);
+        if (manual && auto) av.push(["info", "Você trocou a média automática", `A média do Banco Central para ${mesTxt(auto.mes)} é ${pm(C.mensalDeAnual(auto.anual / 100))}.`]);
         if (mod.startsWith("imob")) av.push(["info", "Financiamento imobiliário tem correção", "Se o contrato tem TR, IPCA ou INCC, a parcela muda com o tempo. Use a parcela sem a correção (a primeira, ou a da planilha sem TR) para comparar só os juros."]);
         av.push(["info", "Não é parecer jurídico", "O STJ decide que juros acima da média, sozinhos, não provam abuso: é preciso mostrar vantagem exagerada no caso concreto (REsp 1.061.530, Tema 27). A comparação é o ponto de partida que Defensorias e advogados usam. Leve este resultado, o contrato e os comprovantes."]);
         return { linhas, av,
-          passos: [["Taxa real", "acha a taxa i que faz valor liberado = Σ parcela ÷ (1 + i)^k (fluxo de caixa)", pm(r.mensal)],
+          passos: [["Valor financiado", "valor liberado + IOF + TAC", brl(r.financiado)],
+            ["Juros do contrato", `acha a taxa i que faz valor financiado = Σ parcela ÷ (1 + i)^k${v.noAto ? " (1ª parcela no ato, sem juros)" : ""}`, pm(r.mensal)],
             ["Ao ano", "(1 + i)¹² − 1", pct(r.anual, 2)],
-            ...(media > 0 ? [["Comparação", "taxa do contrato ÷ média do Banco Central", dec(r.razao, 2)],
+            ...(media > 0 ? [["Média ao mês", "(1 + média ao ano)^(1/12) − 1", pm(media)],
+              ["Comparação", "juros do contrato ÷ média", dec(r.razao, 2)],
               ["Faixas", "até 1,2: normal · 1,2 a 1,5: atenção · acima de 1,5: possível abuso", ""],
-              ["Parcela na média", "valor × média ÷ (1 − (1 + média)^−parcelas)", brl(r.parcelaMedia)],
-              ["Pago a mais", "(parcela − parcela na média) × parcelas", brl(r.excesso)]] : [])],
+              ["Parcela na média", "financiado × média ÷ (1 − (1 + média)^−parcelas)", brl(r.parcelaMedia)],
+              ["Pago a mais", "total pago − total com a taxa média", brl(r.excesso)]] : [])],
           rodape };
       }
     },
@@ -347,9 +380,9 @@
         const reais = campos.filter((c) => Array.isArray(c));
         const valor = (id, d) => (guardado[id] !== undefined ? guardado[id] : d || "");
         raiz.innerHTML = `<div class="abas abas-rolar" role="tablist">${Object.entries(CALCS).map(([k, c]) => `<button role="tab" aria-selected="${k === atual}" class="${k === atual ? "ativo" : ""}" data-calc="${k}">${c.curto}</button>`).join("")}</div>
-          <div class="grid"><div class="c5">${card(def.nome, `<div class="campos2">${campos.map((c) => typeof c === "string" ? `<h4 class="span2">${esc(c)}</h4>`
+          <div class="grid"><div class="c5">${card(def.nome, `${def.escolhasPrimeiro ? (def.escolhas || []).map(([id, rotulo, opcoes]) => selecao({ id, rotulo, opcoes, valor: guardado[id] })).join("") : ""}<div class="campos2">${campos.map((c) => typeof c === "string" ? `<h4 class="span2">${esc(c)}</h4>`
               : campo({ id: c[0], rotulo: c[1], valor: valor(c[0], c[2]), dica: c[3] ? (c[4] === "text" || c[4] === "dica" ? c[3] : "automático: " + c[3]) : "", modo: c[4] === "dica" ? "decimal" : c[4] || "decimal" })).join("")}</div>
-            ${(def.escolhas || []).map(([id, rotulo, opcoes]) => selecao({ id, rotulo, opcoes, valor: guardado[id] })).join("")}
+            ${def.escolhasPrimeiro ? "" : (def.escolhas || []).map(([id, rotulo, opcoes]) => selecao({ id, rotulo, opcoes, valor: guardado[id] })).join("")}
             ${(def.marcas || []).map(([id, rotulo]) => marca({ id, rotulo, valor: guardado[id] })).join("")}
             <div class="botoes"><button class="btn" id="zerar">🧹 Limpar campos</button></div>
             ${reais.some((c) => c[3] && c[4] !== "text" && c[4] !== "dica") ? `<p class="nota">💡 Campos com "automático" usam o perfil e as regras do programa quando ficam vazios.</p>` : ""}`, { sub: def.sub })}</div>

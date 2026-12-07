@@ -16,6 +16,10 @@ const vm = require("vm");
   quase(a12.pct, (Math.pow(1.005, 12) - 1) * 100, 1e-3);
   assert.strictEqual(a12.ate, "2026-12"); assert.strictEqual(a12.meses, 12);
   assert.throws(() => I.acumulado12(meses.slice(0, 11)), /12 meses/);
+  // histórico mensal das médias por modalidade: mês sem dado vira null, ordem garantida
+  assert.deepStrictEqual(I.historico([{ data: "01/03/2024", valor: "60.5" }, { data: "01/01/2024", valor: "50" }, { data: "01/04/2024", valor: "x" }]), { inicio: "2024-01", anual: [50, null, 60.5] });
+  assert.throws(() => I.historico([]), /vazia/);
+  assert.deepStrictEqual(Object.values(I.SERIES_CREDITO).map((x) => x[0]).slice(0, 8), [20741, 20742, 20744, 20745, 20746, 20749, 22022, 22023]);
   assert.deepStrictEqual(I.ultimo([{ data: "01/10/2026", valor: "4.63" }]), { pct: 4.63, ate: "2026-10" });
   // Selic: a série traz dias futuros; vale o de hoje
   const selic = [{ data: "04/11/2026", valor: "14.00" }, { data: "05/12/2026", valor: "13.75" }, { data: "09/12/2026", valor: "13.50" }];

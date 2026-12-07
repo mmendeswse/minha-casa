@@ -148,5 +148,23 @@ assert.strictEqual(lerBR(C.moedaDigitando("6000000,5")), 6000000.5);
   assert.strictEqual(C.jurosAbusivos({ valor: 5000, parcelas: 12, parcela: pmt(5000, 0.02, 12), informada: 0.02 }).escondido, null);
   assert.strictEqual(C.jurosAbusivos({ valor: 0, parcelas: 12, parcela: 100 }), null);
   assert.strictEqual(C.jurosAbusivos({ valor: 1200, parcelas: 12, parcela: 100 }).mensal, 0, "sem juros");
+  // IOF e TAC financiados: a taxa dos juros é sobre o valor financiado; o CET, sobre o que foi liberado
+  const t = C.jurosAbusivos({ valor: 9500, iof: 300, tac: 200, parcelas: 24, parcela: pmt(10000, 0.03, 24), media: 0.03 });
+  assert.strictEqual(t.financiado, 10000); assert.ok(Math.abs(t.mensal - 0.03) < 1e-6); assert.ok(t.cetMensal > 0.034);
+  assert.strictEqual(t.classe, "vantajosa"); assert.ok(t.excesso < 1e-6);
+  // 1ª parcela no ato: é pagamento à vista
+  const pAnt = pmt(10000, 0.02, 12) / 1.02;
+  const v0 = C.jurosAbusivos({ valor: 10000, parcelas: 12, parcela: pAnt, primeiraNoAto: true, media: 0.02 });
+  assert.ok(Math.abs(v0.mensal - 0.02) < 1e-6); assert.ok(Math.abs(v0.parcelaMedia - pAnt) < 1e-6);
+}
+// mês de referência e média do mês
+assert.strictEqual(C.mesRef("3/2024"), "2024-03"); assert.strictEqual(C.mesRef("2024-11"), "2024-11"); assert.strictEqual(C.mesRef("13/2024"), null); assert.strictEqual(C.mesRef(""), null);
+{
+  const s = { inicio: "2024-01", anual: [50, null, 60, 70] };
+  assert.deepStrictEqual(C.mediaDoMes(s, "2024-03"), { anual: 60, mes: "2024-03", aproximado: false });
+  assert.deepStrictEqual(C.mediaDoMes(s, "2024-02"), { anual: 50, mes: "2024-01", aproximado: true });
+  assert.deepStrictEqual(C.mediaDoMes(s, "2025-06"), { anual: 70, mes: "2024-04", aproximado: true });
+  assert.deepStrictEqual(C.mediaDoMes(s), { anual: 70, mes: "2024-04", aproximado: false });
+  assert.strictEqual(C.mediaDoMes(s, "2023-12"), null);
 }
 console.log("Todas as contas conferem.");

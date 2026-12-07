@@ -17,6 +17,21 @@ const MODALIDADES = {
   "mercado-ipca": "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em IPCA"
 };
 
+// Taxas médias de juros (pessoa física, % ao ano) por modalidade, mês a mês desde 2011: as mesmas séries do SGS
+// que as calculadoras de juros abusivos das Defensorias usam. A calculadora do app compara o contrato com o mês da assinatura.
+export const SERIES_CREDITO = {
+  cheque: [20741, "Cheque especial"],
+  pessoal: [20742, "Crédito pessoal não consignado"],
+  consigPrivado: [20744, "Consignado para trabalhadores do setor privado"],
+  consigPublico: [20745, "Consignado para trabalhadores do setor público"],
+  consigInss: [20746, "Consignado para aposentados e pensionistas do INSS"],
+  veiculo: [20749, "Aquisição de veículos"],
+  cartaoRotativo: [22022, "Cartão de crédito rotativo"],
+  cartaoParcelado: [22023, "Cartão de crédito parcelado"],
+  imob: [20772, "Financiamento imobiliário com taxas de mercado"]
+};
+const SGS_DESDE = (serie, desde) => `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados?formato=json&dataInicial=${desde}`;
+
 /* ---------- contas (sem rede: testadas em testes/indicadores.test.js) ---------- */
 // "01/10/2026" → "2026-10-01"
 export const dataISO = (d) => { const [dia, mes, ano] = String(d).split("/"); return `${ano}-${mes}-${dia}`; };
@@ -43,6 +58,15 @@ export function ultimo(linhas, { mensal = true } = {}) {
 export function selicHoje(linhas, hoje = new Date().toISOString().slice(0, 10)) {
   const l = (linhas || []).filter((x) => Number.isFinite(num(x.valor)) && dataISO(x.data) <= hoje);
   return ultimo(l.length ? l : linhas, { mensal: false });
+}
+// Série mensal do SGS → { inicio: "YYYY-MM", anual: [% ao ano por mês, sem buracos] } (mês sem dado vira null)
+export function historico(linhas) {
+  const l = (linhas || []).filter((x) => Number.isFinite(num(x.valor))).map((x) => [dataISO(x.data).slice(0, 7), r4(num(x.valor))]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  if (!l.length) throw new Error("série vazia");
+  const idx = (ym) => { const [a, m] = ym.split("-").map(Number); return a * 12 + m - 1; };
+  const i0 = idx(l[0][0]), anual = Array(idx(l[l.length - 1][0]) - i0 + 1).fill(null);
+  l.forEach(([ym, v]) => { anual[idx(ym) - i0] = v; });
+  return { inicio: l[0][0], anual };
 }
 const mensalParaAnual = (pctMes) => r4((Math.pow(1 + pctMes / 100, 12) - 1) * 100);
 // Siglas que ficam em maiúsculas (estados e nomes de banco)
@@ -119,7 +143,7 @@ async function olinda(modalidade) {
 export async function montar() {
   const falhas = [];
   const tentar = async (nome, fn) => { try { return await fn(); } catch (e) { falhas.push(`${nome}: ${e.message}`); return null; } };
-  const out = { versao: 1, fonte: "Banco Central do Brasil: SGS (séries 432, 7811, 13522, 7456, 20772, 25498) e taxas de juros por instituição financeira" };
+  const out = { versao: 1, fonte: "Banco Central do Brasil: SGS (séries 432, 7811, 13522, 7456, 20772, 25498 e médias por modalidade 20741-20749, 22022, 22023) e taxas de juros por instituição financeira" };
   out.selic = await tentar("Selic", async () => selicHoje(await pegar(SGS(432, 10))));
   out.trAnual = await tentar("TR", async () => acumulado12(await pegar(SGS(7811, 12))));
   out.ipca12m = await tentar("IPCA", async () => ultimo(await pegar(SGS(13522, 1))));
@@ -132,6 +156,11 @@ export async function montar() {
     if (b) out.bancos[k] = { modalidade: m, ...b };
   }
   out.mediaSfhTr = mediaSfhTr(out.bancos);
+  out.mediasCredito = {};
+  for (const [k, [serie, nome]] of Object.entries(SERIES_CREDITO)) {
+    const h = await tentar(`média ${nome}`, async () => historico(await pegar(SGS_DESDE(serie, "01/01/2011"))));
+    if (h) out.mediasCredito[k] = { serie, nome, ...h };
+  }
   return { out, falhas };
 }
 
@@ -143,12 +172,13 @@ async function principal() {
   falhas.forEach((f) => console.warn("⚠️", f));
   // O que falhou hoje fica com o valor anterior (o arquivo nunca perde um número que já tinha).
   for (const k of ["selic", "trAnual", "ipca12m", "incc12m", "mediaMercado", "mediaReguladas", "mediaSfhTr"]) if (!out[k] && antigo && antigo[k]) out[k] = antigo[k];
+  if (antigo && antigo.mediasCredito) for (const k of Object.keys(antigo.mediasCredito)) if (!out.mediasCredito[k]) out.mediasCredito[k] = antigo.mediasCredito[k];
   if (antigo && antigo.bancos) for (const k of Object.keys(antigo.bancos)) if (!out.bancos[k]) out.bancos[k] = antigo.bancos[k];
   const semData = (o) => { if (!o) return ""; const c = { ...o }; delete c.atualizadoEm; return JSON.stringify(c); };
   if (antigo && semData(antigo) === semData(out)) { console.log("Nada mudou."); return; }
   out.atualizadoEm = new Date().toISOString();
   await mkdir(dirname(arquivo), { recursive: true });
-  await writeFile(arquivo, JSON.stringify(out, null, 2) + "\n");
+  await writeFile(arquivo, JSON.stringify(out, null, 2).replace(/"anual": \[[^\]]*\]/g, (m) => m.replace(/\s+/g, "")) + "\n");
   console.log("Indicadores gravados:", JSON.stringify({ selic: out.selic, tr: out.trAnual, incc: out.incc12m, sfh: out.mediaSfhTr }));
   if (!out.selic && !out.trAnual && !out.incc12m) process.exitCode = 1;
 }

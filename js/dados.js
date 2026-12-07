@@ -61,6 +61,7 @@
     bcTaxas: ["Banco Central: taxas de juros médias por modalidade e por banco", "https://www.bcb.gov.br/estatisticas/reporttxjuros"],
     stjTema27: ["STJ, REsp 1.061.530 (Tema 27): revisão de juros só com abuso demonstrado", "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=27&cod_tema_final=27"],
     stjMedia: ["STJ (3ª Turma, 2023): juros acima da média, por si só, não são abusivos", "https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2023/24032023-Para-Terceira-Turma--contrato-de-mutuo-com-juros-acima-de-niveis-predefinidos--por-si-so--nao-e-abusivo.aspx"],
+    sumula565: ["STJ, Súmula 565: TAC e TEC só em contratos anteriores a 30/04/2008", "https://scon.stj.jus.br/SCON/sumstj/toc.jsp?sumula=565.num."],
     dpesp139: ["Defensoria Pública de SP, Tese 139: a taxa média do BC como parâmetro", "https://defensoria.sp.def.br/documents/20122/4965780/TS_139_CVL_11oENC_2021.pdf/1bf69e5e-d0b7-c9a2-1344-4db43e0aebcd?version=1.0&t=1700851646893null"],
     dpespCalc: ["Defensoria Pública de SP: calculadora de juros", "https://online.defensoria.sp.def.br/calculadora/"],
     dpersCalc: ["Defensoria Pública do RS: calculadora de juros abusivos", "https://calculadorajuros.defensoria.rs.def.br/"],
