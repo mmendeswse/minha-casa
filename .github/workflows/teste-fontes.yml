@@ -13,8 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q pandas python-calamine
+      - name: Estações
+        run: node scripts/estacoes-sp.mjs
+        continue-on-error: true
       - name: Preços
-        run: python3 scripts/precos-sp.py
+        run: python3 scripts/precos-sp.py dados/sp --forcar
       - name: Guardar no ramo de teste
         if: always()
         run: |

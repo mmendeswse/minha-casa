@@ -39,12 +39,12 @@ MIN_GRUPO = 3        # nenhum preço sai com menos de 3 compras
 MIN_PLANTA = 5       # endereços na planta: 5 compras ou mais
 
 
-def baixar(url, tentativas=6, limite=300):
+def baixar(url, tentativas=6, limite=300, dados=None):
     """Baixa identificando o app. A Prefeitura às vezes recusa o pedido (403) e aceita minutos depois."""
     erro = None
     for t in range(tentativas):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url, headers={"User-Agent": UA}, data=dados)
             with urllib.request.urlopen(req, timeout=limite) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001 - tenta de novo e, no fim, mostra o motivo
@@ -65,28 +65,35 @@ ABREV = {"DR": "Dr.", "DRA": "Dra.", "PROF": "Prof.", "PROFA": "Profa.", "ENG": 
          "COM": "Comendador", "NSRA": "Nossa Senhora", "ALM": "Almirante", "BRIG": "Brigadeiro", "CONS": "Conselheiro", "MIN": "Ministro", "MAJ": "Major", "TEN": "Tenente",
          "SGT": "Sargento", "D": "Dom", "JD": "Jardim", "VL": "Vila", "PRQ": "Parque", "PQ": "Parque", "RES": "Residencial", "CJ": "Conjunto", "CONJ": "Conjunto",
          "HAB": "Habitacional", "ERM": "Ermelino", "SR": "Sr.", "PRES": "Presidente", "DES": "Desembargador", "FCO": "Francisco", "MQ": "Marquês", "DQ": "Duque", "CDE": "Conde"}
+# A planilha vem sem acentos: devolve os das palavras mais comuns em nomes de rua e bairro.
+ACENTOS = {unicodedata.normalize("NFD", p).encode("ascii", "ignore").decode().upper(): p for p in """Água América André Antônio Arão Araújo Árvore Assunção Áurea Baía Barão Belém Bento Bragança Brasilândia Brás Butantã Cachoeirinha Câmara Cândido Capão Cecília César Chácara Cícero Cláudio Clélia Clóvis
+Conceição Constância Consolação Cotching Cristóvão Cupecê Curuçá Débora Desirée Édson Eugênia Eugênio Eurípedes Evaristo Família Fábio Fátima Félix Fernão Flávio França Francês Frei Gastão Getúlio Glória Gonçalo Gonçalves Graúna Grajaú
+Guaianás Guarapiranga Guiné Hélio Henrique Horácio Inácio Índio Índios Inês Itália Itapecerica Jaçanã Jaguaré Jandaíra Japão Jaraguá Jerônimo João Joaquim Jordão José Jordânia Júlia Júlio Júnior Jussara Lajeado Laís Leão Leôncio Leopoldo Lívia Lourenço Lúcia
+Lúcio Luís Luíza Lutécia Magalhães Maranhão Marquês Mário Márcia Marília Matarazzo Maurício Mauá Messias México Miguel Mílton Morumbi Nazaré Nova Nóbrega Núcleo Olímpia Olímpio Onófrio Oratório Órion Otávio Palácio Paraíba Paraíso Paraná Patrício Patrocínio Paulínia Petrônio Pérola Piauí Piqueri Pompéia
+República Regência Ribeirão Romão Rosário Rubião Sabará Santarém São Sapopemba Saúde Sebastião Sé Sérgio Serapião Seráphico Sílvia Sílvio Simão Sônia Sumaré Tarumã Tatuapé Tobias Tomás Toríbio Tremembé Tucuruvi Tupã Valentim Vênus Vicência Vitória Vítor Xavier Zélia Antártica Tietê Pássaros Líbero Badaró Itaúna Ibirapuera Taboão Itaquá Ipê Amazônia Ceará Goiás Pará Bahia Alegrete Uruguaiana Catarina Estações
+Baquirivú Conselheiro Ação Anália Aricanduva Estância Ferrão Imirim Jacuí Jaguari Limão Mandaqui Maracá Piraí Guaicurus Mofarrej Avaré Bragantina Alcântara Araçatuba Itajuíbe Tauá Teotônio Vilela Ermelino Assaí Taquaruçu Taquari Damião Cosme Galvão Geórgia Mourão Mutinga Trajano Vergílio Virgílio Venâncio Cambuí Cambuci Ígnez Guaporé Tibério Trípoli""".split()}
 MINUSC = {"DE", "DA", "DO", "DAS", "DOS", "E", "EM"}
 
 
-def titulo(t):
+def titulo(t, inicio=True):
     saida = []
     for k, p in enumerate(re.sub(r"\.(?=\w)", ". ", sem_acento(t)).replace(",", " ").split()):
         q = p.rstrip(".")
-        if k and q in MINUSC:
+        if (k or not inicio) and q in MINUSC:
             saida.append(q.lower())
         elif q in ABREV:
             saida.append(ABREV[q])
         elif re.fullmatch(r"[IVX]{1,5}", q):
             saida.append(q)
         else:
-            saida.append(q.capitalize())
+            saida.append(ACENTOS.get(q) or q.capitalize())
     return " ".join(saida)
 
 
 def rua(t):
     p = sem_acento(t).split(" ", 1)
     if len(p) == 2 and p[0] in TIPOS:
-        return f"{TIPOS[p[0]]} {titulo(p[1])}"
+        return f"{TIPOS[p[0]]} {titulo(p[1], inicio=False)}"
     return titulo(t)
 
 
@@ -153,7 +160,11 @@ def wfs(camada, filtro=None):
     q = {"service": "WFS", "version": "1.0.0", "request": "GetFeature", "outputFormat": "application/json", "srsName": "EPSG:4326", "typeName": "geoportal:" + camada}
     if filtro:
         q["CQL_FILTER"] = filtro
-    return json.loads(baixar(WFS + "?" + urllib.parse.urlencode(q), limite=120))["features"]
+    t = baixar(WFS, tentativas=3, limite=120, dados=urllib.parse.urlencode(q).encode()).decode("utf-8", "replace")
+    try:
+        return json.loads(t)["features"]
+    except ValueError as e:
+        raise RuntimeError("resposta inesperada: " + re.sub(r"\s+", " ", t)[:220]) from e
 
 
 def aneis(g):
@@ -183,8 +194,8 @@ def localizar(sqls, conhecidos):
     """SQL -> (lat, lon). Usa o que já foi achado antes; o resto vem do GeoSampa (lote e, se ele sumiu, a quadra)."""
     pos = {s: conhecidos[s] for s in sqls if s in conhecidos}
     faltam = [s for s in sqls if s not in pos]
-    for k in range(0, len(faltam), 35):
-        lote = faltam[k:k + 35]
+    for k in range(0, len(faltam), 20):
+        lote = faltam[k:k + 20]
         f = " OR ".join(f"(cd_setor_fiscal='{s[:3]}' AND cd_quadra_fiscal='{s[3:6]}' AND cd_lote='{s[6:10]}')" for s in lote)
         try:
             for ft in wfs("lote_cidadao", f):
@@ -197,8 +208,8 @@ def localizar(sqls, conhecidos):
             print("GeoSampa (lote):", e)
         time.sleep(0.5)
     faltam = [s for s in sqls if s not in pos]
-    for k in range(0, len(faltam), 35):
-        lote = faltam[k:k + 35]
+    for k in range(0, len(faltam), 20):
+        lote = faltam[k:k + 20]
         f = " OR ".join(sorted({f"(cd_setor_fiscal='{s[:3]}' AND cd_quadra_fiscal='{s[3:6]}')" for s in lote}))
         try:
             for ft in wfs("quadra_fiscal", f):
@@ -247,7 +258,7 @@ def planta(d, ate, antigo):
             nomes.append(nome)
         por_distrito.setdefault(nome, []).append(g)
         num = "" if g["num"] in ("0", "99999") else g["num"]
-        itens.append([g["sql"], g["rua"], num, "" if g["bairro"].upper().startswith(("TORRE", "BLOCO", "SETOR")) else g["bairro"], nomes.index(nome) if nome else -1, g["cep"],
+        itens.append([g["sql"], g["rua"], num, bairro_ok(g["bairro"]), nomes.index(nome) if nome else -1, g["cep"],
                       round(lat, 5) if lat is not None else None, round(lon, 5) if lon is not None else None, g["n12"], g["n"], g["v"], g["q"][0], g["q"][1], g["pf"], g["pri"], g["ult"]])
     print("Sem posição no mapa:", sum(1 for i in itens if i[6] is None))
     u = m[m["mes"] >= de12]
@@ -269,6 +280,10 @@ def planta(d, ate, antigo):
     cidade = {"n": int(len(u)), "v": int(round(u["valor"].median(), -2)), "q": faixa(u["valor"]), "pf": round(float(u["pf"].median()), 3), "enderecos": len(itens)}
     return {"versao": 1, "de": de12, "ate": ate, "desde": m["mes"].min(), "cidade": cidade, "nomes": nomes, "distritos": dist,
             "cols": ["sql", "rua", "num", "bairro", "distrito", "cep", "lat", "lon", "n12", "n", "mediana", "q1", "q3", "financiado", "primeira", "ultima"], "itens": itens}
+
+
+def bairro_ok(b):
+    return "" if not b or re.search(r"\d", b) or re.match(r"(?i)(torre|bloco|setor|de |da |do |s/|lote|gleba|quadra|apto|ap )", b) or len(b) < 3 else b
 
 
 def titulo_distrito(n):

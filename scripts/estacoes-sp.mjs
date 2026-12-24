@@ -17,7 +17,9 @@ export const LINHAS = {
   7: ["Rubi", "#A8034F", "trem"], 8: ["Diamante", "#808080", "trem"], 9: ["Esmeralda", "#00A88E", "trem"], 10: ["Turquesa", "#00A5B5", "trem"],
   11: ["Coral", "#F2664A", "trem"], 12: ["Safira", "#1C146B", "trem"], 13: ["Jade", "#2CA05A", "trem"]
 };
-// Obras em andamento: o mapa marca a estação, mas nem sempre a linha.
+// Estações abertas em que o mapa não liga a linha de trem.
+const FALTAM = { "tamanduatei": ["10"], "juventus mooca": ["10"] };
+// Obras em andamento: o mapa marca a estação, mas nem sempre a linha. As que faltam vêm do GeoSampa (Prefeitura de São Paulo).
 const EM_OBRA = {
   6: ["brasilandia", "vila cardoso", "itaberaba", "puc cardoso de almeida", "faap pacaembu", "higienopolis mackenzie", "14 bis", "bela vista", "sao joaquim"],
   2: ["orfanato", "santa clara", "analia franco", "vila formosa", "santa isabel", "guilherme giorgi", "nova manchester", "aricanduva", "penha"],
@@ -30,6 +32,7 @@ export function nomeLimpo(t) {
   return String(t || "").split(";").pop().replace(/^(futura )?esta[cç][aã]o( de metr[oô])?( da| do)?\s+/i, "").replace(/\s*\((linha|expresso).*?\)/i, "").replace(/\s*-\s*Linha \d+$/i, "")
     .replace(PATROCINIO, "").replace(PATROCINIO, "").replace(/^Santo André-/, "").replace(/\s+/g, " ").trim();
 }
+const titulo = (t) => String(t).toLowerCase().replace(/(^|[\s-])\p{L}/gu, (x) => x.toUpperCase()).replace(/\b(De|Da|Do)\b/g, (x) => x.toLowerCase());
 export function metros(a, b) {
   const rad = Math.PI / 180, dLat = (b[0] - a[0]) * rad, dLon = (b[1] - a[1]) * rad;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) ** 2;
@@ -70,6 +73,7 @@ export function montar(estacoes, rotas, paradas) {
       if (melhor) melhor.linhas.add(ref);
     }
   }
+  for (const e of l) if (!e.obra && FALTAM[e.k]) FALTAM[e.k].forEach((x) => e.linhas.add(x));
   for (const [ref, nomes] of Object.entries(EM_OBRA)) for (const e of l) if (e.obra && nomes.includes(e.k)) e.linhas.add(ref);
   // junta plataformas e entradas da mesma estação
   const juntas = [];
@@ -87,6 +91,18 @@ export function montar(estacoes, rotas, paradas) {
 async function principal() {
   const est = await overpass(`[out:json][timeout:150][bbox:${CAIXA}];(nwr["railway"="station"]["station"!="funicular"];nwr["station"~"^(subway|monorail)$"];nwr["construction:railway"="station"];);out tags center;`);
   const rel = await overpass(`[out:json][timeout:150][bbox:${CAIXA}];rel["type"="route"]["route"~"^(subway|monorail|train)$"]["ref"~"^[0-9]+$"];out body;node(r);out skel;`);
+  // Linha 2-Verde até a Penha, 6-Laranja e 15-Prata: posições oficiais das estações projetadas.
+  try {
+    const q = new URLSearchParams({ service: "WFS", version: "1.0.0", request: "GetFeature", outputFormat: "application/json", srsName: "EPSG:4326", typeName: "geoportal:estacao_metro_projetada" });
+    const j = await (await fetch("http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?" + q, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(90000) })).json();
+    const COR = { VERDE: "2", LARANJA: "6", PRATA: "15" };
+    for (const f of j.features) {
+      const ref = COR[f.properties.nm_linha_metro_trem], n = f.properties.nm_estacao_metro_trem, c = f.geometry && f.geometry.coordinates;
+      if (!ref || !c || !EM_OBRA[ref].includes(chave(nomeLimpo(titulo(n))))) continue;
+      const p = Array.isArray(c[0]) ? c[0] : c;
+      est.push({ type: "node", lat: p[1], lon: p[0], tags: { name: titulo(n), "construction:railway": "station" } });
+    }
+  } catch (e) { console.log("GeoSampa:", e.message); }
   const paradas = new Map(rel.filter((e) => e.type === "node").map((n) => [n.id, [n.lat, n.lon]]));
   const lista = montar(est, rel.filter((e) => e.type === "relation"), paradas);
   const abertas = lista.filter((e) => !e[4]).length;
