@@ -8,22 +8,66 @@ permissions:
 jobs:
   fontes:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Banco Central (SGS)
+      - name: Estacoes (OpenStreetMap)
         run: |
-          for s in 432 226 7811 7812 13522 433 192 7456 7457 20772 25497 25498 1178; do
-            echo "== SGS $s"; curl -sS -m 60 -w "\nHTTP %{http_code}\n" -H "Accept: application/json" "https://api.bcb.gov.br/dados/serie/bcdata.sgs.$s/dados/ultimos/3?formato=json" | head -c 700; echo
+          cat > q.txt <<'Q'
+          [out:json][timeout:180][bbox:-24.05,-47.25,-23.15,-45.95];
+          (
+            node["railway"="station"];
+            node["station"~"subway|monorail|light_rail"];
+            node["railway"="construction"]["construction"~"station|subway"];
+            node["construction:railway"="station"];
+            node["proposed:railway"="station"];
+            node["railway"="proposed"]["proposed"="station"];
+          );
+          out tags center;
+          Q
+          for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://overpass.kumi.systems/api/interpreter; do
+            code=$(curl -sS -m 240 -A "minha-casa-app/1.0 (github.com/mmendeswse/minha-casa)" -o est.json -w "%{http_code}" --data-urlencode "data@q.txt" "$u" || true); echo "$u -> $code $(wc -c < est.json)"
+            [ "$code" = "200" ] && break
           done
-          echo "== CORS"; curl -sS -m 60 -D - -o /dev/null -H "Origin: https://mmendeswse.github.io" "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json" | grep -i -E "^HTTP|access-control" || true
-      - name: Banco Central (Olinda, taxas por banco)
+          node -e 'const j=JSON.parse(require("fs").readFileSync("est.json"));console.log("total",j.elements.length);for(const e of j.elements)console.log([e.id,e.lat,e.lon,e.tags.name,e.tags.railway,e.tags.station,e.tags.network,e.tags.operator,e.tags.line,e.tags.construction,e.tags["construction:railway"],e.tags["proposed:railway"],e.tags.opening_date].join("|"))' | head -330
+      - name: Linhas (OpenStreetMap)
+        if: always()
         run: |
-          curl -sS -m 120 "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?\$format=json&\$top=3" | head -c 1500; echo
-          curl -sS -m 180 "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?\$format=json&\$select=Modalidade,Mes&\$top=100000" -o mensal.json; node -e 'const j=require("./mensal.json");const m={};for(const x of j.value){m[x.Modalidade]=(m[x.Modalidade]>x.Mes?m[x.Modalidade]:x.Mes)};console.log(m)'
-          curl -sS -m 180 "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo?\$format=json&\$select=Modalidade,InicioPeriodo&\$top=200000" -o diaria.json; node -e 'const j=require("./diaria.json");const m={};for(const x of j.value){m[x.Modalidade]=(m[x.Modalidade]>x.InicioPeriodo?m[x.Modalidade]:x.InicioPeriodo)};console.log(m)'
-          curl -sS -m 180 -G "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes" --data-urlencode "\$format=json" --data-urlencode "\$filter=startswith(Modalidade,'Financiamento imobili')" --data-urlencode "\$orderby=Mes desc" --data-urlencode "\$top=40" | head -c 6000; echo
-      - name: Caixa (lista de imóveis à venda)
-        run: |
-          for uf in SP DF; do
-            echo "== $uf"; curl -sS -m 120 -L -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36" -D headers.txt -o lista.csv "https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_$uf.csv" || true
-            head -5 headers.txt; ls -la lista.csv; file lista.csv; iconv -f latin1 -t utf-8 lista.csv | head -8 | cut -c1-400; wc -l lista.csv
+          cat > q2.txt <<'Q'
+          [out:json][timeout:180][bbox:-24.05,-47.25,-23.15,-45.95];
+          rel["type"="route"]["route"~"^(subway|train|monorail|light_rail)$"];
+          out body;
+          Q
+          for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter; do
+            code=$(curl -sS -m 240 -A "minha-casa-app/1.0 (github.com/mmendeswse/minha-casa)" -o lin.json -w "%{http_code}" --data-urlencode "data@q2.txt" "$u" || true); echo "$u -> $code $(wc -c < lin.json)"
+            [ "$code" = "200" ] && break
           done
+          node -e 'const j=JSON.parse(require("fs").readFileSync("lin.json"));for(const e of j.elements)console.log([e.id,e.tags.name,e.tags.ref,e.tags.route,e.tags.network,e.tags.operator,e.tags.colour,e.members.filter(m=>m.type==="node").length].join("|"))'
+      - name: ITBI pagas (Prefeitura de SP)
+        if: always()
+        run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
+          for u in "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501" "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/acesso_a_informacao/index.php?p=31501" "https://prefeitura.sp.gov.br/fazenda/w/acesso_a_informacao/31501"; do
+            curl -sSL -m 90 -A "$UA" -o p.html -w "%{http_code} %{url_effective} %{size_download}\n" "$u" || true
+            grep -oiE 'href="[^"]+\.(xlsx?|zip|csv|ods)[^"]*"' p.html | sort -u | head -40
+            grep -oiE '(guias|itbi)[^<]{0,80}202[4-7][^<]{0,40}' p.html | head -10
+          done
+      - name: FipeZap
+        if: always()
+        run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
+          for u in "https://downloads.fipe.org.br/indices/fipezap/fipezap-serieshistoricas.xlsx" "https://downloads.fipe.org.br/content/downloads/indices/fipezap/fipezap-serieshistoricas.xlsx"; do
+            curl -sSL -m 120 -A "$UA" -o fz.xlsx -w "%{http_code} %{url_effective} %{size_download} %{content_type}\n" "$u" || true
+            file fz.xlsx
+          done
+          pip install -q openpyxl 2>&1 | tail -1
+          python3 - <<'P'
+          import openpyxl
+          try:
+              wb=openpyxl.load_workbook("fz.xlsx",read_only=True,data_only=True)
+              print(wb.sheetnames[:60])
+              ws=wb["São Paulo"] if "São Paulo" in wb.sheetnames else wb[wb.sheetnames[2]]
+              rows=list(ws.iter_rows(values_only=True))
+              for r in rows[:6]: print(r)
+              for r in rows[-4:]: print(r)
+          except Exception as e: print("erro",e)
+          P
