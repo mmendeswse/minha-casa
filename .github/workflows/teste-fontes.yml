@@ -8,63 +8,46 @@ permissions:
 jobs:
   itbi:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
-      - name: Diagnostico do 403
+      - name: Baixar
         run: |
           UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
-          for u in "https://prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi/GUIAS%20DE%20ITBI%20PAGAS%20%2826112026%29.xlsx" "https://www.prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/XLSX/GUIAS-DE-ITBI-PAGAS-2023.xlsx"; do
-            curl -sSL -m 120 -A "$UA" -D h.txt -o r.bin -w "%{http_code} %{size_download} %{content_type} %{url_effective}\n" "$u" || true
-            cat h.txt | head -30; head -c 400 r.bin | strings | head -20
-          done
-          curl -sSL -m 60 -A "$UA" https://prefeitura.sp.gov.br/robots.txt | head -40
-  fipe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: FipeZap
-        run: |
-          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
-          for u in "https://downloads.fipe.org.br/indices/fipezap/fipezap-serieshistoricas.xlsx" "https://downloads.fipe.org.br/content/downloads/indices/fipezap/fipezap-serieshistoricas.xlsx"; do
-            curl -sSL -m 120 -A "$UA" -o fz.xlsx -w "%{http_code} %{size_download} %{content_type} %{url_effective}\n" "$u" || true
-            file fz.xlsx; if file fz.xlsx | grep -qi "excel\|zip"; then break; fi
-          done
+          B="https://prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi"
+          curl -sSL -m 300 -A "$UA" -o i26.xlsx -w "%{http_code} %{size_download}\n" "$B/GUIAS%20DE%20ITBI%20PAGAS%20%2826112026%29.xlsx"
+          curl -sSL -m 300 -A "$UA" -o i25.xlsx -w "%{http_code} %{size_download}\n" "$B/GUIAS%20DE%20ITBI%20PAGAS%20%2828012026%29%20XLS.xlsx"
           pip install -q pandas python-calamine 2>&1 | tail -1
-          python3 - <<'P'
-          import pandas as pd
-          try:
-              x=pd.ExcelFile("fz.xlsx",engine="calamine"); print(x.sheet_names)
-              s=[n for n in x.sheet_names if "Paulo" in n][0]
-              d=x.parse(s,header=None); print(d.shape); print(d.head(5).to_string()[:6000]); print(d.tail(3).to_string()[:4000])
-          except Exception as e: print("erro",repr(e))
-          P
-  estacoes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Estacoes e linhas
+      - name: Agregar
         run: |
-          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
-          ov() { # arquivo de consulta, saída
-            for t in 1 2 3 4; do for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter; do
-              code=$(curl -sS -m 200 -A "$UA" -o "$2" -w "%{http_code}" --data-urlencode "data@$1" "$u" || true); echo "$u -> $code $(wc -c < $2)"
-              if [ "$code" = "200" ] && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1]))' "$2" 2>/dev/null; then return 0; fi; sleep 15
-            done; done; return 1; }
-          cat > q.txt <<'Q'
-          [out:json][timeout:120][bbox:-23.85,-46.95,-23.33,-46.30];
-          (nwr["railway"="station"]["station"!="funicular"]; nwr["station"~"^(subway|monorail|light_rail)$"]; nwr["construction:railway"="station"]; nwr["proposed:railway"="station"];);
-          out tags center;
-          Q
-          ov q.txt est.json && node -e 'const j=JSON.parse(require("fs").readFileSync("est.json"));console.log("total",j.elements.length);for(const e of j.elements)if(e.type!=="node"){const c=e.center||e;console.log("W|"+[e.type,e.id,c.lat,c.lon,e.tags.name,e.tags.railway,e.tags.station,e.tags.network,e.tags.operator,e.tags.line,e.tags.construction,e.tags["construction:railway"],e.tags["proposed:railway"],e.tags.opening_date,e.tags.start_date].join("|"))}'
-          cat > q2.txt <<'Q'
-          [out:json][timeout:120][bbox:-23.85,-46.95,-23.33,-46.30];
-          rel["type"="route"]["route"="subway"];
-          out body;
-          Q
-          ov q2.txt sub.json && node -e 'const j=JSON.parse(require("fs").readFileSync("sub.json"));for(const e of j.elements)console.log("L|"+[e.id,e.tags.name,e.tags.ref,e.tags.route,e.tags.network,e.tags.operator,e.tags.colour,e.members.filter(m=>m.type==="node").map(m=>m.ref).join(",")].join("|"))' || true
-          cat > q3.txt <<'Q'
-          [out:json][timeout:120][bbox:-23.85,-46.95,-23.33,-46.30];
-          rel["type"="route"]["route"~"^(train|monorail|light_rail)$"];
-          out body;
-          Q
-          ov q3.txt tr.json && node -e 'const j=JSON.parse(require("fs").readFileSync("tr.json"));for(const e of j.elements)console.log("L|"+[e.id,e.tags.name,e.tags.ref,e.tags.route,e.tags.network,e.tags.operator,e.tags.colour,e.members.filter(m=>m.type==="node").map(m=>m.ref).join(",")].join("|"))' || true
+          cat > ag.py <<'P'
+          import pandas as pd, re, unicodedata
+          pd.set_option("display.width",250); pd.set_option("display.max_columns",40)
+          def norm(t): return re.sub(r'\s+',' ',unicodedata.normalize('NFD',str(t)).encode('ascii','ignore').decode().upper()).strip()
+          dfs=[]
+          for arq in ("i26.xlsx","i25.xlsx"):
+              f=pd.ExcelFile(arq,engine="calamine"); print(arq,f.sheet_names)
+              for s in f.sheet_names:
+                  if not re.match(r'^(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)',norm(s)): continue
+                  d=f.parse(s,header=0); d.columns=[norm(c) for c in d.columns]; d["_m"]=norm(s); dfs.append(d)
+          d=pd.concat(dfs,ignore_index=True); print("linhas",len(d)); print(list(d.columns))
+          print(d.head(3).T.to_string()[:3500])
+          for c in d.columns:
+              if any(k in c for k in ("NATUREZA","TIPO DE FINANCIAMENTO","DESCRICAO DO USO","DESCRICAO DO PADRAO","SITUACAO")): print("==",c); print(d[c].astype(str).value_counts().head(24).to_string())
+          print(d["_m"].value_counts().to_string())
+          col=lambda k:[c for c in d.columns if k in c][0]
+          V,F,A,B,CEP,U,T=col("VALOR DE TRANSACAO"),col("VALOR FINANCIADO"),col("AREA CONSTRUIDA"),col("BAIRRO"),col("CEP"),col("DESCRICAO DO USO"),col("TIPO DE FINANCIAMENTO")
+          N=col("NATUREZA"); P=[c for c in d.columns if c.startswith("PROPORCAO")][0]
+          x=d[d[N].astype(str).str.contains("Compra e venda",case=False)&(pd.to_numeric(d[P],errors="coerce")==100)].copy()
+          for c in (V,F,A): x[c]=pd.to_numeric(x[c],errors="coerce")
+          print("compra e venda 100%",len(x))
+          m=x[x[T].astype(str).str.contains("Minha Casa",case=False)]
+          print("MCMV",len(m)); print(m[[V,F,A]].describe(percentiles=[.05,.1,.25,.5,.75,.9,.95]).to_string())
+          print(m[U].astype(str).value_counts().head(12).to_string())
+          print((m[F]/m[V]).describe(percentiles=[.1,.25,.5,.75,.9]).to_string())
+          m=m.assign(b=m[B].map(norm)); g=m.groupby("b")[V].agg(["count","median"]).sort_values("count",ascending=False); print(len(g)); print(g.head(70).to_string())
+          m=m.assign(c=m[CEP].astype(str).str.replace(r"\D","",regex=True).str.zfill(8)); print(m["c"].str[:5].value_counts().describe().to_string()); print(m["c"].head(5).tolist())
+          ap=x[x[U].astype(str).str.contains("APARTAMENTO",case=False)].copy(); print("aptos",len(ap)); ap["m2"]=ap[V]/ap[A]; print(ap[[V,A,"m2"]].describe(percentiles=[.05,.25,.5,.75,.95]).to_string())
+          ap["c5"]=ap[CEP].astype(str).str.replace(r"\D","",regex=True).str.zfill(8).str[:5]; vc=ap["c5"].value_counts(); print("cep5",len(vc),(vc>=8).sum(),(vc>=15).sum(),(vc>=30).sum())
+          ap["c3"]=ap["c5"].str[:3]; print(ap.groupby("c3")["m2"].agg(["count","median"]).to_string())
+          P
+          python3 ag.py
