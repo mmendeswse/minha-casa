@@ -36,27 +36,30 @@ jobs:
               q=pd.read_excel(e,sheet_name=s,header=None); print("##",s); print("\n".join(" | ".join(str(v) for v in r if str(v)!="nan")[:400] for r in q.values.tolist() if any(str(v)!="nan" for v in r))[:7000])
           col=lambda k:[c for c in d.columns if k in c][0]
           V,F,A,B,CEP,U,T=col("VALOR DE TRANSACAO"),col("VALOR FINANCIADO"),col("AREA CONSTRUIDA"),col("BAIRRO"),col("CEP"),col("DESCRICAO DO USO"),col("TIPO DE FINANCIAMENTO")
-          N=col("NATUREZA"); P=[c for c in d.columns if c.startswith("PROPORCAO")][0]; S=col("SQL"); L=col("NOME DO LOGRADOURO"); NU="NUMERO"; DT=col("DATA DE TRANSACAO")
+          N=col("NATUREZA"); P=[c for c in d.columns if c.startswith("PROPORCAO")][0]; S=col("SQL"); L=col("NOME DO LOGRADOURO"); NU="NUMERO"; DT=col("DATA DE TRANSACAO"); R=col("REFERENCIA"); 
           for c in (V,F,A,P): d[c]=pd.to_numeric(d[c],errors="coerce")
           d["cep"]=pd.to_numeric(d[CEP],errors="coerce").fillna(0).astype(int).astype(str).str.zfill(8)
+          for c in (L,NU,B,"REFERENCIA","COMPLEMENTO",S): d[c]=d[c].fillna("").astype(str).str.strip()
+          def moda(s):
+              s=s[s!=""]; return s.mode().iat[0] if len(s) else ""
           x=d[d[N].astype(str).str.match(r"^1\.")].copy()
-          m=x[x[T].astype(str).str.contains("Minha Casa",case=False)].copy(); print("MCMV",len(m))
-          print(m[P].describe(percentiles=[.01,.05,.1,.25,.5,.75,.9,.95]).to_string()); print(m[U].astype(str).value_counts().head(8).to_string())
-          print(m[[V,F]].describe(percentiles=[.01,.05,.1,.25,.5,.75,.9,.95,.99]).to_string()); m["pf"]=m[F]/m[V]; print(m["pf"].describe(percentiles=[.05,.1,.25,.5,.75,.9]).to_string())
-          g=m.groupby(S).agg(n=(V,"size"),v=(V,"median"),q1=(V,lambda s:s.quantile(.25)),q3=(V,lambda s:s.quantile(.75)),pf=("pf","median"),l=(L,lambda s:s.mode().iat[0] if len(s.mode()) else ""),nu=(NU,lambda s:s.mode().iat[0] if len(s.mode()) else ""),b=(B,lambda s:s.astype(str).mode().iat[0]),r=(col("REFERENCIA"),lambda s:s.astype(str).mode().iat[0]),cep=("cep",lambda s:s.mode().iat[0]),ult=(DT,"max")).sort_values("n",ascending=False)
-          print("SQLs",len(g),"n>=5",(g.n>=5).sum(),"n>=10",(g.n>=10).sum(),"vendas em n>=5",g[g.n>=5].n.sum()); print(g.head(45).to_string())
-          print(m[m["pf"].between(0,1)].groupby("_m")[V].agg(["count","median"]).to_string())
-          ap=x[(x[U].astype(str).str.startswith("APARTAMENTO EM COND"))&(x[P]>=99.9)&(x[V]>40000)&(x[A]>15)].copy(); ap["m2"]=ap[V]/ap[A]; ap["c5"]=ap.cep.str[:5]; ap["c3"]=ap.cep.str[:3]
+          m=x[x[T].astype(str).str.contains("Minha Casa",case=False)&(x[P]<50)&(x[V]>80000)&(x[V]<700000)].copy(); m["pf"]=m[F]/m[V]; print("MCMV planta",len(m))
+          g=m.groupby(S).agg(n=(V,"size"),v=(V,"median"),mn=(V,"min"),mx=(V,"max"),pf=("pf","median"),l=(L,moda),nu=(NU,moda),b=(B,moda),r=("REFERENCIA",moda),co=("COMPLEMENTO",moda),cep=("cep",moda)).sort_values("n",ascending=False)
+          print("SQLs",len(g),"n>=5",(g.n>=5).sum(),"n>=10",(g.n>=10).sum(),"vendas em n>=5",g[g.n>=5].n.sum()); print(g.head(40).to_string()); print(g.iloc[200:215].to_string())
+          print("faixa de preco", pd.cut(m[V],[0,210000,240000,264000,275000,300000,350000,400000,500000,700000]).value_counts().sort_index().to_string())
+          ap=x[(x[U].astype(str).str.startswith("APARTAMENTO EM COND"))&(x[P]>=99.9)&(x[V]>60000)&(x[A]>15)].copy(); ap["m2"]=ap[V]/ap[A]; ap["c5"]=ap.cep.str[:5]; ap["c3"]=ap.cep.str[:3]
           print("aptos",len(ap)); vc=ap.c5.value_counts(); print("cep5",len(vc),(vc>=8).sum(),(vc>=15).sum(),(vc>=30).sum())
-          print(ap.groupby("c3")["m2"].agg(["count","median"]).T.to_string()[:3000])
-          pr=ap.groupby([L,NU,"cep"]).agg(n=(V,"size"),v=(V,"median"),m2=("m2","median")).reset_index(); print("predios",len(pr),"n>=3",(pr.n>=3).sum(),"n>=5",(pr.n>=5).sum())
-          print("sem cep",(ap.cep=="00000000").sum(),"cep generico",ap.cep.value_counts().head(8).to_string())
+          print(ap.groupby("c3")["m2"].agg(["count","median"]).T.to_string()[:2500])
+          pr=ap.groupby([L,NU,"cep"]).agg(n=(V,"size"),v=(V,"median"),m2=("m2","median"),a=(A,"median")).reset_index(); print("predios",len(pr),"n>=3",(pr.n>=3).sum(),"n>=5",(pr.n>=5).sum()); print(pr[pr.n>=3].sample(12,random_state=1).to_string())
+          print("sem cep",(ap.cep=="00000000").sum())
           P
           python3 ag.py
       - name: GeoSampa
         if: always()
         run: |
-          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
-          curl -sS -m 90 -A "$UA" "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?service=WFS&version=1.1.0&request=GetCapabilities" -o cap.xml -w "%{http_code} %{size_download}\n" || true
-          grep -oE '<(wfs:)?Name>[^<]+' cap.xml | sed 's/<[^>]*>//' | grep -iE "lote|distrit|cadastr|quadra|metro|estac|bairro" | head -40
-          curl -sS -m 90 -A "$UA" -G "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs" --data-urlencode "service=WFS" --data-urlencode "version=1.0.0" --data-urlencode "request=GetFeature" --data-urlencode "typeName=geoportal:lote_cidadao" --data-urlencode "maxFeatures=1" --data-urlencode "outputFormat=application/json" -w "\n%{http_code}\n" | head -c 1500 || true
+          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"; W="http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
+          q() { curl -sS -m 90 -A "$UA" -G "$W" --data-urlencode "service=WFS" --data-urlencode "version=1.0.0" --data-urlencode "request=GetFeature" --data-urlencode "outputFormat=application/json" --data-urlencode "srsName=EPSG:4326" "$@"; }
+          q --data-urlencode "typeName=geoportal:lote_cidadao" --data-urlencode "maxFeatures=2" | node -e 'const j=JSON.parse(require("fs").readFileSync(0));for(const f of j.features)console.log(JSON.stringify(f.properties),JSON.stringify(f.geometry).slice(0,200))'
+          q --data-urlencode "typeName=geoportal:distrito_municipal" | node -e 'const t=require("fs").readFileSync(0);const j=JSON.parse(t);console.log(t.length,j.features.length,JSON.stringify(j.features[0].properties),j.features.slice(0,5).map(f=>f.geometry.type+JSON.stringify(f.geometry.coordinates).length))'
+          q --data-urlencode "typeName=geoportal:lote_cidadao" --data-urlencode "CQL_FILTER=cd_setor_fiscal='123' AND cd_quadra_fiscal='183'" --data-urlencode "maxFeatures=3" | head -c 900; echo
+          q --data-urlencode "typeName=geoportal:estacao_metro_projetada" | node -e 'const j=JSON.parse(require("fs").readFileSync(0));console.log(j.features.length);for(const f of j.features.slice(0,60))console.log(JSON.stringify(f.properties))' | head -40
