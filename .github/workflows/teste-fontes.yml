@@ -1,4 +1,4 @@
-# Temporário: diagnóstico da página-índice.
+# Temporário: gera os dados de São Paulo e guarda neste ramo de teste.
 name: Teste de fontes
 on:
   push:
@@ -7,26 +7,17 @@ on:
 permissions:
   contents: write
 jobs:
-  diag:
+  gerar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
-      - name: Variantes honestas
+      - uses: actions/checkout@v4
+      - run: pip install -q pandas python-calamine
+      - name: Preços
+        run: python3 scripts/precos-sp.py
+      - name: Guardar no ramo de teste
+        if: always()
         run: |
-          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
-          t() { echo "== $1"; shift; curl -sSL -m 60 -o r.html -w "%{http_code} %{size_download} %{url_effective}\n" "$@" || true; grep -oE 'GUIAS[^"]{0,60}2026%29\.xlsx' r.html | sort -u | head -3; head -c 200 r.html | tr '\n' ' '; echo; }
-          t "ua do app" -A "$UA" "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501"
-          t "ua do app + accept" -A "$UA" -H "Accept: text/html,application/xhtml+xml" -H "Accept-Language: pt-BR,pt;q=0.9" "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501"
-          t "curl puro" "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501"
-          t "outra rota" -A "$UA" "https://prefeitura.sp.gov.br/fazenda/w/acesso_a_informacao/31501"
-          t "capital" -A "$UA" "https://capital.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501"
-          t "drive pasta" -A "$UA" "https://drive.prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi/"
-          python3 - <<'P'
-          import urllib.request
-          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
-          for u in ("https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501","https://prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi/GUIAS%20DE%20ITBI%20PAGAS%20%2826112026%29.xlsx","https://drive.prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi/GUIAS%20DE%20ITBI%20PAGAS%20%2826112026%29.xlsx"):
-              for h in ({"User-Agent":UA},{"User-Agent":UA,"Accept":"*/*"},{"User-Agent":UA,"Accept":"*/*","Accept-Encoding":"gzip"}):
-                  try:
-                      r=urllib.request.urlopen(urllib.request.Request(u,headers=h),timeout=60); print(r.status,len(r.read(2000)),u[-40:],list(h))
-                  except Exception as e: print(repr(e)[:90],u[-40:],list(h))
-          P
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados && git commit -q -m "Dados de teste" && git push -q origin HEAD:claude/teste-fontes; du -sh dados/sp dados/sp/precos; ls dados/sp/precos | wc -l; ls -la dados/sp

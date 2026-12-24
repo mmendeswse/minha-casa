@@ -39,7 +39,8 @@ MIN_GRUPO = 3        # nenhum preço sai com menos de 3 compras
 MIN_PLANTA = 5       # endereços na planta: 5 compras ou mais
 
 
-def baixar(url, tentativas=4, limite=300):
+def baixar(url, tentativas=6, limite=300):
+    """Baixa identificando o app. A Prefeitura às vezes recusa o pedido (403) e aceita minutos depois."""
     erro = None
     for t in range(tentativas):
         try:
@@ -48,7 +49,7 @@ def baixar(url, tentativas=4, limite=300):
                 return r.read()
         except Exception as e:  # noqa: BLE001 - tenta de novo e, no fim, mostra o motivo
             erro = e
-            time.sleep(5 * (t + 1))
+            time.sleep(15 * (t + 1))
     raise RuntimeError(f"não consegui baixar {url}: {erro}")
 
 
