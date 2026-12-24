@@ -8,42 +8,63 @@ permissions:
 jobs:
   itbi:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      - name: Baixar
+      - name: Diagnostico do 403
         run: |
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
-          B="https://prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi"
-          curl -sSL -m 300 -A "$UA" -o i26.xlsx -w "%{http_code} %{size_download} %{content_type}\n" "$B/GUIAS%20DE%20ITBI%20PAGAS%20%2826112026%29.xlsx"
-          curl -sSL -m 300 -A "$UA" -o i25.xlsx -w "%{http_code} %{size_download} %{content_type}\n" "$B/GUIAS%20DE%20ITBI%20PAGAS%20%2828012026%29%20XLS.xlsx"
+          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
+          for u in "https://prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi/GUIAS%20DE%20ITBI%20PAGAS%20%2826112026%29.xlsx" "https://www.prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/XLSX/GUIAS-DE-ITBI-PAGAS-2023.xlsx"; do
+            curl -sSL -m 120 -A "$UA" -D h.txt -o r.bin -w "%{http_code} %{size_download} %{content_type} %{url_effective}\n" "$u" || true
+            cat h.txt | head -30; head -c 400 r.bin | strings | head -20
+          done
+          curl -sSL -m 60 -A "$UA" https://prefeitura.sp.gov.br/robots.txt | head -40
+  fipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: FipeZap
+        run: |
+          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
+          for u in "https://downloads.fipe.org.br/indices/fipezap/fipezap-serieshistoricas.xlsx" "https://downloads.fipe.org.br/content/downloads/indices/fipezap/fipezap-serieshistoricas.xlsx"; do
+            curl -sSL -m 120 -A "$UA" -o fz.xlsx -w "%{http_code} %{size_download} %{content_type} %{url_effective}\n" "$u" || true
+            file fz.xlsx; if file fz.xlsx | grep -qi "excel\|zip"; then break; fi
+          done
           pip install -q pandas python-calamine 2>&1 | tail -1
-      - name: Explorar
-        run: |
           python3 - <<'P'
-          import pandas as pd, collections
-          x=pd.ExcelFile("i26.xlsx",engine="calamine"); print(x.sheet_names)
-          y=pd.ExcelFile("i25.xlsx",engine="calamine"); print(y.sheet_names)
-          for f,n in ((x,"26"),(y,"25")):
-              for s in f.sheet_names[:2]+f.sheet_names[-4:]:
-                  d=f.parse(s,header=0,nrows=3); print(n,s,d.shape); 
-          d=x.parse(x.sheet_names[0],header=0)
-          print(len(d)); print(list(d.columns)); print(d.head(3).T.to_string()[:4000])
+          import pandas as pd
+          try:
+              x=pd.ExcelFile("fz.xlsx",engine="calamine"); print(x.sheet_names)
+              s=[n for n in x.sheet_names if "Paulo" in n][0]
+              d=x.parse(s,header=None); print(d.shape); print(d.head(5).to_string()[:6000]); print(d.tail(3).to_string()[:4000])
+          except Exception as e: print("erro",repr(e))
           P
-      - name: Agregar
+  estacoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Estacoes e linhas
         run: |
-          cat > ag.py <<'P'
-          import pandas as pd, re, unicodedata, json
-          def norm(t): return re.sub(r'\s+',' ',unicodedata.normalize('NFD',str(t)).encode('ascii','ignore').decode().upper()).strip()
-          dfs=[]
-          for arq in ("i26.xlsx","i25.xlsx"):
-              f=pd.ExcelFile(arq,engine="calamine")
-              for s in f.sheet_names:
-                  if not re.match(r'^(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)',norm(s)): print("pula",s); continue
-                  d=f.parse(s,header=0); d.columns=[norm(c) for c in d.columns]; d["_m"]=norm(s); dfs.append(d)
-          d=pd.concat(dfs,ignore_index=True); print("linhas",len(d)); print(list(d.columns))
-          d.to_pickle("d.pkl")
-          for c in d.columns:
-              if any(k in c for k in ("NATUREZA","TIPO DE FINANCIAMENTO","DESCRICAO DO USO","DESCRICAO DO PADRAO","SITUACAO")): print("==",c); print(d[c].astype(str).value_counts().head(25).to_string())
-          print(d["_m"].value_counts().to_string())
-          P
-          python3 ag.py
+          UA="minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
+          ov() { # arquivo de consulta, saída
+            for t in 1 2 3 4; do for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter; do
+              code=$(curl -sS -m 200 -A "$UA" -o "$2" -w "%{http_code}" --data-urlencode "data@$1" "$u" || true); echo "$u -> $code $(wc -c < $2)"
+              if [ "$code" = "200" ] && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1]))' "$2" 2>/dev/null; then return 0; fi; sleep 15
+            done; done; return 1; }
+          cat > q.txt <<'Q'
+          [out:json][timeout:120][bbox:-23.85,-46.95,-23.33,-46.30];
+          (nwr["railway"="station"]["station"!="funicular"]; nwr["station"~"^(subway|monorail|light_rail)$"]; nwr["construction:railway"="station"]; nwr["proposed:railway"="station"];);
+          out tags center;
+          Q
+          ov q.txt est.json && node -e 'const j=JSON.parse(require("fs").readFileSync("est.json"));console.log("total",j.elements.length);for(const e of j.elements)if(e.type!=="node"){const c=e.center||e;console.log("W|"+[e.type,e.id,c.lat,c.lon,e.tags.name,e.tags.railway,e.tags.station,e.tags.network,e.tags.operator,e.tags.line,e.tags.construction,e.tags["construction:railway"],e.tags["proposed:railway"],e.tags.opening_date,e.tags.start_date].join("|"))}'
+          cat > q2.txt <<'Q'
+          [out:json][timeout:120][bbox:-23.85,-46.95,-23.33,-46.30];
+          rel["type"="route"]["route"="subway"];
+          out body;
+          Q
+          ov q2.txt sub.json && node -e 'const j=JSON.parse(require("fs").readFileSync("sub.json"));for(const e of j.elements)console.log("L|"+[e.id,e.tags.name,e.tags.ref,e.tags.route,e.tags.network,e.tags.operator,e.tags.colour,e.members.filter(m=>m.type==="node").map(m=>m.ref).join(",")].join("|"))' || true
+          cat > q3.txt <<'Q'
+          [out:json][timeout:120][bbox:-23.85,-46.95,-23.33,-46.30];
+          rel["type"="route"]["route"~"^(train|monorail|light_rail)$"];
+          out body;
+          Q
+          ov q3.txt tr.json && node -e 'const j=JSON.parse(require("fs").readFileSync("tr.json"));for(const e of j.elements)console.log("L|"+[e.id,e.tags.name,e.tags.ref,e.tags.route,e.tags.network,e.tags.operator,e.tags.colour,e.members.filter(m=>m.type==="node").map(m=>m.ref).join(",")].join("|"))' || true
