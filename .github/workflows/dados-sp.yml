@@ -1,0 +1,44 @@
+# Toda segunda-feira procura guias de ITBI novas da Prefeitura de São Paulo, o FipeZap do mês e mudanças nas estações,
+# refaz dados/sp e grava na main. Se a Prefeitura recusar o acesso ou os números não passarem no teste, nada muda:
+# o app segue com os dados que já tem.
+name: Preços de São Paulo
+
+on:
+  schedule:
+    - cron: "43 10 * * 1" # 7h43 em Brasília, às segundas
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dados-sp
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Estações de metrô e trem
+        continue-on-error: true
+        run: node scripts/estacoes-sp.mjs
+      - name: Preços pagos
+        run: |
+          pip install -q pandas python-calamine
+          python3 scripts/precos-sp.py
+      - name: Conferir os números
+        run: node testes/sp.test.js
+      - name: Gravar na main se mudou
+        run: |
+          git add dados/sp
+          if git diff --cached --quiet; then echo "Sem mudanças."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Preços de São Paulo atualizados"
+          git pull --rebase origin main
+          git push origin HEAD:main
