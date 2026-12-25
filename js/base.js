@@ -289,7 +289,7 @@
   const inteiro = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
   const reais = (v) => inteiro.format(Number.isFinite(v) ? Math.round(v) : 0).replace("-R$", "−R$");
   const curto = (v) => { const a = Math.abs(v), s = v < 0 ? "−" : ""; return a >= 1e6 ? `${s}R$ ${(a / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} mi` : a >= 10000 ? `${s}R$ ${Math.round(a / 1000)} mil` : a >= 1000 ? `${s}R$ ${(a / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : reais(v); };
-  const qtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`; // "1 anexo", "3 anexos"
+  const qtd = (n, um, varios) => `${typeof n === "number" ? n.toLocaleString("pt-BR") : n} ${n === 1 ? um : varios}`; // "1 anexo", "1.202 compras"
   const hojeISO = () => new Date().toLocaleDateString("sv");
   const dataBR = (iso, op) => { const d = new Date(String(iso).length === 10 ? iso + "T12:00:00" : iso); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", op || { day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, ""); };
   const diasAte = (iso) => Math.round((new Date(iso + "T12:00:00") - new Date(hojeISO() + "T12:00:00")) / 864e5);

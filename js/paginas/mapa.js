@@ -78,7 +78,7 @@
             <ul class="portais">${portais(rg, { tipo: M.tipo, quartos: M.quartos }).map(([n, d, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗<small>${esc(d)}</small></a></li>`).join("")}</ul>
             <p class="nota">Os portais não liberam os anúncios para outros apps. A busca abre no site deles, já filtrada; achou um bom? Guarde aqui.</p>
             <div class="botoes"><a class="btn primario" href="#receber">Colar um anúncio</a><button type="button" class="btn" id="guardar">Guardar neste ponto</button></div>`, { sub: `Raio de ${M.raio} km` })
-          + `<div class="espaco"></div>` + card("🏠 Seus imóveis aqui", (perto.length ? `<ul class="kv-lista" style="margin-top:0">${perto.map((im) => `<li><span><a href="#imoveis/${im.id}">${esc(im.nome)}</a><small class="dim" style="display:block">${[km([+M.lat, +M.lon], [+im.lat, +im.lon]).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " km", esc(im.endereco || "")].filter(Boolean).join(", ")}</small></span><b>${num(im.preco) ? brl0(num(im.preco)) : "—"}</b></li>`).join("")}</ul>`
+          + `<div id="aquiSp"></div><div class="espaco"></div>` + card("🏠 Seus imóveis aqui", (perto.length ? `<ul class="kv-lista" style="margin-top:0">${perto.map((im) => `<li><span><a href="#imoveis/${im.id}">${esc(im.nome)}</a><small class="dim" style="display:block">${[((d) => (d < 40 ? "No ponto marcado" : "A " + window.Geo.distanciaTxt(d)))(metros([+M.lat, +M.lon], [+im.lat, +im.lon])), esc(im.endereco || "")].filter(Boolean).join(", ")}</small></span><b>${num(im.preco) ? brl0(num(im.preco)) : "—"}</b></li>`).join("")}</ul>`
             : `<p style="margin-top:0" class="dim">Nenhum imóvel seu dentro de ${M.raio} km.</p>`)
             + (semCoord.length ? `<p class="nota">${semCoord.length === 1 ? "1 imóvel com endereço ainda não aparece" : semCoord.length + " imóveis com endereço ainda não aparecem"} no mapa.</p><div class="botoes"><button type="button" class="btn pequeno" id="localizar">Localizar no mapa</button></div>` : ""), { sub: "Pinos amarelos no mapa" });
 
@@ -87,6 +87,23 @@
         painel.querySelector("#guardar").onclick = () => guardarAnuncio(rg);
         const loc = painel.querySelector("#localizar");
         if (loc) loc.onclick = () => localizarMeus(loc);
+        precosDaqui(teto);
+      }
+
+      // Quanto se pagou na planta dentro do raio e a estação mais perto (só na cidade de São Paulo).
+      async function precosDaqui(teto) {
+        const el = painel.querySelector("#aquiSp"), p = [+M.lat, +M.lon]; if (!el || !window.SP) return;
+        try {
+          const [P, E, m] = await Promise.all([window.SP.planta(), window.SP.estacoes(), window.SP.metroPerto(p[0], p[1])]);
+          const longe = P.lista.filter((i) => i.lat !== null && i.n12 > 0).map((i) => [i, metros(p, [i.lat, i.lon])]);
+          if (!el.isConnected || !longe.some(([, d]) => d < 6000)) return; // fora da capital não há o que comparar
+          const l = longe.filter(([, d]) => d <= +M.raio * 1000).map(([i]) => i).sort((a, b) => b.n12 - a.n12), n = l.reduce((t, i) => t + i.n12, 0), v = l.map((i) => i.v), cabem = teto ? l.filter((i) => i.v <= teto).length : 0;
+          const est = m && m.aberta && m.aberta.m < 5000 ? `<p class="nota linha-metro">${m.aberta.e.linhas.slice(0, 3).map((x) => window.Paginas.precos.bola(x, E.linhas)).join("")}Estação mais perto: ${esc(m.aberta.e.nome)}, a ${window.Geo.distanciaTxt(m.aberta.m)}.</p>` : "";
+          el.innerHTML = `<div class="espaco"></div>` + card("🏗️ Na planta por aqui", (l.length
+            ? `<p class="frase" style="margin-top:0">Em 12 meses, ${window.UI.qtd(n, "compra", "compras")} pelo programa em ${window.UI.qtd(l.length, "endereço", "endereços")}, ${l.length > 1 && curto(Math.min(...v)) !== curto(Math.max(...v)) ? `de <b>${curto(Math.min(...v))}</b> a <b>${curto(Math.max(...v))}</b>` : `por cerca de <b>${curto(v[0])}</b>`}.${teto ? ` ${cabem ? `${cabem === l.length ? (l.length > 1 ? "Todos ficam" : "Fica") : cabem === 1 ? "Um fica" : cabem + " ficam"} dentro do que você alcança.` : "Nenhum fica dentro do que você alcança hoje."}` : ""}</p>
+              <ul class="kv-lista">${l.slice(0, 4).map((i) => `<li><span>${esc(i.endereco)}<small class="dim" style="display:block">${window.UI.qtd(i.n12, "compra", "compras")}</small></span><b>${reais(i.v)}</b></li>`).join("")}</ul>`
+            : `<p class="dim" style="margin-top:0">Nenhuma compra na planta pelo programa a até ${M.raio} km. Aumente o raio.</p>`) + est + `<p class="nota"><a href="#precos">Ver todos os preços pagos</a></p>`, { sub: "Compras registradas na prefeitura" });
+        } catch (e) { /* sem os dados, a tela segue sem este cartão */ }
       }
 
       // Guarda um imóvel já com a posição escolhida no mapa.
@@ -132,7 +149,7 @@
         await por("planta", async () => {
           const P = await window.SP.planta();
           return L.layerGroup(P.lista.filter((i) => i.lat !== null && i.n12 > 0).map((i) => L.circleMarker([i.lat, i.lon], { renderer: tela, radius: Math.min(9, 4 + Math.sqrt(i.n12) / 6), weight: 1, color: "#13213B", fillColor: max && i.v <= max ? "#F5B83D" : "#5B93EA", fillOpacity: 0.9 })
-            .bindPopup(() => { const d = document.createElement("div"); d.innerHTML = `<b>${esc(i.endereco)}</b><br>${esc(i.bairro || i.distrito)}<br><b>${reais(i.v)}</b> em ${i.n12} compras na planta em 12 meses<br>Metade de ${curto(i.q1)} a ${curto(i.q3)}<br><a href="#" data-g="1">Guardar em Meus imóveis</a>`; d.querySelector("[data-g]").onclick = (ev) => { ev.preventDefault(); mapa.closePopup(); window.Paginas.imoveis.formulario({ nome: `Apto ${i.rua.replace(/^\S+ /, "")}${i.num ? ", " + i.num : ""}`, situacao: "planta", vendedor: "pj", endereco: i.endereco, bairro: i.bairro || i.distrito, preco: window.Calc.moedaExibir(i.v, num), lat: i.lat, lon: i.lon }, (im) => { location.hash = "#imoveis/" + im.id; }); }; return d; })));
+            .bindPopup(() => { const d = document.createElement("div"); d.innerHTML = `<b>${esc(i.endereco)}</b><br>${esc(i.bairro || i.distrito)}<br><b>${reais(i.v)}</b> em ${window.UI.qtd(i.n12, "compra", "compras")} na planta em 12 meses<br>Metade de ${curto(i.q1)} a ${curto(i.q3)}<br><a href="#" data-g="1">Guardar em Meus imóveis</a>`; d.querySelector("[data-g]").onclick = (ev) => { ev.preventDefault(); mapa.closePopup(); window.Paginas.imoveis.formulario({ nome: `Apto ${i.rua.replace(/^\S+ /, "")}${i.num ? ", " + i.num : ""}`, situacao: "planta", vendedor: "pj", endereco: i.endereco, bairro: i.bairro || i.distrito, preco: window.Calc.moedaExibir(i.v, num), lat: i.lat, lon: i.lon }, (im) => { location.hash = "#imoveis/" + im.id; }); }; return d; })));
         });
         const leg = raiz.querySelector("#legMapa");
         if (leg) leg.innerHTML = M.ver_planta === false ? "" : `${max ? `<span><i style="background:#F5B83D;border-radius:50%"></i>Preço típico de até ${curto(max)}, o que você alcança</span><span><i style="background:#5B93EA;border-radius:50%"></i>Acima disso</span>` : '<span><i style="background:#5B93EA;border-radius:50%"></i>Quanto maior, mais compras em 12 meses</span>'}`;
@@ -152,7 +169,8 @@
         if (zoom) M.zoom = zoom;
         if (regiao) M.regiao = regiao;
         marcarAlvo();
-        if (mapa) mapa.setView([M.lat, M.lon], Math.max(mapa.getZoom(), zoom || 14));
+        if (mapa && circulo && zoom !== 12) mapa.fitBounds(circulo.getBounds(), { padding: [14, 14] }); // mostra o raio inteiro
+        else if (mapa) mapa.setView([M.lat, M.lon], zoom || 14);
         if (!regiao) {
           M.regiao = { rotulo: "Procurando o bairro…", bairro: "", cidade: "", uf: "" };
           desenharPainel();
@@ -172,10 +190,9 @@
         try {
           const l = await buscarEndereco(q);
           res.innerHTML = l.length ? l.map((r, i) => `<li><button type="button" data-i="${i}">${esc(r.display_name)}</button></li>`).join("") : `<li><button type="button" disabled>Nada encontrado. Tente com o nome da cidade.</button></li>`;
-          res.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => {
-            const r = l[+b.dataset.i]; res.hidden = true;
-            escolher(+r.lat, +r.lon, regiaoDe(r), r.addresstype === "city" || r.addresstype === "town" ? 12 : 15);
-          }));
+          const usar = (r) => { res.hidden = true; escolher(+r.lat, +r.lon, regiaoDe(r), r.addresstype === "city" || r.addresstype === "town" ? 12 : 15); };
+          res.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => usar(l[+b.dataset.i])));
+          if (l.length === 1) usar(l[0]); // só um resultado: vai direto
         } catch (er) { res.innerHTML = `<li><button type="button" disabled>${esc(er.message)}</button></li>`; }
       };
       raiz.querySelectorAll("[data-raio]").forEach((b) => (b.onclick = () => {
@@ -197,7 +214,8 @@
         if (mapa) { mapa.remove(); mapa = null; }
         el.innerHTML = "";
         const temAlvo = Number.isFinite(+M.lat), centro = temAlvo ? [+M.lat, +M.lon] : SAO_PAULO;
-        mapa = L.map(el, { zoomControl: true, scrollWheelZoom: true, tap: true }).setView(centro, temAlvo ? (M.zoom || 14) : 11);
+        mapa = L.map(el, { zoomControl: false, scrollWheelZoom: true, tap: true }).setView(centro, temAlvo ? (M.zoom || 14) : 11);
+        L.control.zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(mapa);
         mapa.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>', referrerPolicy: "strict-origin-when-cross-origin" }).addTo(mapa);
         mapa.on("click", (e) => escolher(e.latlng.lat, e.latlng.lng, null));

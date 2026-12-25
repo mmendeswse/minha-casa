@@ -35,7 +35,7 @@
         const filtrados = () => P.lista.filter((i) => (!F.dist || i.distrito === F.dist) && (!num(F.ate) || i.v <= num(F.ate)) && (!F.metro || (i.metro && i.metro.m <= +F.metro)) && (F.ordem !== "n12" || i.n12 > 0))
           .sort((a, b) => (F.ordem === "v" ? a.v - b.v : F.ordem === "metro" ? (a.metro ? a.metro.m : 1e9) - (b.metro ? b.metro.m : 1e9) : F.ordem === "ult" ? b.ult.localeCompare(a.ult) || b.n12 - a.n12 : b.n12 - a.n12));
         const item = (i) => `<div class="lugar"><div class="onde"><b>${esc(i.endereco)}</b><span>${esc([i.bairro, i.distrito].filter((x, k, l) => x && l.indexOf(x) === k).join(", "))}</span>${i.metro ? `<span class="linha-metro">${i.metro.e.linhas.slice(0, 3).map((l) => bola(l, E.linhas)).join("")}${G().distanciaTxt(i.metro.m)} de ${esc(i.metro.e.nome)}</span>` : ""}</div>
-            <div class="quanto"><b>${reais(i.v)}</b><small>${curto(i.q1)} a ${curto(i.q3)}</small><small>${i.n12 || i.n} compras${i.n12 ? " em 12 meses" : ""}</small></div>
+            <div class="quanto"><b>${reais(i.v)}</b><small>${curto(i.q1)} a ${curto(i.q3)}</small><small>${window.UI.qtd(i.n12 || i.n, "compra", "compras")}${i.n12 ? " em 12 meses" : ""}</small></div>
             <div class="botoes"><button type="button" class="btn pequeno" data-guardar="${i.id}">Guardar</button><a class="btn pequeno leve" href="${esc(buscaDe(i))}" target="_blank" rel="noopener noreferrer">Achar o prédio</a><a class="btn pequeno leve" href="${esc(mapaDe(i))}" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>`;
         const abaPlanta = () => {
           corpo.innerHTML = `<p class="frase" style="margin-bottom:14px">São ${P.cidade.enderecos} endereços onde alguém comprou na planta pelo Minha Casa, Minha Vida desde ${window.Plan.mesCurto(P.desde)}. Pode haver unidades à venda: confira com a construtora.</p>
@@ -56,7 +56,7 @@
           listar();
         };
         const guardar = (i) => window.Paginas.imoveis.formulario({ nome: `Apto ${i.rua.replace(/^(Rua|Avenida|Alameda|Travessa|Praça|Estrada|Largo) /, "")}${i.num ? ", " + i.num : ""}`, situacao: "planta", vendedor: "pj", endereco: i.endereco, bairro: i.bairro || i.distrito, cep: i.cep && i.cep !== "00000000" ? i.cep.replace(/(\d{5})(\d{3})/, "$1-$2") : "", preco: window.Calc.moedaExibir(i.v, num), lat: i.lat === null ? "" : i.lat, lon: i.lon === null ? "" : i.lon,
-          nota: `Preço típico de ${i.n12 || i.n} compras registradas no endereço. Confirme o preço, a área e a entrega com a construtora.` }, (im) => { location.hash = "#imoveis/" + im.id; });
+          nota: `Preço típico de ${(i.n12 || i.n).toLocaleString("pt-BR")} compras registradas no endereço. Confirme o preço, a área e a entrega com a construtora.` }, (im) => { location.hash = "#imoveis/" + im.id; });
 
         /* ---------- por bairro ---------- */
         const abaRegiao = () => {

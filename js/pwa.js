@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const { esc, aviso, card } = window.UI;
-  const VERSAO_APP = "23"; // a mesma do CACHE no sw.js
+  const VERSAO_APP = "24"; // a mesma do CACHE no sw.js
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const instalado = () => (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) || navigator.standalone === true;
   let pedido = null, registro = null;
