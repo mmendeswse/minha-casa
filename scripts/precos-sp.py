@@ -12,7 +12,8 @@ Gera:
 - dados/sp/resumo.json            números da cidade e do período.
 
 Só entram grupos com 3 compras ou mais. A planilha da Prefeitura não tem nomes nem documentos de pessoas.
-Uso: python3 scripts/precos-sp.py [pasta de saída]     (precisa de pandas e python-calamine)
+Uso: python3 scripts/precos-sp.py [pasta de saída] [--forcar] [--posicoes]     (precisa de pandas e python-calamine)
+--forcar refaz mesmo sem guia nova; --posicoes só completa o mapa e os distritos do que já foi baixado.
 """
 import datetime as dt
 import io
@@ -33,14 +34,14 @@ UA = "minha-casa-app/1.0 (+https://github.com/mmendeswse/minha-casa)"
 PAGINA = "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501"
 WFS = "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
 FIPEZAP = "https://downloads.fipe.org.br/indices/fipezap/fipezap-serieshistoricas.xlsx"
-SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "dados", "sp")
+SAIDA = next((a for a in sys.argv[1:] if not a.startswith("--")), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dados", "sp"))
 MESES = ("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
 MIN_GRUPO = 3        # nenhum preço sai com menos de 3 compras
 MIN_PLANTA = 5       # endereços na planta: 5 compras ou mais
 
 
-def baixar(url, tentativas=6, limite=300, dados=None):
-    """Baixa identificando o app. A Prefeitura às vezes recusa o pedido (403) e aceita minutos depois."""
+def baixar(url, tentativas=3, limite=300, dados=None):
+    """Baixa identificando o app. Se o site recusar, desiste e o app continua com os dados que já tem."""
     erro = None
     for t in range(tentativas):
         try:
@@ -236,50 +237,58 @@ def planta(d, ate, antigo):
     de12 = meses_atras(ate, 11)
     # um empreendimento pode ocupar mais de um lote no mesmo endereço
     m["chave"] = [f"{r}|{n}|{c}" if n not in ("", "0", "99999") else s for r, n, c, s in zip(m["rua"], m["num"], m["cep"], m["sql"])]
-    grupos = []
-    for chave, g in m.groupby("chave"):
+    conhecidos = {x[0]: x for x in antigo.get("itens", [])}
+    itens = []
+    for _, g in m.groupby("chave"):
         u = g[g["mes"] >= de12]
-        base = u if len(u) >= MIN_PLANTA else g
         if len(g) < MIN_PLANTA:
             continue
-        grupos.append({"sql": g["sql"].mode().iat[0], "rua": rua(moda(g["rua"])), "num": moda(g["num"]), "bairro": titulo(moda(g["bairro"])), "cep": moda(g["cep"]), "n12": int(len(u)), "n": int(len(g)),
-                       "v": int(round(base["valor"].median(), -2)), "q": faixa(base["valor"]), "pf": round(float(base["pf"].median()), 3) if base["pf"].notna().any() else None,
-                       "pri": g["mes"].min(), "ult": g["mes"].max()})
-    print(f"Na planta: {len(m)} compras, {len(grupos)} endereços")
-    conhecidos = {x[0]: (x[6], x[7]) for x in antigo.get("itens", []) if x[6] is not None}
-    pos = localizar([g["sql"] for g in grupos], conhecidos)
-    distritos = [(f["properties"]["nm_distrito_municipal"], f["geometry"]) for f in wfs("distrito_municipal")]
-    nomes, itens, por_distrito = [], [], {}
-    for g in sorted(grupos, key=lambda x: -x["n12"]):
-        lat, lon = pos.get(g["sql"], (None, None))
-        nome = next((n for n, geo in distritos if lat is not None and dentro(lat, lon, geo)), "")
-        nome = titulo_distrito(nome)
-        if nome and nome not in nomes:
-            nomes.append(nome)
-        por_distrito.setdefault(nome, []).append(g)
-        num = "" if g["num"] in ("0", "99999") else g["num"]
-        itens.append([g["sql"], g["rua"], num, bairro_ok(g["bairro"]), nomes.index(nome) if nome else -1, g["cep"],
-                      round(lat, 5) if lat is not None else None, round(lon, 5) if lon is not None else None, g["n12"], g["n"], g["v"], g["q"][0], g["q"][1], g["pf"], g["pri"], g["ult"]])
-    print("Sem posição no mapa:", sum(1 for i in itens if i[6] is None))
+        base = u if len(u) >= MIN_PLANTA else g
+        sql, num = moda(g["sql"]), moda(g["num"])
+        velho = conhecidos.get(sql)
+        itens.append([sql, rua(moda(g["rua"])), "" if num in ("0", "99999") else num, bairro_ok(titulo(moda(g["bairro"]))), -1, moda(g["cep"]),
+                      velho[6] if velho else None, velho[7] if velho else None, int(len(u)), int(len(g)), int(round(base["valor"].median(), -2)), *faixa(base["valor"]),
+                      round(float(base["pf"].median()), 3) if base["pf"].notna().any() else None, g["mes"].min(), g["mes"].max()])
+    itens.sort(key=lambda x: -x[8])
+    print(f"Na planta: {len(m)} compras, {len(itens)} endereços")
     u = m[m["mes"] >= de12]
-    pos_d = {g["sql"]: None for g in grupos}
-    for nome, l in por_distrito.items():
-        for g in l:
-            pos_d[g["sql"]] = nome
-    u = u.assign(dist=u["chave"].map({c: None for c in []}))
-    chave_dist = {}
-    for g in grupos:
-        chave_dist[(g["rua"], g["num"], g["cep"])] = pos_d[g["sql"]]
-    u["dist"] = [chave_dist.get((rua(r), n, c)) for r, n, c in zip(u["rua"], u["num"], u["cep"])]
-    dist = []
-    for nome in nomes:
-        v = u[u["dist"] == nome]
-        if len(v) >= MIN_PLANTA:
-            dist.append([nome, int(len(v)), int(round(v["valor"].median(), -2)), *faixa(v["valor"]), round(float(v["pf"].median()), 3) if v["pf"].notna().any() else None])
-    dist.sort(key=lambda x: -x[1])
     cidade = {"n": int(len(u)), "v": int(round(u["valor"].median(), -2)), "q": faixa(u["valor"]), "pf": round(float(u["pf"].median()), 3), "enderecos": len(itens)}
-    return {"versao": 1, "de": de12, "ate": ate, "desde": m["mes"].min(), "cidade": cidade, "nomes": nomes, "distritos": dist,
-            "cols": ["sql", "rua", "num", "bairro", "distrito", "cep", "lat", "lon", "n12", "n", "mediana", "q1", "q3", "financiado", "primeira", "ultima"], "itens": itens}
+    return posicionar({"versao": 1, "de": de12, "ate": ate, "desde": m["mes"].min(), "cidade": cidade, "nomes": [], "distritos": [],
+                       "cols": ["sql", "rua", "num", "bairro", "distrito", "cep", "lat", "lon", "n12", "n", "mediana", "q1", "q3", "financiado", "primeira", "ultima"], "itens": itens})
+
+
+def ponderada(pares):
+    """Mediana de [(valor, peso)]."""
+    pares = sorted((v, w) for v, w in pares if v is not None and w > 0)
+    meio, ac = sum(w for _, w in pares) / 2, 0
+    for v, w in pares:
+        ac += w
+        if ac >= meio:
+            return v
+    return None
+
+
+def posicionar(p):
+    """Põe cada endereço no mapa e no distrito. O preço típico do distrito é a mediana dos endereços, com peso pelo número de compras."""
+    itens = p["itens"]
+    pos = localizar([i[0] for i in itens if i[6] is None], {})
+    for i in itens:
+        if i[6] is None and i[0] in pos:
+            i[6], i[7] = round(pos[i[0]][0], 5), round(pos[i[0]][1], 5)
+    print("No mapa:", sum(1 for i in itens if i[6] is not None), "de", len(itens))
+    distritos = [(titulo_distrito(f["properties"]["nm_distrito_municipal"]), f["geometry"]) for f in wfs("distrito_municipal")]
+    for i in itens:
+        i[4] = next((n for n, g in distritos if i[6] is not None and dentro(i[6], i[7], g)), "")
+    p["nomes"] = sorted({i[4] for i in itens if i[4]})
+    p["distritos"] = []
+    for nome in p["nomes"]:
+        l = [i for i in itens if i[4] == nome and i[8] > 0]
+        if sum(i[8] for i in l) >= MIN_PLANTA:
+            p["distritos"].append([nome, sum(i[8] for i in l), *(ponderada([(i[c], i[8]) for i in l]) for c in (10, 11, 12, 13))])
+    p["distritos"].sort(key=lambda x: -x[1])
+    for i in itens:
+        i[4] = p["nomes"].index(i[4]) if i[4] else -1
+    return p
 
 
 def bairro_ok(b):
@@ -353,7 +362,16 @@ def gravar(c, o):
 
 def main():
     os.makedirs(SAIDA, exist_ok=True)
-    urls = links_itbi()
+    if "--posicoes" in sys.argv:  # só completa o mapa do que já foi baixado
+        p = posicionar(ler(os.path.join(SAIDA, "planta.json")))
+        gravar(os.path.join(SAIDA, "planta.json"), p)
+        print("Gravado:", len(p["distritos"]), "distritos")
+        return
+    try:
+        urls = links_itbi()
+    except RuntimeError as e:  # a Prefeitura recusou ou está fora do ar: fica valendo o que já existe
+        print("Sem guias novas desta vez:", e)
+        return
     anterior = ler(os.path.join(SAIDA, "resumo.json"))
     arquivo = urllib.parse.unquote(urls[0]).split("/")[-1]
     fz = fipezap()
