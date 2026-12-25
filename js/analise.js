@@ -33,7 +33,7 @@
   const add = (id, ic, titulo, quem, essencial, fn) => V.push({ id, ic, titulo, quem, essencial, fn });
 
   add("prazo", "📅", "Prazo de entrega", "construtora", 1, (t) => {
-    const re = /(prazo (de|para) (a )?entrega|data (prevista )?(de|para) (a )?(entrega|conclus[ãa]o)|conclus[ãa]o das obras|entrega das chaves)/i;
+    const re = /(prazo (de|para) (a )?(entrega|conclus[ãa]o)|data (prevista )?(de|para) (a )?(entrega|conclus[ãa]o)|previs[ãa]o de entrega|entrega (ocorrer[áa]|ser[áa]|se dar[áa]|est[áa] prevista)|entrega (da unidade|do im[óo]vel|do empreendimento)[^.]{0,60}(at[ée]|em) \d|(ser[áa] entregue|entregar[áa]? (a unidade|o im[óo]vel))[^.]{0,60}(at[ée]|em) |conclus[ãa]o das obras|entrega das chaves)/i;
     if (!re.test(t)) return { status: "ausente", resumo: "Não encontrei a data de entrega. Exija data certa por escrito (Lei 4.591/1964 e Lei 13.786/2018)." };
     const j = janela(t, re, 400).split(/\n|CL[ÁA]USULA|\.\s/i)[0]; // só a frase do prazo
     const data = (j.match(/\d{1,2}\/\d{1,2}\/\d{2,4}|(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de \d{4}|\d{1,3} ?\(?[a-z\s-]*\)? meses/i) || [])[0];
@@ -44,7 +44,8 @@
   add("tolerancia", "⏳", "Tolerância de atraso", "construtora", 1, (t) => {
     const re = /toler[âa]ncia|prorroga[çc][ãa]o (do prazo|de at[ée])/i;
     if (!re.test(t)) return { status: "aviso", resumo: "Não encontrei prazo de tolerância. Se existir, pode ser de no máximo 180 dias e precisa estar destacado." };
-    const d = (janela(t, re, 300).match(/(\d{2,3})\s*(?:\([^)]{0,40}\))?\s*dias/i) || [])[1];
+    const m = janela(t, re, 300).match(/(\d{2,3})\s*(?:\([^)]{0,40}\))?\s*dias(\s+[úu]teis)?/i) || [], d = m[1];
+    if (d && m[2] && +d > 120) return { status: "alerta", resumo: `Tolerância de ${d} dias úteis: a lei aceita no máximo 180 dias corridos (Lei 4.591/1964, art. 43-A), e isso passa.`, trecho: trecho(t, re) };
     if (d && +d > 180) return { status: "alerta", resumo: `Tolerância de ${d} dias: acima dos 180 dias permitidos (Lei 4.591/1964, art. 43-A).`, trecho: trecho(t, re) };
     return { status: "ok", resumo: d ? `Tolerância de ${d} dias (limite legal: 180).` : "Cláusula de tolerância encontrada: confirme que não passa de 180 dias.", trecho: trecho(t, re) };
   });
@@ -64,6 +65,12 @@
     const p = num(m[2]), afet = /patrim[ôo]nio de afeta[çc][ãa]o/i.test(t);
     if (p > 50 || (p > 25 && !afet)) return { status: "alerta", resumo: `Retenção de ${p}%: acima do limite de ${afet ? "50% (com patrimônio de afetação)" : "25% (sem patrimônio de afetação)"} da Lei 13.786/2018.`, trecho: trecho(t, re) };
     return { status: "ok", resumo: `Retenção de ${p}% (limite: ${afet ? "50% com" : "25% sem"} patrimônio de afetação), além da corretagem.`, trecho: trecho(t, re) };
+  });
+
+  add("quadroResumo", "🗂️", "Quadro-resumo", "construtora", 0, (t) => {
+    const re = /quadro[- ]?resumo/i;
+    return re.test(t) ? { status: "ok", resumo: "Quadro-resumo citado. Confira nele: preço total, corretagem, índices, prazo, multa do distrato e registro da incorporação.", trecho: trecho(t, re) }
+      : { status: "aviso", resumo: "Não encontrei o quadro-resumo. Na planta ele é obrigatório, no começo do contrato (Lei 4.591/1964, art. 35-A); se faltar algo e a construtora não corrigir em 30 dias, você pode rescindir por justa causa." };
   });
 
   add("devolucao", "💸", "Devolução de valores", "construtora", 0, (t) => {
@@ -193,7 +200,7 @@
       "Qual índice atualiza as parcelas e até quando. Pode aumentar bastante o valor.", "O índice e o período de cada um devem estar escritos e no quadro-resumo (Lei 4.591/1964, art. 35-A).", L.lei4591, "Qual índice vale antes e depois das chaves?"],
     ["mora", "⏱️", "Atraso nos seus pagamentos", /\b(mora|inadimpl|atraso no pagamento|impontualidade|juros morat[óo]rios|multa morat[óo]ria)\b/i,
       "O que você paga se atrasar uma parcela: multa, juros e correção.", "A multa de mora em contratos de consumo com parcelamento é limitada a 2% (CDC, art. 52, § 1º).", L.cdc, "Qual a multa e os juros se eu atrasar uma parcela?"],
-    ["prazo", "📅", "Prazo de entrega", /\b(prazo (de|para) (a )?entrega|entrega das chaves|conclus[ãa]o da obra|data prevista)\b/i,
+    ["prazo", "📅", "Prazo de entrega", /\b(prazo (de|para) (a )?entrega|entrega das chaves|conclus[ãa]o da obra|data prevista|previs[ãa]o de entrega|entrega ser[áa]|entrega ocorrer[áa]|ser[áa] entregue)(?![\wÀ-ú])/i,
       "Quando você recebe o imóvel.", "A data deve estar no contrato; a tolerância de atraso é de no máximo 180 dias (Lei 4.591/1964, art. 43-A).", L.lei4591, "Qual a data certa de entrega e a tolerância?"],
     ["atraso", "⏰", "Atraso da construtora", /\b(toler[âa]ncia|atraso (na|da) (entrega|obra)|lucros cessantes|caso fortuito|for[çc]a maior)\b/i,
       "O que acontece se a obra atrasar e o que a construtora paga a você.", "Passada a tolerância, você pode rescindir com devolução integral e multa, ou manter o contrato com indenização de 1% ao mês (Lei 4.591/1964, art. 43-A).", L.lei4591, "Qual a multa se a obra atrasar além da tolerância?"],
@@ -246,6 +253,8 @@
   // Multa só para um lado: a cláusula fala de multa contra o comprador e não menciona penalidade à vendedora.
   const desequilibrio = (t) => /multa|penalidade|cl[áa]usula penal/i.test(t) && /(comprador|adquirente|promitente comprador)/i.test(t) && !/(vendedora|incorporadora|construtora|promitente vendedora)[^.]{0,80}(pagar[áa]|incorrer[áa]|multa|indeniz)/i.test(t);
 
+  // Alertas que passam de um limite da lei ou de decisão do STJ: a cláusula é tratada como possivelmente abusiva.
+  const FORA_DA_LEI = ["abusivas", "prazo", "tolerancia", "distrato", "devolucao", "corretagem", "condominio", "garantia", "multaComprador"];
   function analisarClausula(c) {
     const temas = TEMAS.filter((x) => x[3].test(c.texto)).map(([id, ic, nome, , significa, lei, link, pergunta]) => ({ id, ic, nome, significa, lei, link, pergunta }));
     const sinais = SINAIS.filter(([, , re]) => re.test(c.texto)).map(([id, rotulo]) => id);
@@ -261,7 +270,7 @@
     if (curtos.length) motivos.push(`Prazo curto para você agir: ${curtos.join(", ")}.`);
     if (sinais.includes("ambigua")) motivos.push("Usa termos vagos (\"aproximadamente\", \"previsão\", \"a critério\", \"poderá ser prorrogado\"): peça que vire data, valor ou regra objetiva.");
     if (sinais.includes("favoravel")) motivos.push("Traz proteção para você (devolução integral, indenização, arrependimento).");
-    const categoria = sinais.includes("abusiva") || alertasGerais.some(({ v }) => v.id === "abusivas") ? "abusiva" : deseq || curtos.length || multaAlta || alertasGerais.length ? "atencao" : sinais.includes("ambigua") ? "ambigua" : sinais.includes("favoravel") ? "favoravel" : "neutra";
+    const categoria = sinais.includes("abusiva") || multaAlta || alertasGerais.some(({ v }) => FORA_DA_LEI.includes(v.id)) ? "abusiva" : deseq || curtos.length || alertasGerais.length ? "atencao" : sinais.includes("ambigua") ? "ambigua" : sinais.includes("favoravel") ? "favoravel" : "neutra";
     return { ...c, temas, categoria, motivos, percentuais: pcts, prazosCurtos: curtos };
   }
 

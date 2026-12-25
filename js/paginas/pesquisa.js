@@ -16,7 +16,7 @@
   }
 
   window.Paginas.pesquisa = {
-    titulo: "🔎 Antes de comprar",
+    titulo: "Antes do sinal",
     resumo,
     montar(raiz) {
       const m = Loja.e.pesquisa;
@@ -36,7 +36,7 @@
         const veredito = !r.faltam.length
           ? ["sucesso", "Pesquisas essenciais concluídas", "Agora confira o checklist do imóvel, os documentos e leia o contrato com calma."]
           : r.faltam.length <= 3
-            ? ["aviso", `Quase lá: faltam ${r.faltam.length} itens essenciais`, r.faltam.map((x) => x[2]).join(" · ")]
+            ? ["aviso", `Quase lá: faltam ${r.faltam.length} itens essenciais`, r.faltam.map((x) => x[2]).join("; ")]
             : ["perigo", `Ainda não dê sinal: faltam ${r.faltam.length} itens essenciais`, "Comece por crédito aprovado, matrícula atualizada e vendedor conferido."];
 
         raiz.innerHTML = `${alertas([["perigo", "Regra de ouro", "Nada de PIX, sinal ou assinatura antes de conferir crédito, matrícula, vendedor e contrato. Documento primeiro, dinheiro depois."]])}
@@ -47,7 +47,7 @@
           </div>
           ${alertas([veredito])}
           <div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtroAtual() === v ? "ativo" : ""}" aria-pressed="${filtroAtual() === v}">${t}</button>`).join("")}</div>
-            <button class="btn" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div>
+            <button class="btn" id="imprimir">Imprimir ou salvar PDF</button></div>
           ${grupos.length ? `<div class="grid">${grupos.join("")}</div>` : card("🎉 Nada pendente neste filtro", `<div class="empty">Escolha outro filtro.</div>`)}
           ${card("🔗 Próximos passos no app", `<div class="atalhos">
               <a href="#mcmv">🏛️ Ver se me encaixo no MCMV</a><a href="#simulador">🧮 Simular parcelas</a>

@@ -1,13 +1,31 @@
 {
-  "name": "Minha Casa — Primeiro imóvel",
+  "id": "/minha-casa/index.html",
+  "name": "Minha Casa: compra do primeiro imóvel",
   "short_name": "Minha Casa",
-  "description": "Roteiro da compra do primeiro imóvel: quanto cabe no bolso, Minha Casa, Minha Vida, pesquisas, contrato e vistoria. Funciona offline.",
+  "description": "Do primeiro cálculo às chaves: quanto cabe no bolso, plano da entrada, preços pagos em São Paulo, apartamento na planta mês a mês, contrato e vistoria. Funciona sem internet.",
   "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3EEE4",
-  "theme_color": "#F3EEE4",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#F3F5F8",
+  "theme_color": "#F3F5F8",
+  "categories": [
+    "finance",
+    "lifestyle",
+    "productivity"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
       "src": "assets/icon-192.png",
@@ -24,6 +42,118 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon-mono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Colar anúncio",
+      "short_name": "Colar anúncio",
+      "url": "./index.html#receber",
+      "icons": [
+        {
+          "src": "assets/atalho-colar.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Registrar depósito",
+      "short_name": "Depósito",
+      "url": "./index.html#plano/deposito",
+      "icons": [
+        {
+          "src": "assets/atalho-deposito.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Marcar visita",
+      "short_name": "Visita",
+      "url": "./index.html#agenda/nova",
+      "icons": [
+        {
+          "src": "assets/atalho-visita.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Preços pagos na cidade",
+      "short_name": "Preços",
+      "url": "./index.html#precos",
+      "icons": [
+        {
+          "src": "assets/atalho-precos.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./receber",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "titulo",
+      "text": "texto",
+      "url": "link",
+      "files": [
+        {
+          "name": "arquivos",
+          "accept": [
+            "image/*",
+            "video/*"
+          ]
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "src": "assets/telas/inicio.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Andamento da compra e próximos passos"
+    },
+    {
+      "src": "assets/telas/plano.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Plano da entrada até o mês da compra"
+    },
+    {
+      "src": "assets/telas/precos.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Preços pagos na planta em São Paulo"
+    },
+    {
+      "src": "assets/telas/planta.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Pagamento mês a mês até as chaves"
+    },
+    {
+      "src": "assets/telas/computador.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Minha Casa no computador"
     }
   ]
 }

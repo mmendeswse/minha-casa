@@ -12,8 +12,15 @@ assert.strictEqual(C.faixa(9600, R).id, "3");
 assert.strictEqual(C.faixa(13000, R).id, "4");
 assert.strictEqual(C.faixa(13000.01, R), null);
 assert.strictEqual(C.faixa(0, R), null);
-perto(C.taxaSugerida(6000, false, false, R), 0.0816, 1e-9);
-perto(C.taxaSugerida(6000, true, false, R), 0.0766, 1e-9);
+// regras de 2027 (Resolução CCFGTS 1.171): juros menores até R$ 7.600 e até R$ 11.600
+perto(C.taxaSugerida(6000, false, false, R), 0.075, 1e-9);
+perto(C.taxaSugerida(6000, true, false, R), 0.07, 1e-9);
+perto(C.taxaSugerida(7600, true, false, R), 0.07, 1e-9);
+perto(C.taxaSugerida(7600.01, true, false, R), 0.0766, 1e-9);
+perto(C.taxaSugerida(8000, false, false, R), 0.0816, 1e-9);
+perto(C.taxaSugerida(11600, true, false, R), 0.09, 1e-9);
+perto(C.taxaSugerida(11600.01, true, false, R), 0.10, 1e-9);
+assert.strictEqual(C.faixa(3000, R).teto, 290000);
 perto(C.taxaSugerida(2000, true, true, R), 0.04, 1e-9);
 perto(C.taxaSugerida(4500, false, false, R), 0.07, 1e-9);
 

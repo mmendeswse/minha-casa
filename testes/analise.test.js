@@ -31,7 +31,16 @@ assert.strictEqual(cl(9).categoria, "abusiva", "renúncia e critério exclusivo"
 assert.ok(cl(5).temas.some((t) => t.id === "distrato"), "cláusula quarta (trecho 5) trata de distrato");
 assert.ok(cl(5).percentuais.includes("40%"));
 assert.ok(cl(8).temas.some((t) => t.id === "mora") || cl(8).temas.some((t) => t.id === "preco"));
-assert.strictEqual(cl(8).categoria, "atencao", "multa só contra o comprador");
+assert.strictEqual(cl(8).categoria, "abusiva", "multa de 10% passa do limite de 2% do CDC");
+assert.deepStrictEqual([4, 5, 6, 7].map((n) => cl(n).categoria), ["abusiva", "abusiva", "abusiva", "abusiva"], "tolerância, distrato, condomínio e SATI fora do que a lei ou o STJ aceitam");
+assert.strictEqual(A.analisarClausula({ n: 1, titulo: "x", texto: "CLÁUSULA 2ª. Se o comprador atrasar, pagará multa de 2% e juros de 1% ao mês." }).categoria, "atencao", "multa só contra o comprador, dentro do limite");
+// a entrega escrita de outros jeitos
+for (const f of ["A entrega ocorrerá em 30/06/2029.", "A unidade será entregue até junho de 2029.", "Previsão de entrega: dezembro de 2028.", "O prazo para conclusão é de 36 meses."]) assert.strictEqual(A.analisar("CLÁUSULA 1ª. " + f).itens.find((x) => x.id === "prazo").status, "ok", f);
+assert.strictEqual(A.analisar("A incorporadora fará a entrega do memorial.").itens.find((x) => x.id === "prazo").status, "ausente");
+// dias úteis contam mais que 180 dias corridos
+assert.strictEqual(A.analisar("tolerância de 180 (cento e oitenta) dias úteis").itens.find((x) => x.id === "tolerancia").status, "alerta");
+assert.strictEqual(A.analisar("tolerância de 90 dias úteis").itens.find((x) => x.id === "tolerancia").status, "ok");
+assert.deepStrictEqual(["", "Conforme o quadro-resumo."].map((x) => A.analisar(x).itens.find((i) => i.id === "quadroResumo").status), ["aviso", "ok"]);
 assert.ok(rr.advogado.length >= 1 && rr.perguntas.length >= 3 && rr.contagem.abusiva >= 1);
 const rb = A.relatorio(bom);
 assert.strictEqual(rb.contagem.abusiva, 0);

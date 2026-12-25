@@ -1,20 +1,24 @@
-/* dados.js — regras, checklists e textos. Conferido em 30/11/2026. Regras mudam: confirme no banco. */
+/* dados.js — regras, checklists e textos. Conferido em 24/12/2026. Regras mudam: confirme no banco. */
 (function () {
   "use strict";
-  const DATA_REVISAO = "30/11/2026";
+  const DATA_REVISAO = "24/12/2026";
 
+  /* Faixas, tetos e juros de 2027: Resolução CCFGTS 1.171/2026 (Diário Oficial de 24/12/2026), vigência a partir de 04/01/2027.
+     Mudou: teto das Faixas 1 e 2 (São Paulo: de R$ 275 mil para R$ 290 mil), juros da Faixa 3 até R$ 7.600 de renda
+     (de 7,66% para 7% com FGTS; de 8,16% para 7,5% sem) e da Faixa 4 até R$ 11.600 (de 10% para 9%). */
   const REGRAS = {
+    vigencia: "2027-01-04",
     faixas: [
-      { id: "1", nome: "Faixa 1", rendaMax: 3200, teto: 275000, juros: "4% a 5,25% ao ano", subsidio: "Sim, até R$ 55 mil, conforme renda e cidade", tetoTxt: "R$ 210 mil a R$ 275 mil, conforme a cidade", renda: "até R$ 3.200" },
-      { id: "2", nome: "Faixa 2", rendaMax: 5000, teto: 275000, juros: "4,75% a 7% ao ano", subsidio: "Sim, parcial, conforme renda e cidade", tetoTxt: "R$ 210 mil a R$ 275 mil, conforme a cidade", renda: "R$ 3.200,01 a R$ 5.000" },
-      { id: "3", nome: "Faixa 3", rendaMax: 9600, teto: 400000, juros: "7,66% (cotista do FGTS) ou 8,16%", subsidio: "Não", tetoTxt: "R$ 400 mil", renda: "R$ 5.000,01 a R$ 9.600" },
-      { id: "4", nome: "Faixa 4 (classe média)", rendaMax: 13000, teto: 600000, juros: "cerca de 10% a 10,5% ao ano", subsidio: "Não", tetoTxt: "R$ 600 mil", renda: "R$ 9.600,01 a R$ 13.000" }
+      { id: "1", nome: "Faixa 1", rendaMax: 3200, teto: 290000, juros: "4% a 5,25% ao ano", subsidio: "Sim, até R$ 55 mil, conforme renda e cidade", tetoTxt: "R$ 225 mil a R$ 290 mil, conforme a cidade", renda: "até R$ 3.200" },
+      { id: "2", nome: "Faixa 2", rendaMax: 5000, teto: 290000, juros: "4,75% a 7% ao ano", subsidio: "Sim, parcial, conforme renda e cidade", tetoTxt: "R$ 225 mil a R$ 290 mil, conforme a cidade", renda: "R$ 3.200,01 a R$ 5.000" },
+      { id: "3", nome: "Faixa 3", rendaMax: 9600, teto: 400000, juros: "7% a 8,16% ao ano, conforme renda e FGTS", subsidio: "Não", tetoTxt: "R$ 400 mil", renda: "R$ 5.000,01 a R$ 9.600" },
+      { id: "4", nome: "Faixa 4 (classe média)", rendaMax: 13000, teto: 600000, juros: "9% a 10% ao ano, conforme a renda", subsidio: "Não", tetoTxt: "R$ 600 mil", renda: "R$ 9.600,01 a R$ 13.000" }
     ],
     // [renda até, N/NE cotista, N/NE não cotista, demais cotista, demais não cotista] em % ao ano
     taxas: [
       [2160, 4.00, 4.50, 4.25, 4.75], [2850, 4.25, 4.75, 4.50, 5.00], [3200, 4.50, 5.00, 4.75, 5.25],
       [3500, 4.75, 5.25, 5.00, 5.50], [4000, 5.50, 6.00, 5.50, 6.00], [5000, 6.50, 7.00, 6.50, 7.00],
-      [9600, 7.66, 8.16, 7.66, 8.16], [13000, 10.00, 10.00, 10.00, 10.00]
+      [7600, 7.00, 7.50, 7.00, 7.50], [9600, 7.66, 8.16, 7.66, 8.16], [11600, 9.00, 9.00, 9.00, 9.00], [13000, 10.00, 10.00, 10.00, 10.00]
     ],
     taxaForaDoPrograma: 0.1119, // SBPE: Caixa a partir de ~10,92% a 11,19% a.a. + TR; outros bancos ~11,2% a 12,6% (nov/2026)
     trAnual: 0.02,              // TR acumulada em 12 meses até out/2026: ~2,0%
@@ -29,6 +33,20 @@
     incc: 0.0675 // INCC-M, 12 meses até out/2026 (FGV)
   };
 
+  /* Cidade de São Paulo. ITBI: valores de 2026, reajustados pela Prefeitura todo mês de janeiro. */
+  const SP = {
+    itbi: { ano: 2026, aliquota: 0.03, reduzida: 0.005, limiteReduzida: 120968, tetoReduzida: 725808, isencaoAte: 245527.77 },
+    salarioMinimo: 1621, // 2026
+    casaPaulista: { rendaMaxSM: 3, valorCapital: 16000, minimo: 10000 },
+    registroPct: 0.015   // estimativa: registro da compra e da garantia, sem o desconto de 50% do primeiro imóvel
+  };
+
+  // O que mudou nas regras: aparece no Início e no Minha Casa, Minha Vida.
+  const NOVIDADES_REGRAS = [
+    ["2026-12-24", "🏛️", "Minha Casa, Minha Vida mais barato em 2027", "A partir de 4 de janeiro, o teto das Faixas 1 e 2 em São Paulo vai a R$ 290 mil, e os juros caem para renda de R$ 5.000 a R$ 7.600 (7% com FGTS) e de R$ 9.600 a R$ 11.600 (9%). As contas do app já usam essas regras.", "res1171"],
+    ["2026-12-24", "🧾", "Reforma tributária não cria imposto para quem compra", "Em 2027 a CBS começa a ser cobrada da construtora, não de você. Na planta, confira se o contrato prevê repassar mudança de imposto no preço.", "reforma2027"]
+  ];
+
   const HIS = [
     ["HIS-1", "R$ 4.863", "R$ 276.102,20"],
     ["HIS-2", "R$ 9.726", "R$ 383.636,74"],
@@ -42,6 +60,18 @@
     faq: ["Ministério das Cidades: perguntas frequentes", "https://www.gov.br/cidades/pt-br/composicao/ouvidoria/perguntas-frequentes/perguntas-frequentes"],
     portaria: ["Governo Federal: limites de renda (Portaria MCID 333)", "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/04/nova-portaria-atualiza-limites-de-renda-bruta-familiar-admitidos-para-familias-atendidas-pelo-minha-casa-minha-vida"],
     caixaFaq: ["Caixa: documentos e etapas do financiamento", "https://www.caixa.gov.br/voce/habitacao/perguntas-frequentes-novos-financiamentos/Paginas/default.aspx"],
+    res1171: ["Resolução CCFGTS 1.171/2026: regras de 2027 (Diário Oficial)", "https://www.in.gov.br/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448"],
+    res1171res: ["Atlas Público: resumo da Resolução CCFGTS 1.171", "https://atlaspublico.com.br/noticias/conselho-curador-do-fgts-muda-juros-e-limites-em-114949"],
+    tetos2027: ["Portas: tetos por tamanho de cidade em 2027", "https://portas.com.br/noticias/minha-casa-minha-vida-novos-juros-tetos/"],
+    reforma2027: ["Barbieri Advogados: reforma tributária e imóveis", "https://www.barbieriadvogados.com/reforma-tributaria-imoveis/"],
+    itbiAliquota: ["Prefeitura de São Paulo: alíquotas do ITBI", "https://prefeitura.sp.gov.br/fazenda/w/servicos/itbi/2513"],
+    itbiDados: ["Prefeitura de São Paulo: guias de ITBI pagas (dados abertos)", "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501"],
+    fipezap: ["FipeZap: preço médio dos anúncios", "https://www.fipe.org.br/pt-br/indices/fipezap/"],
+    osm: ["OpenStreetMap: estações e endereços", "https://www.openstreetmap.org/copyright"],
+    casaPaulista: ["Casa Paulista: Carta de Crédito Imobiliário (Correio da Manhã)", "https://www.correiodamanha.com.br/nacional/sao-paulo/estado-de-sao-paulo/2026/11/338841-feirao-casa-paulista-rs-23-milhoes-sao-liberados-para-compra-do-primeiro-imovel.html"],
+    usado2026: ["ImobiBrasil: cota do imóvel usado em 2026 (blog privado)", "https://www.imobibrasil.com.br/blog/minha-casa-minha-vida-imovel-usado-regras/"],
+    solteiro: ["Notícias Concursos: dependente aumenta o subsídio", "https://noticiasconcursos.com.br/veja-como-simular-valores-do-minha-casa-minha-vida-sem-sair-de-casa/"],
+    jurosObra: ["Serasa: juros de obra", "https://www.serasa.com.br/credito/blog/juros-obra/"],
     juros: ["MaisHM: juros por faixa em 2026 (site privado)", "https://maishm.com.br/blog/juros-minha-casa-minha-vida/"],
     usado: ["ImobiBrasil: imóvel usado no programa (blog privado)", "https://www.imobibrasil.com.br/blog/minha-casa-minha-vida-imovel-usado-regras/"],
     itbi: ["Prefeitura de São Paulo: ITBI", "https://prefeitura.sp.gov.br/fazenda/w/servicos/itbi/2517"],
@@ -86,6 +116,8 @@
 
   const LINKS = [
     ["Caixa: habitação e simulador", "https://www.caixa.gov.br/voce/habitacao/"],
+    ["FGTS: extrato e regras", "https://www.fgts.gov.br/"],
+    ["Prefeitura de São Paulo: ITBI e certidões", "https://prefeitura.sp.gov.br/web/fazenda"],
     ["Creci-SP: conferir corretor e imobiliária", "https://www.crecisp.gov.br/"],
     ["RI Digital: matrícula do imóvel", "https://ridigital.org.br/"],
     ["Registrato (Banco Central): suas dívidas", "https://www.bcb.gov.br/meubc/registrato"],
@@ -298,6 +330,7 @@
     ["👤", "Quem pode", [
       ["🎂", "Maior de 18 anos ou emancipado", "Brasileiro ou estrangeiro com residência permanente."],
       ["💵", "Renda familiar bruta até R$ 13.000", "Soma de quem vai morar e compor renda. A faixa define juros, subsídio e teto do imóvel."],
+      ["🙋", "Quem compra sozinho também pode", "Solteiro e sem dependentes participa normalmente, mas o subsídio das Faixas 1 e 2 costuma ser menor. No simulador da Caixa, responda \"não\" para \"mais de um comprador ou dependente\" para ver o valor certo."],
       ["🏠", "Não ter imóvel residencial", "Nem como dono, promitente comprador ou cessionário, em qualquer lugar do país (há exceções, como fração de herança)."],
       ["🏦", "Não ter financiamento habitacional ativo", "Nem pelo SFH nem com FGTS, em nenhuma cidade."],
       ["🎁", "Não ter recebido benefício habitacional federal", "Subsídio ou desconto anterior impede, salvo exceções da lei."],
@@ -308,14 +341,16 @@
       ["🏙️", "Residencial urbano e para morar", "Rural tem linha própria. Alugar ou revender fora das regras pode levar à retomada."],
       ["📜", "Documentação regular", "Matrícula atualizada, habite-se ou construção averbada, sem ônus impeditivos."],
       ["👷", "Aprovado na vistoria de engenharia do banco", "O engenheiro avalia valor, estado e se a construção está regular."],
-      ["🏗️", "Na planta: obra aprovada pelo banco", "Empreendimento com registro de incorporação e enquadrado no programa."]
+      ["🏗️", "Na planta: obra aprovada pelo banco", "Empreendimento com registro de incorporação e enquadrado no programa. Você assina com o banco durante a obra e paga juros de obra até as chaves."],
+      ["🔁", "Usado também entra", "Nas Faixas 1 a 3 vale a cota comum do programa, segundo a norma de 2026; na Faixa 4, até 60% no Sul e Sudeste. Algumas fontes ainda citam limite menor: confirme na simulação do banco."]
     ]],
     ["💰", "Dinheiro e cálculo", [
       ["🧮", "Parcela de até 30% da renda bruta", "A 1ª parcela, já com seguros MIP, DFI e taxas, precisa caber nesse limite."],
       ["📐", "Cota de financiamento", "O banco financia uma parte (em geral até 80%). Fora do programa, na Caixa: até 80% no SAC e 70% na Price. O resto vem de entrada, FGTS e subsídio."],
       ["⏳", "Prazo de até 420 meses", "Idade do mais velho + prazo não podem passar de 80 anos e 6 meses."],
       ["🛡️", "Seguros obrigatórios MIP e DFI", "MIP cobre morte e invalidez (sobre o saldo); DFI cobre danos ao imóvel (sobre o valor do imóvel)."],
-      ["🧾", "Custos fora do financiamento", "ITBI, registro e avaliação. Peça a redução de emolumentos do primeiro imóvel e as isenções do programa."]
+      ["🧾", "Custos fora do financiamento", "ITBI, registro e avaliação. Peça a redução de emolumentos do primeiro imóvel e as isenções do programa."],
+      ["🎟️", "Casa Paulista (Estado de São Paulo)", "Carta de crédito de até R$ 16 mil na capital, sem devolver, para renda de até 3 salários mínimos em empreendimentos credenciados. Soma com o subsídio federal e o FGTS. Pergunte à construtora se a obra participa."]
     ]],
     ["📑", "Como entrar", [
       ["📋", "Faixa 1 subsidiada: cadastro na prefeitura", "Inscrição no CadÚnico e no cadastro habitacional; a prefeitura indica as famílias."],
@@ -548,7 +583,7 @@
   const ETAPAS = [
     ["1. 💳 Organize as finanças", "Quite dívidas caras, junte a entrada e descubra quanto cabe por mês."],
     ["2. 🏦 Simule em 3 bancos", "Compare o CET e aprove o crédito antes de se apaixonar por um imóvel."],
-    ["3. 🔎 Escolha e compare", "Visite várias opções, em horários diferentes, e cadastre cada uma na guia Imóveis."],
+    ["3. 🔎 Escolha e compare", "Visite várias opções, em horários diferentes, e guarde cada uma em Imóveis."],
     ["4. 🕵️ Investigue", "Matrícula, certidões, vendedor, construtora e vistoria."],
     ["5. 🤝 Negocie por escrito", "Preço, prazos, o que fica no imóvel e o que acontece se o crédito for negado."],
     ["6. 📨 Proposta e avaliação", "Envie os documentos. O banco avalia o imóvel e usa o menor valor entre preço e avaliação."],
@@ -595,5 +630,5 @@
     "Posso levar a minuta para ler em casa antes de pagar qualquer valor?"
   ];
 
-  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, VISTORIA, VISTORIA_LEVAR, VISTORIA_REGRAS, TIPOS_NEGOCIACAO, REFORMA, REFORMA_STATUS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
+  window.Dados = { DATA_REVISAO, REGRAS, HIS, F, LINKS, SP, NOVIDADES_REGRAS, CHECKLIST, DOCUMENTOS, CONTRATO, ALERTAS_CONTRATO, LEIS_UTEIS, PESQUISA, CONSTRUTORA_ROTEIRO, PROBLEMAS, NIVEIS_PROBLEMA, SEGUROS, MCMV_REQUISITOS, MCMV_PASSOS, FGTS_USOS, VISTORIA, VISTORIA_LEVAR, VISTORIA_REGRAS, TIPOS_NEGOCIACAO, REFORMA, REFORMA_STATUS, ETAPAS, ERROS, GOLPES, PERGUNTAS };
 })();

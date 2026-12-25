@@ -87,9 +87,9 @@
         }
 
         const passos = [
-          ["1. Faixa e juros", a.faixa ? `renda ${brl(v.renda)} → ${a.faixa.nome}` : "renda fora das faixas", `${p2(a.taxa)} ao ano (nominal)${a.vazio("taxa") ? " · automática pela faixa" : ""}`],
-          ["2. Taxa mensal e efetiva", `mensal = ${p2(a.taxa)} ÷ 12 · efetiva = (1 + mensal)¹² − 1`, `${im(a.taxa / 12)} ao mês · ${p2(C.efetivaDeNominal(a.taxa))} ao ano efetiva · + TR ${p2(a.tr)} ao ano`],
-          ["3. Prazo", `idade ${v.idade || "?"} anos → máx. 966 − idade × 12, limitado a 420`, `${a.prazo} meses (${prazoTxt(a.prazo)})`],
+          ["1. Faixa e juros", a.faixa ? `renda ${brl(v.renda)}: ${a.faixa.nome}` : "renda fora das faixas", `${p2(a.taxa)} ao ano (nominal)${a.vazio("taxa") ? ", automática pela faixa" : ""}`],
+          ["2. Taxa mensal e efetiva", `mensal = ${p2(a.taxa)} ÷ 12; efetiva = (1 + mensal)¹² − 1`, `${im(a.taxa / 12)} ao mês, ${p2(C.efetivaDeNominal(a.taxa))} ao ano efetiva, mais TR de ${p2(a.tr)} ao ano`],
+          ["3. Prazo", `idade ${v.idade || "?"} anos: máx. 966 − idade × 12, limitado a 420`, `${a.prazo} meses (${prazoTxt(a.prazo)})`],
           ["4. Valor considerado", "menor entre preço e avaliação", brl(base)],
           ["5. Limite pela cota", `${brl0(base)} × ${pct(a.cota, 0)}`, brl(limCota)],
           ["6. Parcela máxima", `${brl(v.renda)} × ${pct(a.limite, 0)}`, v.renda ? brl(parcMax) : "—"],
@@ -101,13 +101,13 @@
           ["12. CET", `taxa que iguala ${brl0(fin - v.tarifas)} recebidos às parcelas (com seguros e tarifas, sem TR)`, `${p2(c.anual)} ao ano`]
         ];
         const extra = fin ? card("🧩 Composição da 1ª parcela", kv([
-          ["📉 Amortização (abate a dívida)", brl(l1.amort)], ["💸 Juros", brl(l1.juros)], ["🛡️ MIP (morte e invalidez)", `${brl(l1.mip)} · ${im(a.mip)} do saldo`],
-          ["🏠 DFI (danos ao imóvel)", `${brl(l1.dfi)} · ${im(a.dfi)} do imóvel`], ["🏦 Taxa de administração", brl(l1.adm)], ["🧾 Total", brl(l1.parcela)]]), { pad: false })
+          ["📉 Amortização (abate a dívida)", brl(l1.amort)], ["💸 Juros", brl(l1.juros)], ["🛡️ MIP (morte e invalidez)", `${brl(l1.mip)} (${im(a.mip)} do saldo)`],
+          ["🏠 DFI (danos ao imóvel)", `${brl(l1.dfi)} (${im(a.dfi)} do imóvel)`], ["🏦 Taxa de administração", brl(l1.adm)], ["🧾 Total", brl(l1.parcela)]]), { pad: false })
           + `<div class="espaco"></div>` + card("📅 Ano a ano", `<details><summary>Mostrar a evolução</summary>${tabela(["Ano", "1ª parcela do ano", "Juros no ano", "Seguros e taxas", "Correção TR", "Saldo no fim"], porAno(t))}</details>`, { pad: false }) : "";
         return {
           linhas: [["Valor financiado", brl(fin)], ["Entrada necessária (com FGTS e subsídio)", brl(v.preco - fin), falta ? "down" : ""],
             ["1ª parcela", brl(l1.parcela)], ["Última parcela", brl(ult.parcela)], ["Comprometimento da renda", v.renda ? pct(comp) : "—", comp > a.limite + 0.0001 ? "down" : "up"],
-            ["Juros: nominal · efetiva ao ano", `${p2(a.taxa)} · ${p2(C.efetivaDeNominal(a.taxa))}`], ["CET ao ano", p2(c.anual)],
+            ["Juros ao ano: nominal e efetivo", `${p2(a.taxa)} e ${p2(C.efetivaDeNominal(a.taxa))}`], ["CET ao ano", p2(c.anual)],
             ["Total de juros", brl0(t.juros)], ["Total de seguros e taxas", brl0(t.seguros + t.adm)], ["Correção pela TR", brl0(t.correcao)], ["Total pago ao banco", brl0(t.pago)]],
           av, passos, extra, rodape: fontes("juros", "tr", "caixaSbpe", "mip", "sfh", "cmn3517")
         };
@@ -136,7 +136,7 @@
           av.push(["info", "Compare pelo CET", "A menor taxa nem sempre é a mais barata: seguros e tarifas mudam o custo real. Lembre da portabilidade depois."]);
         }
         return {
-          linhas: ofs.map((o) => [`${o === melhor && ofs.length > 1 ? "🏆 " : ""}${o.nome}`, `1ª ${brl(o.p1)} · CET ${p2(o.cet)} · total ${brl0(o.total)}`]),
+          linhas: ofs.map((o) => [`${o === melhor && ofs.length > 1 ? "🏆 " : ""}${o.nome}`, `1ª ${brl(o.p1)}, CET ${p2(o.cet)}, total ${brl0(o.total)}`]),
           av,
           passos: [["Como comparamos", "mesmo valor, prazo e sistema; seguros proporcionais ao saldo", "CET = taxa que iguala o valor recebido (menos tarifas) às parcelas"]],
           extra: window.Indicadores ? window.Indicadores.tabelaBancos() : ""
@@ -168,7 +168,7 @@
         const prz = C.tabelaBanco({ ...o, valor: novo, meses: mPrazo });
         const p1 = (t) => (t.linhas.length ? t.linhas[0].parcela : 0);
         return {
-          linhas: [["Hoje: parcela · prazo", v.saldo ? `${brl(p1(hoje))} · ${prazoTxt(hoje.meses)}` : "—"],
+          linhas: [["Hoje: parcela e prazo", v.saldo ? `${brl(p1(hoje))}, ${prazoTxt(hoje.meses)}` : "—"],
             ["Saldo depois do FGTS", brl(novo)],
             ["🅰️ Reduzir prazo: quitação em", v.saldo ? prazoTxt(prz.meses) : "—", "up"], ["🅰️ Juros economizados", brl0(hoje.juros - prz.juros), "up"],
             ["🅱️ Reduzir parcela: nova parcela", v.saldo ? brl(p1(parc)) : "—", "up"], ["🅱️ Juros economizados", brl0(hoje.juros - parc.juros), "up"]],
@@ -184,9 +184,9 @@
       campos: () => [["nominal", "Taxa nominal ao ano (%)", "", "ex.: 8,16"], ["efetiva", "Taxa efetiva ao ano (%)", "", "ex.: 8,47"], ["mensal", "Taxa mensal (%)", "", "ex.: 0,68"]],
       conta(v) {
         const l = [];
-        if (v.nominal) l.push(["Nominal → mensal", p4(v.nominal / 1200)], ["Nominal → efetiva ao ano", p4(C.efetivaDeNominal(v.nominal / 100))]);
-        if (v.efetiva) l.push(["Efetiva → mensal", p4(C.mensalDeAnual(v.efetiva / 100))], ["Efetiva → nominal ao ano", p4(C.nominalDeEfetiva(v.efetiva / 100))]);
-        if (v.mensal) l.push(["Mensal → nominal ao ano", p4(v.mensal * 12 / 100)], ["Mensal → efetiva ao ano", p4(Math.pow(1 + v.mensal / 100, 12) - 1)]);
+        if (v.nominal) l.push(["Nominal para mensal", p4(v.nominal / 1200)], ["Nominal para efetiva ao ano", p4(C.efetivaDeNominal(v.nominal / 100))]);
+        if (v.efetiva) l.push(["Efetiva para mensal", p4(C.mensalDeAnual(v.efetiva / 100))], ["Efetiva para nominal ao ano", p4(C.nominalDeEfetiva(v.efetiva / 100))]);
+        if (v.mensal) l.push(["Mensal para nominal ao ano", p4(v.mensal * 12 / 100)], ["Mensal para efetiva ao ano", p4(Math.pow(1 + v.mensal / 100, 12) - 1)]);
         return { linhas: l.length ? l : [["Preencha uma taxa", "—"]],
           av: [["info", "Nominal x efetiva", "O banco divulga as duas. A nominal ÷ 12 é a taxa do mês; a efetiva mostra o custo real no ano, com juros sobre juros. O CET soma seguros e tarifas."]],
           passos: [["Mensal", "nominal ÷ 12", ""], ["Efetiva", "(1 + mensal)¹² − 1", ""], ["Da efetiva para a mensal", "(1 + efetiva)^(1/12) − 1", ""]],
@@ -224,11 +224,11 @@
           media: ["sucesso", "🟢 Dentro da média", "Até 20% acima da média é considerado normal pelas calculadoras das Defensorias."],
           acima: ["aviso", "🟡 Acima da média: atenção", "Entre 20% e 50% acima da média. Peça ao banco a planilha de evolução e o CET, e compare com propostas de outros bancos."],
           abusiva: ["perigo", "🔴 Possível abusividade", "Mais de 50% acima da média (1,5 vez). Muitos tribunais usam esse parâmetro para rever juros. Reúna o contrato e os comprovantes e procure a Defensoria Pública, o Procon ou um advogado."] };
-        const linhas = [["Valor financiado (liberado + IOF + TAC)", brl(r.financiado)], ["Juros do contrato", `${pm(r.mensal)} · ${pct(r.anual, 2)} ao ano`]];
-        if (r.custos > 0) linhas.push(["Custo efetivo sobre o que você recebeu (CET)", `${pm(r.cetMensal)} · ${pct(r.cetAnual, 2)} ao ano`]);
+        const linhas = [["Valor financiado (liberado + IOF + TAC)", brl(r.financiado)], ["Juros do contrato", `${pm(r.mensal)}, ${pct(r.anual, 2)} ao ano`]];
+        if (r.custos > 0) linhas.push(["Custo efetivo sobre o que você recebeu (CET)", `${pm(r.cetMensal)}, ${pct(r.cetAnual, 2)} ao ano`]);
         linhas.push(["Total pago", brl(r.total)], ["Juros e encargos", brl(r.total - v.valor)]);
         if (media > 0) {
-          linhas.push(["Média do Banco Central", `${pm(media)}${!manual && auto ? ` · ${dec(auto.anual, 2)}% ao ano · ${mesTxt(auto.mes)}` : " (informada por você)"}`],
+          linhas.push(["Média do Banco Central", `${pm(media)}${!manual && auto ? `, ${dec(auto.anual, 2)}% ao ano, ${mesTxt(auto.mes)}` : " (informada por você)"}`],
             ["Contrato ÷ média", dec(r.razao, 2) + " vez" + (r.razao >= 2 ? "es" : ""), r.razao > 1.5 ? "down" : r.razao <= 1.2 ? "up" : ""],
             ["Parcela com a taxa média", brl(r.parcelaMedia)], ["Total com a taxa média", brl(r.totalMedia)],
             ["Você paga a mais que na média", brl(r.excesso), r.excesso > 0 ? "down" : ""]);
@@ -252,7 +252,7 @@
             ["Ao ano", "(1 + i)¹² − 1", pct(r.anual, 2)],
             ...(media > 0 ? [["Média ao mês", "(1 + média ao ano)^(1/12) − 1", pm(media)],
               ["Comparação", "juros do contrato ÷ média", dec(r.razao, 2)],
-              ["Faixas", "até 1,2: normal · 1,2 a 1,5: atenção · acima de 1,5: possível abuso", ""],
+              ["Faixas", "até 1,2: normal; 1,2 a 1,5: atenção; acima de 1,5: possível abuso", ""],
               ["Parcela na média", "financiado × média ÷ (1 − (1 + média)^−parcelas)", brl(r.parcelaMedia)],
               ["Pago a mais", "total pago − total com a taxa média", brl(r.excesso)]] : [])],
           rodape };
@@ -272,11 +272,12 @@
         else av.push(["sucesso", "Há folga", "Mantenha a reserva para imprevistos."]);
         if (v.liquida && casa / v.liquida > 0.35) av.push(["aviso", "Casa pesa mais de 35% da renda líquida", "O banco olha a renda bruta; o seu mês vive da líquida."]);
         const mostra = v.liquida && v.despesas;
-        return { linhas: [["Custo mensal da casa nova", brl(casa)], ["Peso na renda líquida", v.liquida ? pct(casa / v.liquida) : "—"], ["Sobra por mês", mostra ? brl(sobra) : "—", mostra ? (sobra < 0 ? "down" : "up") : ""], ["Reserva sugerida (6 meses)", brl(gasto * 6)], ["Reserva cobre", gasto ? (v.reserva / gasto).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mês(es)" : "—"]], av,
+        return { linhas: [["Custo mensal da casa nova", brl(casa)], ["Peso na renda líquida", v.liquida ? pct(casa / v.liquida) : "—"], ["Sobra por mês", mostra ? brl(sobra) : "—", mostra ? (sobra < 0 ? "down" : "up") : ""], ["Reserva sugerida (6 meses)", brl(gasto * 6)], ["Reserva cobre", gasto ? (v.reserva / gasto).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " meses" : "—"]], av,
           passos: [["Custo da casa", "parcela + construtora + condomínio + IPTU ÷ 12 + contas + manutenção", brl(casa)], ["Sobra", "renda líquida − despesas − custo da casa", mostra ? brl(sobra) : "—"]] };
       }
     },
     planta: {
+      oculta: true,
       nome: "🏗️ Na planta", curto: "🏗️ Na planta", sub: "Fluxo da construtora, saldo e correção pelo INCC",
       campos: () => [["preco", "Preço anunciado (R$)"], ["ato", "Ato / sinal (R$)"], ["qtdMensais", "Qtde. de mensais"], ["mensal", "Valor da mensal (R$)"], ["qtdAnuais", "Qtde. de intermediárias"], ["anual", "Valor da intermediária (R$)"], ["chaves", "Nas chaves (R$)"], ["qtdPos", "Qtde. pós-chaves"], ["pos", "Valor pós-chaves (R$)"], ["fgts", "FGTS (R$)"], ["subsidio", "Subsídio confirmado (R$)"], ["mesesEntrega", "Meses até a entrega"], ["incc", "INCC ao ano (%)", dec(regras().incc * 100)]],
       conta(v) {
@@ -293,18 +294,18 @@
       }
     },
     custos: {
-      nome: "🧾 Custos da compra", curto: "🧾 Custos", sub: "ITBI, cartório e outros gastos fora da entrada",
-      campos: () => [["preco", "Preço do imóvel (R$)", Loja.e.sim.preco], ["itbiPct", "ITBI (%)", dec(regras().itbiPct * 100)], ["isencaoAte", "Isenção de ITBI até (R$)", dec(regras().itbiIsencao)], ["cartorio", "Cartório: registro e taxas (R$)"], ["avaliacao", "Tarifa de avaliação do banco (R$)"], ["mudanca", "Mudança, móveis e reparos (R$)"]],
-      marcas: [["isento", "Tenho direito à isenção de ITBI (confira na prefeitura)"], ["primeiro", "Primeiro imóvel financiado pelo SFH (50% de desconto no cartório)"]],
+      nome: "🧾 Custos da compra", curto: "🧾 Custos", sub: "ITBI de São Paulo, cartório e outros gastos fora da entrada",
+      campos: () => { const c = window.Paginas.plano.contas(), m = (v) => (v ? window.Calc.moedaExibir(v, num) : ""); return [["preco", "Preço do imóvel (R$)", Loja.e.sim.preco || m(c.preco)], ["financiado", "Valor financiado (R$)", m(c.financiado)], ["registroPct", "Registro no cartório (% do preço)", dec(D.SP.registroPct * 100)], ["avaliacao", "Avaliação e taxas do banco (R$)", "1.000,00"], ["mudanca", "Mudança e móveis (R$)"]]; },
+      marcas: [["naoPrimeiro", "Já tive outro imóvel"], ["foraSfh", "Financiamento fora do SFH e do Minha Casa, Minha Vida"]],
       conta(v) {
-        const cart = v.primeiro ? v.cartorio / 2 : v.cartorio;
-        const r = C.custosCompra({ ...v, cartorio: cart, itbiPct: v.itbiPct / 100 });
-        return { linhas: [["ITBI estimado", brl(r.itbi), r.itbi ? "" : "up"], ["Cartório" + (v.primeiro ? " com desconto" : ""), brl(cart)], ["Total de custos", brl(r.total)], ["Percentual do preço", v.preco ? pct(r.total / v.preco) : "—"]],
-          av: [["info", "Confira na sua cidade", "Alíquota, base de cálculo e isenção mudam por município. O valor de isenção preenchido é o da cidade de São Paulo em 2026. O desconto de 50% vale para a primeira aquisição residencial financiada pelo SFH (Lei 6.015, art. 290)."]],
-          passos: [["ITBI", "preço × alíquota (zero se isento e abaixo do limite)", brl(r.itbi)], ["Total", "ITBI + cartório + avaliação + mudança", brl(r.total)]] };
+        const r = window.Plan.custosCompraSP({ preco: v.preco, financiado: v.financiado, primeiro: !v.naoPrimeiro, sfh: !v.foraSfh, avaliacao: v.avaliacao, outros: v.mudanca }, { ...D.SP, registroPct: v.registroPct / 100 }), i = r.itbi, t = D.SP.itbi;
+        return { linhas: [["ITBI", i.isento ? "Isento" : brl(i.valor), i.isento ? "up" : ""], ["Registro no cartório", brl(r.registro)], ["Avaliação, taxas e mudança", brl(r.avaliacao + r.outros)], ["Total de custos", brl(r.total)], ["Percentual do preço", v.preco ? pct(r.total / v.preco) : "—"]],
+          av: [i.isento ? ["sucesso", "Sem ITBI", `Primeiro imóvel de até ${brl0(t.isencaoAte)} é isento em São Paulo. Peça a isenção antes de pagar a guia.`] : i.reduzida ? ["info", "Alíquota menor na parte financiada", `São Paulo cobra 0,5% sobre até ${brl0(t.limiteReduzida)} financiados e 3% sobre o resto. Você paga ${brl(i.economia)} a menos do que 3% cheios.`] : ["info", "ITBI de 3%", "A alíquota menor vale para financiamento pelo SFH ou Minha Casa, Minha Vida dentro do teto."], ["info", "Outra cidade?", "Alíquota e isenção mudam por município. Os valores aqui são os da capital paulista em " + t.ano + "."]],
+          passos: [["ITBI", i.isento ? "isento" : `${brl0(i.reduzida)} × 0,5% + ${brl0(v.preco - i.reduzida)} × 3%`, i.isento ? "Isento" : brl(i.valor)], ["Registro", `preço × ${pct(v.registroPct / 100, 2)}${v.naoPrimeiro || v.foraSfh ? "" : " com 50% de desconto do primeiro imóvel"}`, brl(r.registro)], ["Total", "ITBI + registro + avaliação + mudança", brl(r.total)]], rodape: window.UI.fontes("itbiAliquota", "itbi", "lei6015") };
       }
     },
     juntar: {
+      oculta: true,
       nome: "🐷 Juntar a entrada", curto: "🐷 Juntar entrada", sub: "Quanto tempo falta",
       campos: () => [["alvo", "Valor que preciso (R$)"], ["guardado", "Já tenho (R$)", Loja.e.perfil.dinheiro], ["porMes", "Guardo por mês (R$)", Loja.e.perfil.guarda], ["rend", "Rendimento ao ano (%)", "", "0"]],
       conta(v) {
@@ -370,21 +371,24 @@
   }
 
   window.Paginas.calculadoras = {
-    titulo: "🧮 Calculadoras",
+    titulo: "Calculadoras",
     resultado, nomes: () => Object.keys(CALCS),
     montar(raiz) {
+      const pedida = window.App.rota().param;
+      if (pedida && CALCS[pedida] && !CALCS[pedida].oculta) atual = pedida;
+      if (CALCS[atual].oculta) atual = "banco";
       const desenhar = () => {
         const def = CALCS[atual];
         const guardado = (Loja.e.calc[atual] = Loja.e.calc[atual] || {});
         const campos = def.campos();
         const reais = campos.filter((c) => Array.isArray(c));
         const valor = (id, d) => (guardado[id] !== undefined ? guardado[id] : d || "");
-        raiz.innerHTML = `<div class="abas abas-rolar" role="tablist">${Object.entries(CALCS).map(([k, c]) => `<button role="tab" aria-selected="${k === atual}" class="${k === atual ? "ativo" : ""}" data-calc="${k}">${c.curto}</button>`).join("")}</div>
-          <div class="grid"><div class="c5">${card(def.nome, `${def.escolhasPrimeiro ? (def.escolhas || []).map(([id, rotulo, opcoes]) => selecao({ id, rotulo, opcoes, valor: guardado[id] })).join("") : ""}<div class="campos2">${campos.map((c) => typeof c === "string" ? `<h4 class="span2">${esc(c)}</h4>`
+        raiz.innerHTML = `<div class="abas abas-rolar" role="tablist">${Object.entries(CALCS).filter(([, c]) => !c.oculta).map(([k, c]) => `<button role="tab" aria-selected="${k === atual}" class="${k === atual ? "ativo" : ""}" data-calc="${k}">${c.curto}</button>`).join("")}</div>
+          <div class="grid"><div class="c5">${card(def.nome, `${def.escolhasPrimeiro ? (def.escolhas || []).map(([id, rotulo, opcoes]) => selecao({ id, rotulo, opcoes, valor: guardado[id] })).join("") : ""}<div class="campos2">${campos.map((c) => typeof c === "string" ? `<h3 class="h4" class="span2">${esc(c)}</h3>`
               : campo({ id: c[0], rotulo: c[1], valor: valor(c[0], c[2]), dica: c[3] ? (c[4] === "text" || c[4] === "dica" ? c[3] : "automático: " + c[3]) : "", modo: c[4] === "dica" ? "decimal" : c[4] || "decimal" })).join("")}</div>
             ${def.escolhasPrimeiro ? "" : (def.escolhas || []).map(([id, rotulo, opcoes]) => selecao({ id, rotulo, opcoes, valor: guardado[id] })).join("")}
             ${(def.marcas || []).map(([id, rotulo]) => marca({ id, rotulo, valor: guardado[id] })).join("")}
-            <div class="botoes"><button class="btn" id="zerar">🧹 Limpar campos</button></div>
+            <div class="botoes"><button class="btn" id="zerar">Limpar campos</button></div>
             ${reais.some((c) => c[3] && c[4] !== "text" && c[4] !== "dica") ? `<p class="nota">💡 Campos com "automático" usam o perfil e as regras do programa quando ficam vazios.</p>` : ""}`, { sub: def.sub })}</div>
             <div class="c7" id="saida"></div></div>`;
         const contar = () => {

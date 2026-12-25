@@ -14,10 +14,10 @@
 
   function texto(im, n) {
     const c = n.corretor, T = D.TIPOS_NEGOCIACAO;
-    const l = [`HISTÓRICO DA NEGOCIAÇÃO — ${im.nome}`, `Endereço: ${im.endereco || "não informado"}`, "",
-      `Corretor: ${c.nome || "—"} · CRECI ${c.creci || "—"}`, `Imobiliária: ${c.imobiliaria || "—"} · CRECI ${c.creciJ || "—"}`, `Contato: ${[c.telefone, c.email].filter(Boolean).join(" · ") || "—"}`, ""];
+    const l = [`HISTÓRICO DA NEGOCIAÇÃO: ${im.nome}`, `Endereço: ${im.endereco || "não informado"}`, "",
+      `Corretor: ${c.nome || "—"}, CRECI ${c.creci || "—"}`, `Imobiliária: ${c.imobiliaria || "—"}, CRECI ${c.creciJ || "—"}`, `Contato: ${[c.telefone, c.email].filter(Boolean).join(", ") || "—"}`, ""];
     n.eventos.slice().sort((a, b) => a.data.localeCompare(b.data)).forEach((e) => {
-      l.push(`${dataTxt(e.data)} — ${(T[e.tipo] || T.outro)[1]}: ${e.titulo}${num(e.valor) ? " (" + brl(num(e.valor)) + ")" : ""}${e.anexos ? ` [${e.anexos} anexo(s)]` : ""}`);
+      l.push(`${dataTxt(e.data)}, ${(T[e.tipo] || T.outro)[1]}: ${e.titulo}${num(e.valor) ? " (" + brl(num(e.valor)) + ")" : ""}${e.anexos ? ` [${window.UI.qtd(e.anexos, "anexo", "anexos")}]` : ""}`);
       if (e.texto) l.push("   " + e.texto);
     });
     return l.join("\n");
@@ -59,13 +59,13 @@
                   <div class="campo"><label for="evTipo">Tipo</label><select id="evTipo">${Object.entries(T).map(([k, [e, t]]) => `<option value="${k}">${e} ${t}</option>`).join("")}</select></div></div>
                 <div class="par">${campo({ id: "evTitulo", rotulo: "Resumo", valor: "", modo: "text", dica: "ex.: Proposta de R$ 270 mil à vista" })}${campo({ id: "evValor", rotulo: "Valor envolvido (R$)", valor: "" })}</div>
                 <div class="campo"><label for="evTexto">Detalhes</label><textarea id="evTexto" placeholder="O que foi dito, quem estava, prazos combinados"></textarea></div>
-                <button class="btn primario">📝 Registrar</button> <span class="dim">Depois, anexe fotos, vídeos e documentos no registro.</span></form>`)}
+                <button class="btn primario">Registrar</button> <span class="dim">Depois, anexe fotos, vídeos e documentos no registro.</span></form>`)}
               <div class="espaco"></div>
               ${card("📜 Linha do tempo", ev.length ? `<ol class="linha-tempo neg">${ev.map((e) => { const [ic, nm] = T[e.tipo] || T.outro; return `<li class="${e.tipo === "promessa" || e.tipo === "problema" ? "manual" : ""}">
-                  <time>${esc(dataTxt(e.data))} · ${ic} ${esc(nm)}</time><b>${esc(e.titulo || nm)}</b>${num(e.valor) ? ` <span class="selo-tag selo-cat">${brl(num(e.valor))}</span>` : ""}
+                  <time>${esc(dataTxt(e.data))} ${ic} ${esc(nm)}</time><b>${esc(e.titulo || nm)}</b>${num(e.valor) ? ` <span class="selo-tag selo-cat">${brl(num(e.valor))}</span>` : ""}
                   ${e.texto ? `<p>${esc(e.texto)}</p>` : ""}<div data-anexos="${e.id}"></div>
-                  <button class="btn pequeno perigo" data-del="${e.id}">🗑️ Apagar registro</button></li>`; }).join("")}</ol>` : `<div class="empty">Nada registrado. Anote cada visita, proposta e promessa com a data.</div>`,
-                { sub: "Do mais recente para o mais antigo", acoes: ev.length ? `<button class="btn pequeno" id="copiarNeg">📋 Copiar histórico</button>` : "" })}</div></div>`;
+                  <button class="btn pequeno perigo" data-del="${e.id}">Apagar registro</button></li>`; }).join("")}</ol>` : `<div class="empty">Nada registrado. Anote cada visita, proposta e promessa com a data.</div>`,
+                { sub: "Do mais recente para o mais antigo", acoes: ev.length ? `<button class="btn pequeno" id="copiarNeg">Copiar histórico</button>` : "" })}</div></div>`;
 
         window.App.ligarSeletor(raiz, desenhar);
         ligar(raiz.querySelector(".c5 .card"), c);

@@ -4,9 +4,9 @@
    Mapa: Leaflet + OpenStreetMap; endereços: Nominatim (OpenStreetMap), no máximo 1 consulta por segundo. */
 (function () {
   "use strict";
-  const { esc, card, num, brl0, aviso, modal, campo, selecao } = window.UI;
-  const NOMINATIM = "https://nominatim.openstreetmap.org";
-  const BRASIL = [-14.24, -51.93];
+  const { esc, card, num, brl0, reais, curto, aviso, selecao } = window.UI;
+  const { buscar: buscarEndereco, inverso, regiaoDe, temCoord, metros } = window.Geo;
+  const SAO_PAULO = [-23.5505, -46.6333];
   let mapa = null;            // instância do Leaflet (uma por vez)
 
   /* ---------- Leaflet sob demanda ---------- */
@@ -20,32 +20,6 @@
       document.head.appendChild(s);
     });
     return leafletP;
-  }
-
-  /* ---------- endereços (Nominatim): 1 pedido por segundo, só ao buscar ---------- */
-  let fila = Promise.resolve(), ultima = 0;
-  function nominatim(caminho) {
-    const vez = fila.then(async () => {
-      const espera = Math.max(0, ultima + 1100 - Date.now());
-      if (espera) await new Promise((ok) => setTimeout(ok, espera));
-      ultima = Date.now();
-      const r = await fetch(NOMINATIM + caminho, { referrerPolicy: "strict-origin-when-cross-origin", headers: { "Accept-Language": "pt-BR" } });
-      if (!r.ok) throw new Error(`A busca de endereços não respondeu (${r.status}). Tente de novo em instantes.`);
-      return r.json();
-    });
-    fila = vez.catch(() => {});
-    return vez;
-  }
-  const buscarEndereco = (q) => nominatim(`/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=br&q=${encodeURIComponent(q)}`);
-  const inverso = (lat, lon) => nominatim(`/reverse?format=jsonv2&addressdetails=1&zoom=16&lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}`);
-  // Endereço do Nominatim → { bairro, cidade, uf, rotulo }
-  function regiaoDe(r) {
-    const a = (r && r.address) || {};
-    const bairro = a.suburb || a.neighbourhood || a.quarter || a.city_district || a.district || "";
-    const cidade = a.city || a.town || a.village || a.municipality || a.county || "";
-    const uf = ((a["ISO3166-2-lvl4"] || "").split("-")[1] || "").toUpperCase();
-    const rotulo = [bairro, cidade].filter(Boolean).join(", ") + (uf ? " - " + uf : "") || (r && r.display_name) || "Região escolhida";
-    return { bairro, cidade, uf, rotulo };
   }
 
   /* ---------- buscas prontas nos portais ---------- */
@@ -67,17 +41,10 @@
     return l;
   }
 
-  /* ---------- distância (km) ---------- */
-  function km(a, b) {
-    const R = 6371, rad = (x) => (x * Math.PI) / 180;
-    const dLat = rad(b[0] - a[0]), dLon = rad(b[1] - a[1]);
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h));
-  }
-  const temCoord = (im) => Number.isFinite(+im.lat) && Number.isFinite(+im.lon) && im.lat !== "" && im.lon !== "";
+  const km = (a, b) => metros(a, b) / 1000;
 
   window.Paginas.mapa = {
-    titulo: "🗺️ Mapa e anúncios",
+    titulo: "Mapa e anúncios",
     montar(raiz) {
       const M = (Loja.e.mapa = Loja.e.mapa || {});
       if (!M.raio) M.raio = 2;
@@ -85,7 +52,9 @@
           <form class="busca-mapa" id="formBusca" role="search"><input id="q" type="search" placeholder="Endereço, bairro ou cidade" autocomplete="off" enterkeyhint="search" aria-label="Endereço, bairro ou cidade"><button class="btn primario" type="submit">Buscar</button></form>
           <ul class="resultados-busca" id="resBusca" hidden></ul>
           <div class="mapa-caixa" id="mapa"><div class="empty">Carregando o mapa…</div></div>
-          <div class="raios"><span>Raio:</span>${[1, 2, 5, 10].map((k) => `<button type="button" data-raio="${k}" class="${+M.raio === k ? "ativo" : ""}">${k} km</button>`).join("")}<button type="button" class="btn pequeno" id="aqui" style="margin-left:auto">📍 Onde estou</button></div>
+          <div class="camadas" role="group" aria-label="O que mostrar no mapa">${[["planta", "Compras na planta pelo programa"], ["metro", "Metrô e trem"]].map(([k, t]) => `<label class="chk-linha"><input type="checkbox" data-camada="${k}"${M["ver_" + k] === false ? "" : " checked"}> <span>${t}</span></label>`).join("")}</div>
+          <div class="gr-chave" style="margin:10px 0 0" id="legMapa"></div>
+          <div class="raios"><span>Raio:</span>${[1, 2, 5, 10].map((k) => `<button type="button" data-raio="${k}" class="${+M.raio === k ? "ativo" : ""}">${k} km</button>`).join("")}<button type="button" class="btn pequeno" id="aqui" style="margin-left:auto">Onde estou</button></div>
           <p class="atrib-mapa">Mapa e endereços: © colaboradores do OpenStreetMap. A região que você procura vai para o OpenStreetMap; os seus dados não saem do aparelho.</p>`, { sub: "Busque um endereço ou toque no mapa" })}</div>
         <div class="c4" id="painel"></div></div>`;
 
@@ -94,52 +63,35 @@
 
       function desenharPainel() {
         if (!Number.isFinite(+M.lat)) {
-          painel.innerHTML = card("📍 Nenhuma região ainda", `<div class="empty" style="padding:18px 6px">Busque um endereço, toque no mapa ou use <b>📍 Onde estou</b>. Aqui aparecem os seus imóveis da região e as buscas prontas nos portais.</div>`);
+          painel.innerHTML = card("📍 Nenhuma região ainda", `<p class="frase">Busque um endereço, toque no mapa ou use <b>Onde estou</b>. Aqui aparecem os seus imóveis da região e as buscas prontas nos portais.</p>`, { classe: "fixo" });
           return;
         }
         const rg = M.regiao || { rotulo: "Região escolhida", bairro: "", cidade: "", uf: "" };
-        const cap = window.Paginas.inicio.capacidade();
-        const teto = Math.max(cap.sac.imovel || 0, cap.price.imovel || 0);
+        const cap = window.Paginas.perfil.capacidade();
+        const teto = window.Paginas.plano.contas().maximo;
         const perto = Loja.e.imoveis.filter((im) => temCoord(im) && km([+M.lat, +M.lon], [+im.lat, +im.lon]) <= +M.raio);
         const semCoord = Loja.e.imoveis.filter((im) => !temCoord(im) && (im.endereco || "").trim().length > 5);
         painel.innerHTML = card(`🏘️ ${esc(rg.rotulo)}`, `
             <div class="par">${selecao({ id: "fTipo", rotulo: "Tipo", valor: M.tipo || "apto", opcoes: [["apto", "Apartamento"], ["casa", "Casa"]] })}${selecao({ id: "fQuartos", rotulo: "Quartos", valor: M.quartos || "", opcoes: [["", "Qualquer"], ["1", "1 ou mais"], ["2", "2 ou mais"], ["3", "3 ou mais"]] })}</div>
-            <p class="nota" style="margin-top:0">${cap.renda ? `Pelo seu perfil, procure imóveis de até <b>${brl0(teto || cap.sac.fin)}</b>. Use esse valor como preço máximo no portal.` : `Preencha a renda em <a href="#inicio">Meu perfil</a> para saber o preço máximo que cabe no bolso.`}</p>
-            <h4>Procurar à venda nesta região</h4>
+            <p class="nota" style="margin-top:0">${cap.renda ? `Pelo seu perfil, procure imóveis de até <b>${reais(teto || cap.sac.fin)}</b>. Use esse valor como preço máximo no portal.` : `Preencha a renda em <a href="#perfil">Meu perfil</a> para saber o preço máximo que cabe no bolso.`}</p>
+            <h3 class="h4">Procurar à venda nesta região</h3>
             <ul class="portais">${portais(rg, { tipo: M.tipo, quartos: M.quartos }).map(([n, d, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗<small>${esc(d)}</small></a></li>`).join("")}</ul>
             <p class="nota">Os portais não liberam os anúncios para outros apps. A busca abre no site deles, já filtrada; achou um bom? Guarde aqui.</p>
-            <div class="botoes"><button type="button" class="btn primario" id="guardar">➕ Guardar um anúncio</button></div>`, { sub: `Raio de ${M.raio} km` })
-          + `<div class="espaco"></div>` + card("🏠 Seus imóveis aqui", (perto.length ? `<ul class="kv-lista" style="margin-top:0">${perto.map((im) => `<li><span><a href="#imoveis" data-abrir="${im.id}">${esc(im.nome)}</a><small class="dim" style="display:block">${[km([+M.lat, +M.lon], [+im.lat, +im.lon]).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " km", esc(im.endereco || "")].filter(Boolean).join(" · ")}</small></span><b>${num(im.preco) ? brl0(num(im.preco)) : "—"}</b></li>`).join("")}</ul>`
+            <div class="botoes"><a class="btn primario" href="#receber">Colar um anúncio</a><button type="button" class="btn" id="guardar">Guardar neste ponto</button></div>`, { sub: `Raio de ${M.raio} km` })
+          + `<div class="espaco"></div>` + card("🏠 Seus imóveis aqui", (perto.length ? `<ul class="kv-lista" style="margin-top:0">${perto.map((im) => `<li><span><a href="#imoveis/${im.id}">${esc(im.nome)}</a><small class="dim" style="display:block">${[km([+M.lat, +M.lon], [+im.lat, +im.lon]).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " km", esc(im.endereco || "")].filter(Boolean).join(", ")}</small></span><b>${num(im.preco) ? brl0(num(im.preco)) : "—"}</b></li>`).join("")}</ul>`
             : `<p style="margin-top:0" class="dim">Nenhum imóvel seu dentro de ${M.raio} km.</p>`)
-            + (semCoord.length ? `<p class="nota">${semCoord.length} imóvel(is) com endereço ainda não aparecem no mapa.</p><div class="botoes"><button type="button" class="btn pequeno" id="localizar">📍 Localizar no mapa</button></div>` : ""), { sub: "Amarelos no mapa" });
+            + (semCoord.length ? `<p class="nota">${semCoord.length === 1 ? "1 imóvel com endereço ainda não aparece" : semCoord.length + " imóveis com endereço ainda não aparecem"} no mapa.</p><div class="botoes"><button type="button" class="btn pequeno" id="localizar">Localizar no mapa</button></div>` : ""), { sub: "Pinos amarelos no mapa" });
 
         painel.querySelector("#fTipo").onchange = (e) => { M.tipo = e.target.value; Loja.salvar(); desenharPainel(); };
         painel.querySelector("#fQuartos").onchange = (e) => { M.quartos = e.target.value; Loja.salvar(); desenharPainel(); };
         painel.querySelector("#guardar").onclick = () => guardarAnuncio(rg);
-        painel.querySelectorAll("[data-abrir]").forEach((a) => (a.onclick = () => { try { sessionStorage.setItem("mc-abrir-imovel", a.dataset.abrir); } catch (e) { /* ignora */ } }));
         const loc = painel.querySelector("#localizar");
         if (loc) loc.onclick = () => localizarMeus(loc);
       }
 
-      // Guarda um anúncio achado no portal como imóvel (com a posição da região).
+      // Guarda um imóvel já com a posição escolhida no mapa.
       function guardarAnuncio(rg) {
-        const m = modal("➕ Guardar um anúncio", `${campo({ id: "gLink", rotulo: "Link do anúncio", modo: "url", dica: "https://...", valor: "" })}
-          ${campo({ id: "gNome", rotulo: "Apelido do imóvel", modo: "text", dica: "ex.: Apto 2 quartos perto do metrô", valor: "" })}
-          <div class="par">${campo({ id: "gPreco", rotulo: "Preço (R$)", valor: "" })}${campo({ id: "gQuartos", rotulo: "Quartos", modo: "numeric", valor: "" })}</div>
-          ${campo({ id: "gEnd", rotulo: "Endereço", modo: "text", valor: rg.rotulo })}
-          <p class="nota">O imóvel entra em Pesquisar → Imóveis, marcado no ponto que você escolheu no mapa. Depois dá para completar fotos, condomínio e o resto.</p>`, {
-          ok: "Guardar",
-          aoSalvar(el) {
-            const v = (id) => el.querySelector("#" + id).value.trim();
-            if (!v("gNome")) { aviso("Dê um apelido ao imóvel"); el.querySelector("#gNome").focus(); return false; }
-            const im = { id: Loja.novoId(), nome: v("gNome"), tipo: M.tipo === "casa" ? "casa" : "apto", situacao: "usado", vendedor: "pf", status: "analise", estrelas: 0,
-              anuncio: v("gLink"), preco: v("gPreco"), quartos: v("gQuartos"), endereco: v("gEnd"), lat: +(+M.lat).toFixed(6), lon: +(+M.lon).toFixed(6),
-              criado: new Date().toISOString(), pros: [], contras: [], historico: [{ d: new Date().toISOString(), t: "🗺️ Guardado pelo mapa" + (v("gPreco") ? " por " + brl0(num(v("gPreco"))) : ""), tipo: "auto" }] };
-            Loja.e.imoveis.push(im); Loja.salvar();
-            aviso("✅ Imóvel guardado"); desenharPainel(); marcarMeus();
-          }
-        });
-        m.classList.add("largo");
+        window.Paginas.imoveis.formulario({ tipo: M.tipo === "casa" ? "casa" : "apto", quartos: M.quartos || "", bairro: rg.bairro || "", endereco: "", lat: +(+M.lat).toFixed(6), lon: +(+M.lon).toFixed(6) }, () => { aviso("Imóvel guardado"); if (raiz.isConnected) { desenharPainel(); marcarMeus(); } });
       }
 
       // Procura a posição dos imóveis pelo endereço (1 por segundo, para respeitar o OpenStreetMap).
@@ -148,13 +100,10 @@
         botao.disabled = true;
         let achou = 0;
         for (let i = 0; i < lista.length; i++) {
-          botao.textContent = `⏳ Localizando ${i + 1} de ${lista.length}…`;
-          try {
-            const r = await buscarEndereco(lista[i].endereco);
-            if (r && r[0]) { lista[i].lat = +(+r[0].lat).toFixed(6); lista[i].lon = +(+r[0].lon).toFixed(6); achou++; Loja.salvar(); }
-          } catch (e) { aviso("⚠️ " + e.message); break; }
+          botao.textContent = `Localizando ${i + 1} de ${lista.length}…`;
+          if (await window.Paginas.imoveis.localizar(lista[i])) achou++;
         }
-        aviso(achou ? `📍 ${achou} imóvel(is) no mapa` : "Não achei esses endereços. Confira se têm rua, número e cidade.");
+        aviso(achou ? (achou === 1 ? "1 imóvel no mapa" : `${achou} imóveis no mapa`) : "Não achei esses endereços. Confira se têm rua, número e cidade.");
         if (raiz.isConnected) { desenharPainel(); marcarMeus(); }
       }
 
@@ -163,13 +112,37 @@
         if (meus) meus.remove();
         meus = window.L.layerGroup(Loja.e.imoveis.filter(temCoord).map((im) =>
           window.L.marker([+im.lat, +im.lon], { icon: window.L.divIcon({ className: "", html: '<div class="mapa-pino meu"></div>', iconSize: [28, 28], iconAnchor: [14, 28] }), title: im.nome })
-            .bindPopup(`<b>${esc(im.nome)}</b><br>${num(im.preco) ? brl0(num(im.preco)) : "Sem preço"}<br><a href="#imoveis" data-abrir-pop="${im.id}">Abrir ficha</a>`))).addTo(mapa);
+            .bindPopup(`<b>${esc(im.nome)}</b><br>${num(im.preco) ? brl0(num(im.preco)) : "Sem preço"}<br><a href="#imoveis/${im.id}">Abrir ficha</a>`))).addTo(mapa);
       }
+      // Camadas de São Paulo: compras na planta pelo programa (amarelo = cabe no bolso) e estações.
+      const camadas = {};
+      async function marcarCamadas() {
+        if (!mapa || !window.L) return;
+        const L = window.L, max = window.Paginas.plano.contas().maximo;
+        const por = async (k, montar) => {
+          if (camadas[k]) { camadas[k].remove(); camadas[k] = null; }
+          if (M["ver_" + k] === false) return;
+          try { const c = await montar(); if (mapa && c) camadas[k] = c.addTo(mapa); } catch (e) { /* sem os dados, o mapa segue sem a camada */ }
+        };
+        const tela = L.canvas({ padding: 0.4 });
+        await por("metro", async () => {
+          const E = await window.SP.estacoes();
+          return L.layerGroup(E.lista.map((e) => { const x = E.linhas[e.linhas[0]] || ["", "#5B6A82"]; return L.circleMarker([e.lat, e.lon], { renderer: tela, radius: 5, weight: 2.5, color: x[1], fillColor: e.obra ? x[1] : "#fff", fillOpacity: e.obra ? 0.25 : 1, dashArray: e.obra ? "2 3" : null }).bindPopup(`<b>${esc(e.nome)}</b><br>${e.linhas.map((l) => `Linha ${esc(l)} ${esc((E.linhas[l] || [""])[0])}`).join("<br>")}${e.obra ? `<br>Em obra${e.abre ? ", prevista para " + esc(e.abre) : ""}` : ""}`); }));
+        });
+        await por("planta", async () => {
+          const P = await window.SP.planta();
+          return L.layerGroup(P.lista.filter((i) => i.lat !== null && i.n12 > 0).map((i) => L.circleMarker([i.lat, i.lon], { renderer: tela, radius: Math.min(9, 4 + Math.sqrt(i.n12) / 6), weight: 1, color: "#13213B", fillColor: max && i.v <= max ? "#F5B83D" : "#5B93EA", fillOpacity: 0.9 })
+            .bindPopup(() => { const d = document.createElement("div"); d.innerHTML = `<b>${esc(i.endereco)}</b><br>${esc(i.bairro || i.distrito)}<br><b>${reais(i.v)}</b> em ${i.n12} compras na planta em 12 meses<br>Metade de ${curto(i.q1)} a ${curto(i.q3)}<br><a href="#" data-g="1">Guardar em Meus imóveis</a>`; d.querySelector("[data-g]").onclick = (ev) => { ev.preventDefault(); mapa.closePopup(); window.Paginas.imoveis.formulario({ nome: `Apto ${i.rua.replace(/^\S+ /, "")}${i.num ? ", " + i.num : ""}`, situacao: "planta", vendedor: "pj", endereco: i.endereco, bairro: i.bairro || i.distrito, preco: window.Calc.moedaExibir(i.v, num), lat: i.lat, lon: i.lon }, (im) => { location.hash = "#imoveis/" + im.id; }); }; return d; })));
+        });
+        const leg = raiz.querySelector("#legMapa");
+        if (leg) leg.innerHTML = M.ver_planta === false ? "" : `${max ? `<span><i style="background:#F5B83D;border-radius:50%"></i>Preço típico de até ${curto(max)}, o que você alcança</span><span><i style="background:#5B93EA;border-radius:50%"></i>Acima disso</span>` : '<span><i style="background:#5B93EA;border-radius:50%"></i>Quanto maior, mais compras em 12 meses</span>'}`;
+      }
+      raiz.querySelectorAll("[data-camada]").forEach((c) => c.addEventListener("change", () => { M["ver_" + c.dataset.camada] = c.checked; Loja.salvar(); marcarCamadas(); }));
       function marcarAlvo() {
         if (!mapa || !window.L || !Number.isFinite(+M.lat)) return;
         const L = window.L, p = [+M.lat, +M.lon];
         if (alvo) alvo.setLatLng(p); else alvo = L.marker(p, { icon: L.divIcon({ className: "", html: '<div class="mapa-pino alvo"></div>', iconSize: [28, 28], iconAnchor: [14, 28] }), keyboard: false }).addTo(mapa);
-        const cor = getComputedStyle(document.documentElement).getPropertyValue("--cy").trim() || "#1F4E8C";
+        const cor = getComputedStyle(document.documentElement).getPropertyValue("--cy").trim() || "#1D4B8F";
         if (circulo) { circulo.setLatLng(p); circulo.setRadius(+M.raio * 1000); circulo.setStyle({ color: cor, fillColor: cor }); }
         else circulo = L.circle(p, { radius: +M.raio * 1000, color: cor, weight: 2, fillColor: cor, fillOpacity: 0.08 }).addTo(mapa);
       }
@@ -195,7 +168,7 @@
         e.preventDefault();
         const q = raiz.querySelector("#q").value.trim();
         if (q.length < 3) { aviso("Digite um endereço, bairro ou cidade"); return; }
-        res.hidden = false; res.innerHTML = `<li><button type="button" disabled>⏳ Procurando…</button></li>`;
+        res.hidden = false; res.innerHTML = `<li><button type="button" disabled>Procurando…</button></li>`;
         try {
           const l = await buscarEndereco(q);
           res.innerHTML = l.length ? l.map((r, i) => `<li><button type="button" data-i="${i}">${esc(r.display_name)}</button></li>`).join("") : `<li><button type="button" disabled>Nada encontrado. Tente com o nome da cidade.</button></li>`;
@@ -203,7 +176,7 @@
             const r = l[+b.dataset.i]; res.hidden = true;
             escolher(+r.lat, +r.lon, regiaoDe(r), r.addresstype === "city" || r.addresstype === "town" ? 12 : 15);
           }));
-        } catch (er) { res.innerHTML = `<li><button type="button" disabled>⚠️ ${esc(er.message)}</button></li>`; }
+        } catch (er) { res.innerHTML = `<li><button type="button" disabled>${esc(er.message)}</button></li>`; }
       };
       raiz.querySelectorAll("[data-raio]").forEach((b) => (b.onclick = () => {
         M.raio = +b.dataset.raio; Loja.salvar();
@@ -223,23 +196,19 @@
         if (!el || !el.isConnected) return;
         if (mapa) { mapa.remove(); mapa = null; }
         el.innerHTML = "";
-        const centro = Number.isFinite(+M.lat) ? [+M.lat, +M.lon] : BRASIL;
-        mapa = L.map(el, { zoomControl: true, scrollWheelZoom: true, tap: true }).setView(centro, Number.isFinite(+M.lat) ? (M.zoom || 14) : 4);
+        const temAlvo = Number.isFinite(+M.lat), centro = temAlvo ? [+M.lat, +M.lon] : SAO_PAULO;
+        mapa = L.map(el, { zoomControl: true, scrollWheelZoom: true, tap: true }).setView(centro, temAlvo ? (M.zoom || 14) : 11);
         mapa.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>', referrerPolicy: "strict-origin-when-cross-origin" }).addTo(mapa);
         mapa.on("click", (e) => escolher(e.latlng.lat, e.latlng.lng, null));
         mapa.on("zoomend", () => { M.zoom = mapa.getZoom(); });
-        mapa.on("popupopen", (e) => {
-          const a = e.popup.getElement().querySelector("[data-abrir-pop]");
-          if (a) a.onclick = () => { try { sessionStorage.setItem("mc-abrir-imovel", a.dataset.abrirPop); } catch (er) { /* ignora */ } };
-        });
-        marcarAlvo(); marcarMeus();
+        marcarAlvo(); marcarMeus(); marcarCamadas();
         setTimeout(() => mapa && mapa.invalidateSize(), 60);
-      }).catch((e) => { const el = raiz.querySelector("#mapa"); if (el) el.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}<br>As buscas prontas ao lado continuam funcionando.</div>`; });
+      }).catch((e) => { const el = raiz.querySelector("#mapa"); if (el) el.innerHTML = `<div class="empty">${esc(e.message)}<br>As buscas prontas ao lado continuam funcionando.</div>`; });
     }
   };
   // Ao sair da página, o mapa é desfeito (não fica nada escutando a janela).
-  window.addEventListener("hashchange", () => { if (mapa && location.hash !== "#mapa") { mapa.remove(); mapa = null; } });
+  window.addEventListener("hashchange", () => { if (mapa && !/^#mapa\b/.test(location.hash)) { mapa.remove(); mapa = null; } });
   // Troca de tema: o círculo acompanha a cor de destaque.
-  document.addEventListener("tema", () => { if (mapa && location.hash === "#mapa") window.App.desenhar(true); });
+  document.addEventListener("tema", () => { if (mapa && /^#mapa\b/.test(location.hash)) window.App.desenhar(true); });
 })();

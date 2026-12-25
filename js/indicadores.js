@@ -81,9 +81,9 @@
     const blocos = b ? TIPOS.filter(([k]) => b[k] && b[k].lista && b[k].lista.length).map(([k, nome]) => Object.assign({ k, nome }, b[k])) : [];
     if (!blocos.length) return "";
     const { card, tabela, esc } = window.UI;
-    return card("🏦 Juros médios por banco", blocos.map((x, i) => `<details${i ? "" : " open"}><summary>${esc(x.nome)} · ${mesTxt(x.mes)}</summary>${tabela(["Banco", "Ao ano", "Ao mês"], x.lista.slice(0, max).map((l) => [l.banco, pctTxt(l.ano), pctTxt(l.mes)]), { compacta: true })}</details>`).join("")
+    return card("🏦 Juros médios por banco", blocos.map((x, i) => `<details${i ? "" : " open"}><summary>${esc(x.nome)}, ${mesTxt(x.mes)}</summary>${tabela(["Banco", "Ao ano", "Ao mês"], x.lista.slice(0, max).map((l) => [l.banco, pctTxt(l.ano), pctTxt(l.mes)]), { compacta: true })}</details>`).join("")
       + `<p class="nota pad2">Média dos contratos de cada banco no mês, informada ao Banco Central. No SFH entram também contratos com FGTS (Minha Casa, Minha Vida e Pró-Cotista), então a média fica abaixo da taxa de balcão. É só referência: a sua proposta depende de renda, relacionamento, seguro e prazo.</p>`,
-    { pad: false, sub: "Banco Central · atualizado sozinho todo dia" });
+    { pad: false, sub: "Do Banco Central, atualizado todo dia" });
   }
   window.Indicadores = { info: () => info, carregar, PADRAO, mesTxt, pctTxt, referencia, tabelaBancos };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => carregar()); else setTimeout(() => carregar(), 0);

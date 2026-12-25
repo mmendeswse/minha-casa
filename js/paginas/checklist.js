@@ -65,7 +65,7 @@
             ${kpi({ rotulo: "🚩 Problemas", valor: String(r.problemas), sub: r.problemas ? "Resolva antes de pagar" : "Nenhum marcado", fracao: r.total ? r.problemas / r.total : 0, cor: "var(--down)" })}
             ${kpi({ rotulo: "⭐ Essenciais pendentes", valor: String(pendenciasCriticas(id).filter((x) => !x.problema).length), sub: "Não assine com pendência" })}</div>
           <div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"], ["problemas", "🚩 Problemas"]].map(([v, t]) => `<button data-filtro="${v}" class="${filtroAtual() === v ? "ativo" : ""}" aria-pressed="${filtroAtual() === v}">${t}</button>`).join("")}</div>
-            <button class="btn" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div>
+            <button class="btn" id="imprimir">Imprimir ou salvar PDF</button></div>
           ${grupos || card("Nada neste filtro", `<div class="empty">Escolha outro filtro.</div>`)}`;
         window.App.ligarSeletor(raiz, desenhar);
         raiz.querySelectorAll("[data-filtro]").forEach((b) => (b.onclick = () => { filtro = b.dataset.filtro; desenhar(); }));

@@ -9,7 +9,7 @@
   const enc = encodeURIComponent;
   const digitos = (v) => String(v || "").replace(/\D/g, "");
   const urlSegura = (u) => window.Paginas.imoveis.urlSegura(u);
-  const dominio = (u) => { try { return new URL(urlSegura(u)).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  const dominio = (u) => { if (!u) return ""; try { return new URL(urlSegura(u)).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
   const dataTxt = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
   const cnpjTxt = (v) => { const d = digitos(v); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : v || ""; };
 
@@ -115,7 +115,7 @@ Responda com um fato por linha, começando com ✅ (ponto positivo), ⚠️ (pre
     let v;
     if (rk.nivel[0] === "perigo") v = ["perigo", rk.nivel[1].replace(/^\S+\s/, ""), "Problemas graves e repetidos nos processos e reclamações. Só avance com explicação por escrito ou escolha outra construtora."];
     else if (neg >= 3 || (neg && neg >= pos)) v = ["perigo", "Muitos sinais de alerta", "Só avance se cada preocupação tiver explicação por escrito. Considere outra construtora."];
-    else if (essPend.length) v = ["aviso", `Investigação incompleta: faltam ${essPend.length} itens essenciais`, essPend.map((x) => x[2]).join(" · ")];
+    else if (essPend.length) v = ["aviso", `Investigação incompleta: faltam ${essPend.length} itens essenciais`, essPend.map((x) => x[2]).join("; ")];
     else if (neg) v = ["aviso", "Bom histórico, com pontos a esclarecer", "Peça explicação sobre as preocupações antes de assinar."];
     else v = ["sucesso", "Nenhum sinal de alerta encontrado", "Continue conferindo a matrícula, o registro de incorporação e o contrato."];
     return { pos, neg, essPend, feitos, v, risco: rk };
@@ -142,17 +142,17 @@ Responda com um fato por linha, começando com ✅ (ponto positivo), ⚠️ (pre
 
   function lista(raiz, redesenhar) {
     const l = Loja.e.construtoras;
-    raiz.innerHTML = `<div class="barra"><p>Cadastre o site e o CNPJ da construtora para investigar o histórico e anotar o que encontrar.</p><button class="btn primario" id="nova">➕ Nova construtora</button></div>
+    raiz.innerHTML = `<div class="barra"><p>Cadastre o site e o CNPJ da construtora para investigar o histórico e anotar o que encontrar.</p><button class="btn primario" id="nova">Nova construtora</button></div>
       ${l.length ? `<div class="grid">${l.map((ct) => {
         const a = avaliar(ct), im = Loja.e.imoveis.filter((i) => i.construtoraId === ct.id);
         return `<div class="c4"><article class="cartao-item ${a.v[0]}">
-          <div class="linha1"><div><div class="nome">🏢 ${esc(ct.nome)}</div><div class="tipo">${esc(dominio(ct.site) || "sem site")}${ct.cnpj ? " · " + esc(cnpjTxt(ct.cnpj)) : ""}</div></div></div>
+          <div class="linha1"><div><div class="nome">🏢 ${esc(ct.nome)}</div><div class="tipo">${esc(dominio(ct.site) || "sem site")}${ct.cnpj ? ", " + esc(cnpjTxt(ct.cnpj)) : ""}</div></div></div>
           <div class="mini"><span class="selo-tag ${a.risco.nivel[0] === "perigo" ? "selo-atrasado" : a.risco.nivel[0] === "aviso" ? "selo-pendente" : "selo-cat"}">${a.risco.nivel[1]}</span><span class="selo-tag selo-ok">✅ ${a.pos}</span><span class="selo-tag selo-atrasado">⚠️ ${a.neg}</span><span class="selo-tag selo-cat">🔍 ${a.feitos} de ${D.CONSTRUTORA_ROTEIRO.length} verificados</span></div>
           ${alertas([a.v])}
           <div class="rodape">🏠 ${im.length ? im.map((i) => esc(i.nome)).join(", ") : "Nenhum imóvel ligado"}</div>
-          <div class="botoes"><button class="btn pequeno primario" data-abrir="${ct.id}">🔍 Investigar</button></div></article></div>`;
-      }).join("")}</div>` : card("🏢 Nenhuma construtora cadastrada", `<div class="empty">Toque em <b>➕ Nova construtora</b> e informe o site.<br>O app monta as buscas e um roteiro do que verificar.</div>`)}
-      ${card("⚖️ Os problemas que mais geram processos", `<ul class="lista">${D.PROBLEMAS.map(([, e, t, , porque]) => `<li><b>${e} ${esc(t)}</b> — ${esc(porque)}</li>`).join("")}</ul>${fontes("procon", "mcmvVicios", "recJud")}`, { sub: "A ficha de cada construtora mede o risco em cada um" })}`;
+          <div class="botoes"><button class="btn pequeno primario" data-abrir="${ct.id}">Investigar</button></div></article></div>`;
+      }).join("")}</div>` : card("🏢 Nenhuma construtora cadastrada", `<div class="empty">Toque em <b>Nova construtora</b> e informe o site.<br>O app monta as buscas e um roteiro do que verificar.</div>`)}<div class="espaco"></div>
+      ${card("⚖️ Os problemas que mais geram processos", `<ul class="lista">${D.PROBLEMAS.map(([, e, t, , porque]) => `<li><b>${e} ${esc(t)}.</b> ${esc(porque)}</li>`).join("")}</ul>${fontes("procon", "mcmvVicios", "recJud")}`, { sub: "A ficha de cada construtora mede o risco em cada um" })}`;
     raiz.querySelector("#nova").onclick = () => formulario(null, redesenhar);
     raiz.querySelectorAll("[data-abrir]").forEach((b) => (b.onclick = () => { aberta = b.dataset.abrir; abaCt = "investigar"; redesenhar(); window.scrollTo(0, 0); }));
   }
@@ -167,7 +167,7 @@ Responda com um fato por linha, começando com ✅ (ponto positivo), ⚠️ (pre
     const coluna = (tipo) => {
       const l = f.map((x, i) => ({ ...x, i })).filter((x) => x.tipo === tipo).sort((x, y) => (y.d || "").localeCompare(x.d || ""));
       return l.length ? `<ul class="fatos">${l.map((x) => { const c = catDe(x); return `<li><div><span>${esc(x.texto)}</span>
-          <small>${c ? `<span class="selo-tag selo-cat">${esc(nomeProb[c])}</span> ` : ""}${x.d ? esc(dataTxt(x.d)) : ""}${x.fonte ? ` · <a href="${esc(x.fonte)}" target="_blank" rel="noopener noreferrer">fonte ↗</a>` : " · sem fonte"}</small></div>
+          <small>${c ? `<span class="selo-tag selo-cat">${esc(nomeProb[c])}</span> ` : ""}${[x.d ? esc(dataTxt(x.d)) : "", x.fonte ? `<a href="${esc(x.fonte)}" target="_blank" rel="noopener noreferrer">fonte ↗</a>` : "sem fonte"].filter(Boolean).join(", ")}</small></div>
           <button class="x" data-rmf="${x.i}" aria-label="Remover">✕</button></li>`; }).join("")}</ul>` : `<div class="empty">Nada anotado.</div>`;
     };
     const rk = a.risco;
@@ -183,16 +183,16 @@ Responda com um fato por linha, começando com ✅ (ponto positivo), ⚠️ (pre
       investigar: () => `<div class="grid"><div class="c7">${card("🔍 Buscas prontas", `<div class="atalhos">${links(ct).map(([e, t, u, d]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${e} ${esc(t)}</b><span>${esc(d)}</span></a>`).join("")}</div>
           <p class="nota">Abra cada busca e anote o que encontrar nas abas Processos e Fatos.</p>`, { sub: "Montadas com o nome, o site e o CNPJ" })}</div>
         <div class="c5">${card("🤖 Pesquisa com o Claude", `<p class="nota">1️⃣ Copie o pedido e cole numa conversa com o Claude (ou outro assistente com busca na web).<br>2️⃣ Cole a resposta aqui: cada linha com ✅, ⚠️ ou ℹ️ vira um fato e é ligada ao tipo de problema automaticamente.</p>
-          <div class="botoes"><button class="btn primario" id="copiarPedido">📋 Copiar pedido de pesquisa</button></div>
+          <div class="botoes"><button class="btn primario" id="copiarPedido">Copiar pedido de pesquisa</button></div>
           <div class="campo pad-t"><label for="colar">Resposta da pesquisa</label><textarea id="colar" rows="5" placeholder="✅ Fundada em 1998, CNPJ ativo | fonte: https://...&#10;⚠️ 12 processos por atraso em 2025 | fonte: https://..."></textarea></div>
-          <button class="btn" id="importar">📥 Adicionar fatos</button>`)}</div></div>`,
+          <button class="btn" id="importar">Adicionar fatos</button>`)}</div></div>`,
       problemas: () => `<p class="nota">Os 9 problemas que mais geram processos e reclamações contra construtoras. Busque cada um e marque o que encontrou. Fatos anotados também contam.</p>
         <div class="grid">${rk.n.map((x) => { const P = D.PROBLEMAS.find((p) => p[0] === x.id); return `<div class="c6"><article class="prob nivel-${x.nivel || "vazio"}">
           <div class="prob-topo"><b>${x.ic} ${esc(x.nome)}</b><span class="selo-tag ${x.peso === 3 ? "selo-atrasado" : x.peso === 2 ? "selo-pendente" : "selo-cat"}">gravidade ${["", "baixa", "média", "alta"][x.peso]}</span></div>
-          ${x.negs || x.pos ? `<p class="nota">📌 ${x.negs ? x.negs + " preocupação(ões)" : ""}${x.negs && x.pos ? " · " : ""}${x.pos ? x.pos + " ponto(s) positivo(s)" : ""} nos fatos${x.sugerido ? ` · nível sugerido: ${D.NIVEIS_PROBLEMA[x.nivel][0]} ${D.NIVEIS_PROBLEMA[x.nivel][1]}` : ""}</p>` : ""}
+          ${x.negs || x.pos ? `<p class="nota">📌 ${x.negs ? x.negs + (x.negs === 1 ? " preocupação" : " preocupações") + "" : ""}${x.negs && x.pos ? " e " : ""}${x.pos ? x.pos + (x.pos === 1 ? " ponto positivo" : " pontos positivos") + "" : ""} nos fatos${x.sugerido ? `. Nível sugerido: ${D.NIVEIS_PROBLEMA[x.nivel][0]} ${D.NIVEIS_PROBLEMA[x.nivel][1]}` : ""}</p>` : ""}
           <div class="estados" role="group" aria-label="${esc(x.nome)}">${Object.entries(D.NIVEIS_PROBLEMA).filter(([k]) => k).map(([k, [e, t]]) => `<button type="button" data-pb="${x.id}" data-v="${k}" class="${x.marcado === k ? "ativo " + (k === "nada" ? "ok" : k === "muitos" ? "problema" : "falta") : ""}" aria-pressed="${x.marcado === k}">${e} ${t}</button>`).join("")}</div>
           <div class="botoes"><a class="btn pequeno" href="${esc("https://www.jusbrasil.com.br/busca?q=" + enc(`"${ct.nome}" ${P[8]}`))}" target="_blank" rel="noopener noreferrer">⚖️ Processos</a>
-            <a class="btn pequeno" href="${esc("https://www.reclameaqui.com.br/busca/?q=" + enc(ct.nome))}" target="_blank" rel="noopener noreferrer">📣 Reclamações</a>
+            <a class="btn pequeno" href="${esc("https://www.reclameaqui.com.br/busca/?q=" + enc(ct.nome))}" target="_blank" rel="noopener noreferrer">Reclamações</a>
             <a class="btn pequeno" href="${esc(g(`"${ct.nome}" ${P[8]}`))}" target="_blank" rel="noopener noreferrer">🔎 Web</a></div>
           <details><summary>Por que acontece e como se proteger</summary><dl class="prob-info">
             <dt>🧩 Por que acontece</dt><dd>${esc(P[4])}</dd><dt>👀 Sinais antes de comprar</dt><dd>${esc(P[5])}</dd>
@@ -212,21 +212,21 @@ Responda com um fato por linha, começando com ✅ (ponto positivo), ⚠️ (pre
         <div class="c5">${card("👍 Por que confiar", a.pos ? `<ul class="pc pos">${[...f.filter((x) => x.tipo === "pos").map((x) => x.texto), ...D.CONSTRUTORA_ROTEIRO.filter(([k]) => r[k] === "ok").map(([, e, t]) => `${e} ${t}`), ...rk.n.filter((x) => x.nivel === "nada").map((x) => `${x.ic} Sem casos de ${x.nome.toLowerCase()}`)].map((t) => `<li><span>${esc(t)}</span></li>`).join("")}</ul>` : `<div class="empty">Nenhum ponto positivo anotado ainda.</div>`)}</div></div>`
     };
     const pesquisados = rk.n.filter((x) => x.nivel).length;
-    raiz.innerHTML = `<div class="barra"><button class="btn" id="voltar">← Voltar às construtoras</button>
-        <div class="botoes"><button class="btn" id="editar">✏️ Editar</button><button class="btn perigo" id="excluir">🗑️ Excluir</button></div></div>
+    raiz.innerHTML = `<div class="barra"><button class="btn" id="voltar">Voltar às construtoras</button>
+        <div class="botoes"><button class="btn" id="editar">Editar</button><button class="btn perigo" id="excluir">Excluir</button></div></div>
       <div class="ficha-topo"><div><h2>🏢 ${esc(ct.nome)}</h2>
-        <p class="dim">${ct.site ? `<a href="${esc(urlSegura(ct.site))}" target="_blank" rel="noopener noreferrer">🌐 ${esc(dominio(ct.site))}</a>` : "Sem site"}${ct.cnpj ? " · 🪪 " + esc(cnpjTxt(ct.cnpj)) : ""}${ct.cidade ? " · 📍 " + esc(ct.cidade) : ""}</p>
+        <p class="dim">${ct.site ? `<a href="${esc(urlSegura(ct.site))}" target="_blank" rel="noopener noreferrer">🌐 ${esc(dominio(ct.site))}</a>` : "Sem site"}${ct.cnpj ? ", 🪪 " + esc(cnpjTxt(ct.cnpj)) : ""}${ct.cidade ? ", 📍 " + esc(ct.cidade) : ""}</p>
         ${im.length ? `<p class="dim">🏠 Imóveis: ${im.map((i) => esc(i.nome)).join(", ")}</p>` : ""}${ct.obs ? `<p class="nota">📝 ${esc(ct.obs)}</p>` : ""}</div></div>
       <div class="kpi-row">
-        ${kpi({ rotulo: "🎯 Risco", valor: rk.nivel[1].replace(/^\S+\s/, ""), sub: `${rk.pontos} ponto(s) · ${pesquisados} de ${D.PROBLEMAS.length} problemas pesquisados`, fracao: Math.min(1, rk.pontos / 10), cor: rk.nivel[0] === "perigo" ? "var(--down)" : rk.nivel[0] === "aviso" ? "var(--acc)" : "var(--up)" })}
-        ${kpi({ rotulo: "✅ Positivos · ⚠️ Preocupações", valor: `${a.pos} · ${a.neg}`, sub: "Fatos e verificações" })}
+        ${kpi({ rotulo: "🎯 Risco", valor: rk.nivel[1].replace(/^\S+\s/, ""), sub: `${window.UI.qtd(rk.pontos, "ponto", "pontos")}, ${pesquisados} de ${D.PROBLEMAS.length} problemas pesquisados`, fracao: Math.min(1, rk.pontos / 10), cor: rk.nivel[0] === "perigo" ? "var(--down)" : rk.nivel[0] === "aviso" ? "var(--acc)" : "var(--up)" })}
+        ${kpi({ rotulo: "⚖️ Fatos e verificações", valor: `${a.pos} e ${a.neg}`, sub: "Positivos e preocupações" })}
         ${kpi({ rotulo: "🧭 Verificações", valor: `${a.feitos} de ${D.CONSTRUTORA_ROTEIRO.length}`, sub: a.essPend.length ? a.essPend.length + " essenciais pendentes" : "Essenciais conferidos", fracao: a.feitos / D.CONSTRUTORA_ROTEIRO.length, cor: "var(--up)" })}
       </div>
       ${alertas([a.v])}<div class="espaco"></div>
       <div class="abas abas-rolar" role="tablist">${ABAS_CT.map(([k, t]) => `<button role="tab" data-aba="${k}" class="${abaCt === k ? "ativo" : ""}" aria-selected="${abaCt === k}">${t}</button>`).join("")}</div>
       ${conteudo[abaCt]()}
-      <div class="barra pad-t">${ABAS_CT.findIndex((x) => x[0] === abaCt) > 0 ? `<button class="btn" data-ir="-1">← Anterior</button>` : "<span></span>"}
-        ${ABAS_CT.findIndex((x) => x[0] === abaCt) < ABAS_CT.length - 1 ? `<button class="btn primario" data-ir="1">Próximo: ${ABAS_CT[ABAS_CT.findIndex((x) => x[0] === abaCt) + 1][1].replace(/^\S+\s\d\.\s/, "")} →</button>` : ""}</div>`;
+      <div class="barra pad-t">${ABAS_CT.findIndex((x) => x[0] === abaCt) > 0 ? `<button class="btn" data-ir="-1">Anterior</button>` : "<span></span>"}
+        ${ABAS_CT.findIndex((x) => x[0] === abaCt) < ABAS_CT.length - 1 ? `<button class="btn primario" data-ir="1">Próximo: ${ABAS_CT[ABAS_CT.findIndex((x) => x[0] === abaCt) + 1][1].replace(/^\S+\s\d\.\s/, "")}</button>` : ""}</div>`;
 
     const q = (sel) => raiz.querySelector(sel);
     q("#voltar").onclick = () => { aberta = null; redesenhar(); };
@@ -249,7 +249,7 @@ Responda com um fato por linha, começando com ✅ (ponto positivo), ⚠️ (pre
       if (!novos.length) { aviso("Nenhuma linha começando com ✅, ⚠️ ou ℹ️"); return; }
       const agora = new Date().toISOString();
       ct.fatos = [...f, ...novos.map((x) => ({ ...x, d: agora }))]; Loja.salvar();
-      aviso(`✅ ${novos.length} fato(s) adicionado(s)`); abaCt = "resultado"; redesenhar();
+      aviso(`✅ ${window.UI.qtd(novos.length, "fato adicionado", "fatos adicionados")}`); abaCt = "resultado"; redesenhar();
     };
     if (q("#novoFato")) q("#novoFato").addEventListener("submit", (e) => {
       e.preventDefault();

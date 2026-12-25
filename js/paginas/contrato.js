@@ -44,8 +44,8 @@
 
   // Texto do relatório para copiar (mandar ao advogado, ao corretor ou guardar).
   function textoRelatorio(im, rr) {
-    const L = [`ANÁLISE DO CONTRATO — ${im ? im.nome : ""}`, `Leitura automática do app Minha Casa em ${new Date().toLocaleDateString("pt-BR")}. Não é parecer jurídico.`, "",
-      `Cláusulas lidas: ${rr.cls.length} · possivelmente abusivas: ${rr.contagem.abusiva} · atenção: ${rr.contagem.atencao} · ambíguas: ${rr.contagem.ambigua} · favoráveis: ${rr.contagem.favoravel}`];
+    const L = [`ANÁLISE DO CONTRATO${im ? ": " + im.nome : ""}`, `Leitura automática do app Minha Casa em ${new Date().toLocaleDateString("pt-BR")}. Não é parecer jurídico.`, "",
+      `Cláusulas lidas: ${rr.cls.length}; possivelmente abusivas: ${rr.contagem.abusiva}; atenção: ${rr.contagem.atencao}; ambíguas: ${rr.contagem.ambigua}; favoráveis: ${rr.contagem.favoravel}`];
     const sec = (t, l) => { if (l.length) L.push("", t.toUpperCase(), ...l.map((x) => "- " + x)); };
     const lc = (k) => rr.cls.filter((c) => c.categoria === k).map((c) => `Cláusula ${c.n} (${c.titulo.slice(0, 70)}): ${c.motivos.join(" ")}`);
     sec("Possivelmente abusivas", lc("abusiva")); sec("Pontos de atenção", lc("atencao")); sec("Ambíguas", lc("ambigua")); sec("Favoráveis", lc("favoravel"));
@@ -102,10 +102,10 @@ ${A().mascarar(texto)}`;
             const itens = r ? r.itens.slice().sort((a, b) => ORDEM[a.status] - ORDEM[b.status] || b.essencial - a.essencial) : [];
             return `<div class="grid"><div class="c5">${card("📤 Contrato ou minuta", `
                 <p class="nota">Envie o PDF (ou .txt). O texto é lido aqui no aparelho e nada é enviado para a internet.</p>
-                <div class="botoes"><label class="btn primario">📄 Escolher arquivo<input type="file" id="arqContrato" accept="application/pdf,.pdf,text/plain,.txt" hidden></label></div>
-                ${d.nome ? `<p class="nota">📎 ${esc(d.nome)} · ${d.em ? new Date(d.em).toLocaleString("pt-BR") : ""} · ${(d.texto || "").length.toLocaleString("pt-BR")} caracteres</p>` : ""}
+                <div class="botoes"><label class="btn primario">Escolher arquivo<input type="file" id="arqContrato" accept="application/pdf,.pdf,text/plain,.txt" hidden></label></div>
+                ${d.nome ? `<p class="nota">📎 ${esc(d.nome)}, ${d.em ? new Date(d.em).toLocaleString("pt-BR") : ""}, ${(d.texto || "").length.toLocaleString("pt-BR")} caracteres</p>` : ""}
                 <div class="campo pad-t"><label for="txtContrato">Texto do contrato</label><textarea id="txtContrato" rows="8" placeholder="Se o PDF for imagem escaneada, cole aqui o texto (copie do PDF ou digite as cláusulas principais).">${esc(d.texto || "")}</textarea></div>
-                <div class="botoes"><button class="btn primario" id="analisar">🔍 Analisar cláusulas</button>${d.texto ? `<button class="btn perigo" id="limparTxt">🧹 Limpar</button>` : ""}</div>
+                <div class="botoes"><button class="btn primario" id="analisar">Analisar cláusulas</button>${d.texto ? `<button class="btn perigo" id="limparTxt">Limpar</button>` : ""}</div>
                 <p class="nota">📎 Contrato assinado, aditivos, quadro-resumo e anexos:</p><div id="anexosContrato"></div>`)}</div>
               <div class="c7">${r ? `<div class="kpi-row">${kpi({ rotulo: "🚨 Alertas", valor: String(r.alertas), sub: "Prováveis problemas ou abusos" })}${kpi({ rotulo: "⚠️ Conferir", valor: String(r.avisos), sub: "Ausentes ou incompletos" })}${kpi({ rotulo: "✅ Em ordem", valor: String(r.oks), sub: `${r.clausulas.length} cláusulas lidas` })}</div>
                 ${card("🔍 Análise das cláusulas", itens.map((x) => `<div class="analise ${x.status}"><div class="analise-topo"><span>${SELO[x.status][1]}</span><b>${x.ic} ${esc(x.titulo)}</b><span class="selo-tag selo-cat">${QUEM[x.quem]}</span></div>
@@ -117,7 +117,7 @@ ${A().mascarar(texto)}`;
             const rr = relatorioDe(id);
             if (!rr) return card("🧭 Orientação", `<div class="empty">Envie o contrato na aba 1 para receber a orientação completa.</div>`);
             const c = rr.contagem, graves = c.abusiva + r.alertas;
-            const ver = graves ? ["perigo", `Não assine ainda: ${graves} ponto(s) grave(s)`, "Peça a correção por escrito e leve as cláusulas marcadas a um advogado."]
+            const ver = graves ? ["perigo", `Não assine ainda: ${window.UI.qtd(graves, "ponto grave", "pontos graves")}`, "Peça a correção por escrito e leve as cláusulas marcadas a um advogado."]
               : c.atencao + c.ambigua + r.avisos ? ["aviso", "Assine só depois de esclarecer os pontos abaixo", "Peça por escrito o que falta e transforme termos vagos em datas e valores."]
                 : ["sucesso", "Nenhum alerta na leitura automática", "Mesmo assim, um advogado de sua confiança deve ler a minuta antes da assinatura."];
             const lista = (l, vazio) => l.length ? `<ul class="lista">${l.map((x) => `<li>${x}</li>`).join("")}</ul>` : `<p class="nota">${vazio}</p>`;
@@ -125,7 +125,7 @@ ${A().mascarar(texto)}`;
             const prazos = rr.cls.filter((x) => x.prazosCurtos.length).map((x) => `Cláusula ${x.n}: ${esc(x.prazosCurtos.join(", "))}`);
             return `${alertas([ver])}<div class="espaco"></div>
               <div class="kpi-row">${kpi({ rotulo: "🚨 Possivelmente abusivas", valor: String(c.abusiva) })}${kpi({ rotulo: "⚠️ Atenção", valor: String(c.atencao) })}${kpi({ rotulo: "❔ Ambíguas", valor: String(c.ambigua) })}${kpi({ rotulo: "✅ Favoráveis", valor: String(c.favoravel), sub: `${rr.cls.length} cláusulas lidas` })}</div>
-              <div class="grid"><div class="c6">${card("🚨 Possivelmente abusivas", lista(doCat("abusiva"), "Nenhuma encontrada pelas palavras típicas."))}
+              <div class="grid"><div class="c6">${card("🚨 Possivelmente abusivas", lista(doCat("abusiva"), "Nenhuma encontrada: nem palavras típicas, nem valores acima do limite da lei."))}
                 <div class="espaco"></div>${card("⚠️ Desfavoráveis ou de atenção", lista(doCat("atencao"), "Nenhuma."))}
                 <div class="espaco"></div>${card("❔ Ambíguas", lista(doCat("ambigua"), "Nenhuma."))}
                 <div class="espaco"></div>${card("✅ Favoráveis a você", lista(doCat("favoravel"), "Nenhuma identificada."))}</div>
@@ -136,7 +136,7 @@ ${A().mascarar(texto)}`;
                 <div class="espaco"></div>${card("💬 Perguntas para fazer antes de assinar", lista(rr.perguntas.map(esc), "Sem perguntas geradas."))}</div></div>
               ${card("🤖 Quer uma análise ainda mais completa?", `<p>A leitura do app procura palavras e regras conhecidas. Para uma explicação de cada cláusula em linguagem simples, copie o contrato com um pedido pronto e cole numa conversa com o Claude.</p>
                 <p class="nota">🔒 Antes de copiar, o app esconde CPF, RG, telefone, e-mail e dados bancários. Nomes e endereços continuam: revise antes de colar. Nada é enviado sem você colar.</p>
-                <div class="botoes"><button class="btn primario" id="pedidoClaude">🤖 Copiar pedido de análise</button><button class="btn" id="copiarRel">📋 Copiar relatório</button></div>`)}
+                <div class="botoes"><button class="btn primario" id="pedidoClaude">Copiar pedido de análise</button><button class="btn" id="copiarRel">Copiar relatório</button></div>`)}
               <p class="nota">⚖️ Orientação automática e informativa, não é parecer jurídico. Regras nacionais citadas: CDC, Código Civil, Leis 4.591/1964, 13.786/2018 e 9.514/1997 e STJ. ITBI, cartório e regras do condomínio variam por cidade e estado.</p>`;
           },
           clausulas: () => {
@@ -164,7 +164,7 @@ ${A().mascarar(texto)}`;
         raiz.innerHTML = `${window.App.seletor("O contrato, a análise e o checklist ficam salvos por imóvel.")}
           <div class="abas abas-rolar" role="tablist">${ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" class="${aba === k ? "ativo" : ""}" aria-selected="${aba === k}">${t}</button>`).join("")}</div>
           ${conteudo[aba]()}
-          <div class="barra pad-t"><span></span><button class="btn" id="imprimir">🖨️ Imprimir ou salvar PDF</button></div>`;
+          <div class="barra pad-t"><span></span><button class="btn" id="imprimir">Imprimir ou salvar PDF</button></div>`;
 
         window.App.ligarSeletor(raiz, desenhar);
         raiz.querySelectorAll("[data-aba]").forEach((b) => (b.onclick = () => { aba = b.dataset.aba; desenhar(); }));

@@ -108,7 +108,7 @@
 
   /* ---------------- GitHub ---------------- */
   function erroGH(status, j) {
-    const msg = status === 401 ? "A chave do GitHub venceu ou foi apagada. Atualize a chave em Ajustes → Sincronização."
+    const msg = status === 401 ? "A chave do GitHub venceu ou foi apagada. Atualize a chave em Ajustes, no cartão de sincronização."
       : status === 403 ? ((j && /rate limit/i.test(j.message || "")) ? "O GitHub pediu uma pausa (muitos pedidos). Tento de novo daqui a pouco." : "A chave do GitHub não tem permissão para gravar neste repositório (precisa de Contents: Read and write).")
         : status === 404 ? "Não encontrei o repositório. Confira o nome e se a chave tem acesso a ele."
           : "O GitHub respondeu com erro " + status + ".";
@@ -233,6 +233,18 @@
   }
   function vazio(v) { return v === undefined || v === null || v === "" || v === false || (Array.isArray(v) && !v.length) || (ehObj(v) && !Object.keys(v).length); }
 
+  // Junção dos dados inteiros. Depósitos registrados em dois aparelhos ficam os dois na lista,
+  // então o dinheiro do perfil também precisa somar os dois (e não ficar só com o deste aparelho).
+  const emNumero = (v) => (typeof v === "number" ? v : parseFloat(String(v || "").replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")) || 0);
+  function juntarDados(b, l, r) {
+    const o = juntar(b, l, r), din = (d) => (d && d.perfil ? d.perfil.dinheiro : undefined), ap = (d) => (d && d.plano && Array.isArray(d.plano.aportes) ? d.plano.aportes : []);
+    if (ehObj(b) && ehObj(o) && o.perfil && !igual(din(l), din(b)) && !igual(din(r), din(b))) {
+      const tenho = new Set(ap(b).concat(ap(l)).map((x) => String(x.id))), novos = ap(r).filter((x) => !tenho.has(String(x.id)));
+      if (novos.length) o.perfil.dinheiro = Math.max(0, emNumero(din(l)) + novos.reduce((t, x) => t + emNumero(x.valor), 0)).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return o;
+  }
+
   // O que vai para a nuvem (sem o que é só deste aparelho).
   function paraNuvem(d) {
     const c = JSON.parse(JSON.stringify(d));
@@ -251,7 +263,7 @@
   }
   const ocupado = () => {
     const a = document.activeElement, c = document.getElementById("conteudo");
-    return document.getElementById("modal").classList.contains("on") || (a && c && c.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    return ["modal", "folha", "busca"].some((id) => { const el = document.getElementById(id); return el && el.classList.contains("on"); }) || (a && c && c.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
   };
 
   /* ---------------- aparelho ---------------- */
@@ -260,7 +272,7 @@
     const ua = navigator.userAgent;
     const so = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Celular Android" : "Tablet Android") : /Windows/.test(ua) ? "PC Windows" : /Mac/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Computador Linux" : "Aparelho";
     const nav = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
-    return so + (nav && !/iPhone|iPad/.test(so) ? " · " + nav : "");
+    return so + (nav && !/iPhone|iPad/.test(so) ? ", " + nav : "");
   }
   const registro = (s) => ({ nome: s.nome || nomePadrao(), visto: new Date().toISOString() });
 
@@ -357,7 +369,7 @@
       let junto;
       if (!nuvem) junto = local;
       else if (base && remoto && base.sha === remoto.sha) junto = local; // a nuvem não mudou desde a última vez
-      else junto = juntar(base ? base.dados : undefined, local, paraNuvem(nuvem.dados));
+      else junto = juntarDados(base ? base.dados : undefined, local, paraNuvem(nuvem.dados));
       if (!igual(junto, local)) {
         if (!opc.agora && ocupado()) throw Object.assign(new Error("adiado"), { tipo: "adiado" });
         aplicar(junto);
@@ -549,8 +561,8 @@
     if (st.estado === "sincronizando") l.push(["info", "🔄 Sincronizando…", "Juntando os dados deste aparelho com os da conta."]);
     else if (st.estado === "erro" || s.erro) l.push(["perigo", "Não sincronizou", st.msg || s.erro]);
     else if (st.estado === "offline") l.push(["aviso", "Sem internet", "As alterações ficam guardadas e sobem quando a conexão voltar."]);
-    else l.push(["sucesso", "Sincronizado", `Última vez: ${quando(s.ultimo)} · repositório ${s.o}/${s.r}`]);
-    if (a.grandes) l.push(["info", `${a.grandes} anexo(s) acima de 20 MB ficam só neste aparelho`, "Vídeos longos não cabem no envio pelo GitHub. Eles continuam no backup completo (.zip)."]);
+    else l.push(["sucesso", "Sincronizado", `Última vez: ${quando(s.ultimo)}. Repositório ${s.o}/${s.r}`]);
+    if (a.grandes) l.push(["info", `${window.UI.qtd(a.grandes, "anexo", "anexos")} acima de 20 MB ficam só neste aparelho`, "Vídeos longos não cabem no envio pelo GitHub. Eles continuam no backup completo (.zip)."]);
     if (venc != null && venc <= 30) l.push(["aviso", `A chave do GitHub ${venc < 0 ? "venceu" : venc === 0 ? "vence hoje" : `vence em ${venc} ${venc === 1 ? "dia" : "dias"}`}`, "Crie uma chave nova no GitHub e toque em \"Atualizar chave do GitHub\". Os outros aparelhos recebem sozinhos."]);
     return UI.alertas(l).replace('class="alertas-lista"', 'class="alertas-lista" style="padding:0 0 10px"');
   }
@@ -565,11 +577,11 @@
   function cartao() {
     const s = ler(), on = conectado();
     const corpo = on ? `${statusHTML(s)}
-        <h4>Aparelhos conectados</h4>${aparelhosHTML()}
-        <div class="botoes pad-t"><button type="button" class="btn primario" data-sync="agora">🔄 Sincronizar agora</button><button type="button" class="btn" data-sync="codigo">➕ Adicionar aparelho</button>
-          <a class="btn" href="https://github.com/${esc(s.o)}/${esc(s.r)}/commits" target="_blank" rel="noopener noreferrer">🕘 Histórico no GitHub</a></div>
+        <h3 class="h4">Aparelhos conectados</h3>${aparelhosHTML()}
+        <div class="botoes pad-t"><button type="button" class="btn primario" data-sync="agora">Sincronizar agora</button><button type="button" class="btn" data-sync="codigo">Adicionar aparelho</button>
+          <a class="btn" href="https://github.com/${esc(s.o)}/${esc(s.r)}/commits" target="_blank" rel="noopener noreferrer">Histórico no GitHub</a></div>
         <details class="pad-t"><summary style="padding-left:0">Mais opções</summary>
-          <div class="botoes"><button type="button" class="btn pequeno" data-sync="token">🔑 Atualizar chave do GitHub</button><button type="button" class="btn pequeno" data-sync="trocar">♻️ Trocar código (aparelho perdido)</button><button type="button" class="btn pequeno perigo" data-sync="sair">Desconectar este aparelho</button></div>
+          <div class="botoes"><button type="button" class="btn pequeno" data-sync="token">Atualizar chave do GitHub</button><button type="button" class="btn pequeno" data-sync="trocar">Trocar código (aparelho perdido)</button><button type="button" class="btn pequeno perigo" data-sync="sair">Desconectar este aparelho</button></div>
         </details>`
       : `<p style="margin-top:0">Use o app no celular e no computador com os mesmos dados. Tudo vai para um <b>repositório privado do seu GitHub</b>, criptografado com um código que só os seus aparelhos têm. Cada sincronização fica no histórico, como um backup.</p>
         <div class="botoes"><button type="button" class="btn primario" data-sync="criar">Criar conta de sincronização</button><button type="button" class="btn" data-sync="entrar">Entrar com código</button></div>
@@ -644,10 +656,10 @@
     const dados = temDados();
     const m = janela("Entrar com código", `<p style="margin-top:0">No aparelho que já sincroniza: <b>Ajustes → Sincronização → Adicionar aparelho</b>. Leia o QR code ou cole o código.</p>
       <div id="syCam" hidden><video muted playsinline style="width:100%;max-height:260px;border-radius:10px;background:#000"></video></div>
-      <div class="botoes" style="margin-bottom:12px"><button type="button" class="btn" id="sy_ler">📷 Ler QR code</button></div>
+      <div class="botoes" style="margin-bottom:12px"><button type="button" class="btn" id="sy_ler">Ler QR code</button></div>
       <div class="campo"><label for="sy_cod">Código da conta</label><textarea id="sy_cod" class="sync-codigo" rows="3" spellcheck="false" autocomplete="off" placeholder="MCASA1.…">${esc(codigoInicial || "")}</textarea></div>
       <div class="campo"><label for="sy_nome">Nome deste aparelho</label><input id="sy_nome" value="${esc(ler().nome || nomePadrao())}" maxlength="40"></div>
-      ${dados ? `<h4>Este aparelho já tem dados</h4>
+      ${dados ? `<h3 class="h4">Este aparelho já tem dados</h3>
         <label class="chk-linha"><input type="radio" name="sy_modo" value="juntar" checked> <span><b>Juntar</b>: ficam os dados deste aparelho e os da conta.</span></label>
         <label class="chk-linha"><input type="radio" name="sy_modo" value="conta"> <span><b>Usar só os da conta</b>: os dados deste aparelho são substituídos. Faça um backup antes.</span></label>` : ""}`,
     "Entrar", (mm) => {
@@ -731,5 +743,5 @@
 
   global.Sync = { conectado, sincronizar, cartao, atualizarCartao, abrirEntrar, abrirComCodigo, desconectar, estado: st, ler,
     // para os testes
-    _t: { juntar, codigoDe, lerCodigo, cifrar, decifrar, cifrarBytes, decifrarBytes, paraNuvem, igual } };
+    _t: { juntar, juntarDados, codigoDe, lerCodigo, cifrar, decifrar, cifrarBytes, decifrarBytes, paraNuvem, igual } };
 })(window);

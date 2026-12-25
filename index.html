@@ -1,21 +1,22 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-app="2">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self' https://api.github.com https://api.bcb.gov.br https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C1A2C" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Roteiro da compra do primeiro imóvel: quanto cabe no bolso, Minha Casa, Minha Vida, pesquisas antes do sinal, contrato e vistoria.">
+<meta name="theme-color" content="#F3F5F8">
+<meta name="description" content="Do primeiro cálculo às chaves: quanto cabe no bolso, Minha Casa, Minha Vida, preços pagos em São Paulo, contrato e vistoria.">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Minha Casa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Minha Casa</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.json">
-<link rel="preload" href="vendor/fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/tema.js"></script>
 </head>
@@ -23,63 +24,84 @@
 <a class="pular" href="#principal" id="pular">Pular para o conteúdo</a>
 <header class="topo" id="topo">
   <div class="topo-linha">
-    <a class="marca" href="#inicio" title="Ir para o início">
+    <a class="marca" href="#inicio" title="Ir para o início" aria-label="Minha Casa, início">
       <svg class="marca-ic" viewBox="0 0 512 512" aria-hidden="true"><rect class="papel" x="8" y="8" width="496" height="496" rx="120"/><path class="traco" d="M112 256 256 132l144 124"/><path class="traco" d="M150 236v140a24 24 0 0 0 24 24h164a24 24 0 0 0 24-24V236"/><rect class="janela" x="208" y="262" width="96" height="96" rx="14"/><path class="cruz" d="M256 262v96M208 310h96"/></svg>
-      <span class="marca-txt">Minha Casa<small>Roteiro do primeiro imóvel</small></span>
+      <span class="marca-txt">Minha Casa</span><span class="marca-txt tit-topo" id="tituloTopo" aria-hidden="true"></span>
     </a>
-    <nav class="trilha" id="trilha" aria-label="Etapas da compra"></nav>
+    <nav class="areas" id="areas" aria-label="Áreas do app"></nav>
     <div class="topo-acoes">
-      <div class="modo" role="radiogroup" aria-label="Quanto mostrar">
-        <button type="button" role="radio" data-modo="simples" title="Só o essencial">Simples</button>
-        <button type="button" role="radio" data-modo="completo" title="Todas as seções e calculadoras">Completo</button>
-      </div>
+      <button type="button" class="icone-btn" id="btnBusca" aria-label="Buscar no app" title="Buscar (Ctrl K)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="m15.4 15.4 4.4 4.4"/></svg></button>
       <button type="button" class="icone-btn" id="btnSync" hidden aria-label="Sincronização" title="Sincronização"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.56A6 6 0 0 0 6.2 9.3 4.6 4.6 0 0 0 7 18.5z"/><path d="M9.5 13.5l2 2 3.5-3.6"/></svg><i class="sync-ponto" id="syncPonto"></i></button>
       <button type="button" class="icone-btn" id="btnTema" aria-label="Alternar tema claro ou escuro" title="Tema claro ou escuro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="tema-lua" d="M20 14.6A8 8 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6z"/><g class="tema-sol"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
-      <a href="#ajustes" class="icone-btn" id="lnkAjustes" aria-label="Ajustes, backup e sincronização" title="Ajustes, backup e sincronização"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></a>
+      <a href="#ajustes" class="icone-btn" id="lnkAjustes" aria-label="Ajustes" title="Ajustes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></a>
     </div>
   </div>
-  <div class="secoes-faixa"><nav class="secoes" id="subnav" aria-label="Seções desta etapa"></nav></div>
+  <div class="secoes-faixa"><nav class="secoes" id="subnav" aria-label="Seções"></nav></div>
 </header>
 <main id="principal" tabindex="-1">
-  <div class="cabeca"><p class="sobretitulo" id="sobretitulo"></p><h1 id="tituloSecao"></h1><p class="lead" id="leadSecao"></p></div>
+  <div class="cabeca"><h1 id="tituloSecao"></h1><p class="lead" id="leadSecao"></p></div>
   <div id="faixaModo"></div>
   <div id="conteudo"></div>
   <div id="proximo"></div>
   <noscript><p>Ative o JavaScript para usar o aplicativo.</p></noscript>
-  <footer class="rodape-app"><span>🔒 Seus dados ficam neste aparelho (e na sua conta do GitHub, se ligar a sincronização)</span><span>Estimativas educativas: não substituem o banco nem orientação jurídica</span></footer>
+  <footer class="rodape-app"><span>Seus dados ficam neste aparelho e, se você ligar a sincronização, criptografados no seu GitHub.</span><span>As contas são estimativas: não substituem o banco nem um advogado.</span></footer>
 </main>
-<nav class="doca" id="doca" aria-label="Seguir o roteiro"></nav>
-<div class="folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="folhaTit"></div>
+<nav class="barra-app" id="barraApp" aria-label="Áreas do app"></nav>
+<div class="folha" id="folha" role="dialog" aria-modal="true" tabindex="-1"></div>
+<div class="busca-tela" id="busca" role="dialog" aria-modal="true" aria-label="Buscar no app"></div>
 <div class="scrim" id="scrim"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo"></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="js/calculos.js"></script>
 <script src="js/dados.js"></script>
+<script src="js/planejamento.js"></script>
+<script src="js/anuncio.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/sp.js"></script>
 <script src="js/analise.js"></script>
 <script src="js/migracao.js"></script>
+<script src="js/glossario.js"></script>
 <script src="js/base.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/graficos.js"></script>
 <script src="js/indicadores.js"></script>
 <script src="js/zip.js"></script>
 <script src="js/midia.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/passos.js"></script>
+<script src="js/oportunidade.js"></script>
+<script src="js/agenda.js"></script>
+<script src="js/paginas/perfil.js"></script>
 <script src="js/paginas/inicio.js"></script>
-<script src="js/paginas/pesquisa.js"></script>
-<script src="js/paginas/simulador.js"></script>
+<script src="js/paginas/plano.js"></script>
+<script src="js/paginas/agenda.js"></script>
+<script src="js/paginas/roteiro.js"></script>
 <script src="js/paginas/imoveis.js"></script>
+<script src="js/paginas/receber.js"></script>
+<script src="js/paginas/precos.js"></script>
 <script src="js/paginas/mapa.js"></script>
 <script src="js/paginas/construtoras.js"></script>
-<script src="js/paginas/calculadoras.js"></script>
+<script src="js/paginas/contas.js"></script>
+<script src="js/paginas/simulador.js"></script>
+<script src="js/paginas/planta.js"></script>
+<script src="js/paginas/comparar.js"></script>
+<script src="js/paginas/simulacoes.js"></script>
 <script src="js/paginas/mcmv.js"></script>
+<script src="js/paginas/calculadoras.js"></script>
+<script src="js/paginas/pesquisa.js"></script>
 <script src="js/paginas/checklist.js"></script>
 <script src="js/paginas/documentos.js"></script>
 <script src="js/paginas/negociacao.js"></script>
 <script src="js/paginas/contrato.js"></script>
+<script src="js/paginas/guia.js"></script>
 <script src="js/paginas/vistoria.js"></script>
 <script src="js/paginas/reforma.js"></script>
-<script src="js/paginas/guia.js"></script>
 <script src="js/paginas/resumo.js"></script>
+<script src="js/paginas/glossario.js"></script>
 <script src="js/paginas/ajustes.js"></script>
+<script src="js/busca.js"></script>
+<script src="js/pwa.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

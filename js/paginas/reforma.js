@@ -25,13 +25,13 @@
     return { lista: l, ...C.reformaResumo(l, num), iniciada: l.some((e) => e.s || num(e.orcado) || num(e.pago)) };
   }
   function texto(im, l, r) {
-    const linhas = [`REFORMA — ${im.nome}`, ""];
+    const linhas = [`REFORMA: ${im.nome}`, ""];
     l.forEach((e, i) => {
       const [ic, st] = S[e.s || ""];
-      linhas.push(`${i + 1}. ${e.titulo} — ${ic} ${st}${e.fornecedor ? " · " + e.fornecedor : ""}${num(e.orcado) ? " · orçado " + brl(num(e.orcado)) : ""}${num(e.pago) ? " · pago " + brl(num(e.pago)) : ""}${e.inicio ? " · de " + dataTxt(e.inicio) : ""}${e.fim ? " até " + dataTxt(e.fim) : ""}`);
+      linhas.push(`${i + 1}. ${e.titulo}: ${ic} ${st}${e.fornecedor ? ", " + e.fornecedor : ""}${num(e.orcado) ? ", orçado " + brl(num(e.orcado)) : ""}${num(e.pago) ? ", pago " + brl(num(e.pago)) : ""}${e.inicio ? ", de " + dataTxt(e.inicio) : ""}${e.fim ? " até " + dataTxt(e.fim) : ""}`);
       if (e.n) linhas.push("   " + e.n);
     });
-    linhas.push("", `Orçado: ${brl(r.orcado)} · Pago: ${brl(r.pago)} · A pagar: ${brl(r.aPagar)}`);
+    linhas.push("", `Orçado: ${brl(r.orcado)}; pago: ${brl(r.pago)}; a pagar: ${brl(r.aPagar)}`);
     return linhas.join("\n");
   }
 
@@ -49,7 +49,7 @@
         const nome = Object.fromEntries(l.map((e) => [e.id, e.titulo]));
         const fora = Object.fromEntries(r.foraDeOrdem.map((x) => [x.id, x.antes]));
         const avisos = [];
-        if (r.foraDeOrdem.length) avisos.push(["aviso", "Etapa começada fora da ordem", r.foraDeOrdem.map((x) => `${nome[x.id]} antes de ${x.antes.map((a) => nome[a]).join(" e ")}`).join(" · ") + ". Pode exigir refazer serviço."]);
+        if (r.foraDeOrdem.length) avisos.push(["aviso", "Etapa começada fora da ordem", r.foraDeOrdem.map((x) => `${nome[x.id]} antes de ${x.antes.map((a) => nome[a]).join(" e ")}`).join("; ") + ". Pode exigir refazer serviço."]);
         if (r.acimaDoOrcado) avisos.push(["perigo", "Pagamentos acima do orçado", `Você já pagou ${brl(r.pago - r.orcado)} a mais do que o orçamento somado.`]);
         if ((ref.etapas.art || {}).s !== "feito" && l.some((e) => ["retirada", "teto", "imper", "pisos"].includes(e.id) && (e.s === "andamento" || e.s === "feito")))
           avisos.push(["perigo", "Obra sem plano de reforma aprovado", "Em prédio, a reforma precisa de plano com responsável técnico entregue ao condomínio antes de começar (ABNT NBR 16280)."]);
@@ -67,8 +67,8 @@
             <div class="campo"><label for="rf-${k}-n">Anotações</label><textarea id="rf-${k}-n" data-k="rf-${k}-n" rows="2" placeholder="Combinado, garantia do serviço, pendências">${esc(e.n || "")}</textarea></div>
             <p class="nota">📎 Guarde: ${esc(e.guardar)}</p><div data-anexos="${k}"></div></details>
             ${e.cuidados.length ? `<details><summary>⚠️ Cuidados nesta etapa</summary><ul class="lista">${e.cuidados.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}
-            ${e.fixa ? "" : `<div class="botoes pad-t"><button class="btn pequeno perigo" data-del="${k}">🗑️ Remover etapa</button></div>`}`,
-            { sub: `${ic} ${st}${num(e.orcado) ? " · orçado " + brl(num(e.orcado)) : ""}${num(e.pago) ? " · pago " + brl(num(e.pago)) : ""}`, classe: `etapa-reforma st-${e.s || "afazer"}` });
+            ${e.fixa ? "" : `<div class="botoes pad-t"><button class="btn pequeno perigo" data-del="${k}">Remover etapa</button></div>`}`,
+            { sub: `${ic} ${st}${num(e.orcado) ? ", orçado " + brl(num(e.orcado)) : ""}${num(e.pago) ? ", pago " + brl(num(e.pago)) : ""}`, classe: `etapa-reforma st-${e.s || "afazer"}` });
         };
 
         const kpis = (x) => `<div class="kpi-row" id="kpisReforma">
@@ -80,7 +80,7 @@
           ${kpis(r)}
           ${avisos.length ? alertas(avisos) : alertas([["info", "Antes de quebrar qualquer coisa", "Faça a vistoria de entrega, fotografe tudo e confira no manual do proprietário o que pode fazer você perder a garantia da construtora."]])}
           <div class="barra pad-t"><span class="dim">Ordem recomendada: cada etapa prepara a seguinte. Toque no título para recolher as que já terminou.</span>
-            <div class="botoes"><button class="btn" id="novaEtapa">➕ Etapa extra</button><button class="btn" id="copiarRef">📋 Copiar cronograma</button></div></div>
+            <div class="botoes"><button class="btn" id="novaEtapa">Etapa extra</button><button class="btn" id="copiarRef">Copiar cronograma</button></div></div>
           ${l.map(cartao).join('<div class="espaco"></div>')}
           <div class="espaco"></div>
           ${card("📌 Dicas para qualquer etapa", `<ul class="lista">
@@ -103,7 +103,7 @@
           const l2 = etapas(ref), r2 = C.reformaResumo(l2, num), k = el.dataset.k.split("-")[1], e = l2.find((x) => x.id === k);
           const box = raiz.querySelector("#kpisReforma"); if (box) box.outerHTML = kpis(r2);
           const sub = el.closest(".card").querySelector(":scope > header .sub"), [ic, st] = S[e.s || ""];
-          if (sub) sub.textContent = `${ic} ${st}${num(e.orcado) ? " · orçado " + brl(num(e.orcado)) : ""}${num(e.pago) ? " · pago " + brl(num(e.pago)) : ""}`;
+          if (sub) sub.textContent = `${ic} ${st}${num(e.orcado) ? ", orçado " + brl(num(e.orcado)) : ""}${num(e.pago) ? ", pago " + brl(num(e.pago)) : ""}`;
         }));
         raiz.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => {
           const k = b.dataset.st, extra = ref.extras.find((x) => x.id === k), alvo = extra || (ref.etapas[k] = ref.etapas[k] || {});

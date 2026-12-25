@@ -73,6 +73,30 @@ const T = ctx.Sync._t;
   // primeira junção (sem base): campo vazio aqui não apaga o preenchido lá
   assert.strictEqual(j(undefined, { perfil: { renda: "", idade: "30" } }, { perfil: { renda: "6000", idade: "" } }).perfil.renda, "6000");
   assert.strictEqual(j(undefined, { perfil: { renda: "", idade: "30" } }, { perfil: { renda: "6000", idade: "" } }).perfil.idade, "30");
+  // versão 5: depósitos, agenda, simulações e acompanhamento da obra dos dois aparelhos se juntam
+  const jd = (b, l, r) => JSON.parse(JSON.stringify(T.juntarDados(b, l, r)));
+  const v5 = { perfil: { dinheiro: "10.000,00", guarda: "1.000,00" }, plano: { compra: "2027-09", aportes: [{ id: "d1", data: "2026-12-05", valor: 1000 }], passos: {}, pesos: {} },
+    agenda: [{ id: "g1", data: "2027-01-09", titulo: "Visita" }], simulacoes: [], planta: { i1: { fluxo: { preco: "290.000,00" }, medicoes: [{ id: "m1", mes: "2027-10", pct: "8" }], pagamentos: [] } } };
+  l = clone(v5); r = clone(v5);
+  l.plano.aportes.push({ id: "d2", data: "2026-12-20", valor: 500 }); l.perfil.dinheiro = "10.500,00"; l.agenda[0].feito = "2027-01-09"; l.planta.i1.medicoes.push({ id: "m2", mes: "2027-11", pct: "11" });
+  r.plano.aportes.push({ id: "d3", data: "2026-12-21", valor: 300.5 }); r.perfil.dinheiro = "10.300,50"; r.agenda.push({ id: "g2", data: "2027-02-01", titulo: "Banco" }); r.simulacoes.push({ id: "s1", banco: "Caixa" });
+  r.planta.i1.pagamentos.push({ id: "p1", valor: "900,00" }); r.plano.passos.nome = { s: 1, em: "2026-12-21" };
+  let v = jd(v5, l, r);
+  assert.deepStrictEqual(v.plano.aportes.map((x) => x.id), ["d1", "d2", "d3"]);
+  assert.strictEqual(v.perfil.dinheiro, "10.800,50", "os dois depósitos entram no dinheiro do perfil");
+  assert.deepStrictEqual(v.agenda.map((x) => x.id), ["g1", "g2"]); assert.strictEqual(v.agenda[0].feito, "2027-01-09");
+  assert.deepStrictEqual([v.simulacoes.length, v.planta.i1.medicoes.length, v.planta.i1.pagamentos.length, v.plano.passos.nome.s], [1, 2, 1, 1]);
+  // só o outro aparelho registrou: vale o valor dele, sem somar de novo
+  l = clone(v5); r = clone(v5); r.plano.aportes.push({ id: "d3", data: "2026-12-21", valor: 300 }); r.perfil.dinheiro = "10.300,00";
+  v = jd(v5, l, r); assert.strictEqual(v.perfil.dinheiro, "10.300,00"); assert.strictEqual(v.plano.aportes.length, 2);
+  // e de novo, já com a base igual: nada muda
+  assert.strictEqual(jd(v, clone(v), clone(v)).perfil.dinheiro, "10.300,00");
+  // sem base (primeira junção) o dinheiro não é somado
+  assert.strictEqual(jd(undefined, l, r).perfil.dinheiro, "10.000,00");
+  // dados da versão 4 na nuvem não apagam os blocos novos daqui
+  v = jd({ versao: 4, perfil: { renda: "5000" } }, { versao: 5, perfil: { renda: "5000" }, plano: { compra: "2027-09" }, agenda: [] }, { versao: 4, perfil: { renda: "5200" } });
+  assert.deepStrictEqual([v.versao, v.perfil.renda, v.plano.compra], [5, "5200", "2027-09"]);
+
   // o que é só deste aparelho não vai para a nuvem
   assert.deepStrictEqual(JSON.parse(JSON.stringify(T.paraNuvem({ meta: { ultimoBackup: { em: "x" }, criado: "y" }, perfil: {} }))), { meta: { criado: "y" }, perfil: {} });
   console.log("Sincronização confere.");

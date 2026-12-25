@@ -28,8 +28,8 @@
     const r = [];
     if (it("vpo") === "defeito") r.push(["perigo", "Recuse por escrito", "O prédio não está pronto para morar. Entregue a recusa com os motivos e guarde o protocolo."]);
     if (it("ven") !== "ok") r.push(["aviso", "Elétrica e hidráulica sem teste", "Sem energia e água ligadas, escreva no termo que esses itens não puderam ser testados e marque nova vistoria."]);
-    if (p.length) r.push(["aviso", `Receba só com ressalvas: ${p.length} defeito(s)`, "Todos no termo, com foto e prazo de reparo; depois, confira na revistoria."]);
-    if (pend.length) r.push(["info", `Faltam ${pend.length} item(ns) essenciais`, pend.slice(0, 4).map(([, t]) => t).join(" · ") + (pend.length > 4 ? "…" : "")]);
+    if (p.length) r.push(["aviso", `Receba só com ressalvas: ${window.UI.qtd(p.length, "defeito", "defeitos")}`, "Todos no termo, com foto e prazo de reparo; depois, confira na revistoria."]);
+    if (pend.length) r.push(["info", `Faltam ${window.UI.qtd(pend.length, "item essencial", "itens essenciais")}`, pend.slice(0, 4).map(([, t]) => t).join("; ") + (pend.length > 4 ? "…" : "")]);
     if (!r.length) r.push(["sucesso", "Pode dar o OK", "Nenhum defeito anotado nos itens vistos. Guarde o termo assinado e o manual do proprietário."]);
     return r;
   }
@@ -45,9 +45,9 @@
 
   function textoPendencias(im, v, p) {
     const c = Loja.e.construtoras.find((x) => x.id === im.construtoraId);
-    return [`À ${c ? c.nome : "construtora"}`, "", `Assunto: pendências da vistoria — ${im.nome}${im.endereco ? ", " + im.endereco : ""}`, "",
+    return [`À ${c ? c.nome : "construtora"}`, "", `Assunto: pendências da vistoria do imóvel ${im.nome}${im.endereco ? ", " + im.endereco : ""}`, "",
       `Na vistoria realizada em ${v.data ? new Date(v.data + "T12:00:00").toLocaleDateString("pt-BR") : "___/___/____"}${v.quem ? ", acompanhada por " + v.quem : ""}, foram encontrados os seguintes defeitos:`, "",
-      ...p.map((x, i) => `${i + 1}. ${x.grupo.replace(/^\S+\s/, "")} — ${x.item}${x.nota ? ": " + x.nota : ""}`), "",
+      ...p.map((x, i) => `${i + 1}. ${x.grupo.replace(/^\S+\s/, "")}: ${x.item}${x.nota ? ": " + x.nota : ""}`), "",
       ...(((v.itens.ven || {}).s !== "ok") ? ["Registro que as instalações elétricas e hidráulicas não puderam ser testadas por falta de energia ou água no dia da vistoria.", ""] : []),
       "Solicito o reparo em até 30 dias, com agendamento prévio, nos termos do Código de Defesa do Consumidor (arts. 18 e 26) e do Código Civil (art. 618). Fotos e vídeos estão guardados e podem ser enviados.",
       "Peço confirmação de recebimento com número de protocolo.", "", "Atenciosamente,", ""].join("\n");
@@ -85,21 +85,21 @@
           <div class="grid"><div class="c5">${card("📅 Datas da entrega", `
               <div class="par">${campo({ id: "data", rotulo: "Data da vistoria", valor: v.data, tipo: "date", modo: "text" })}${campo({ id: "entrega", rotulo: "Entrega das chaves", valor: v.entrega, tipo: "date", modo: "text" })}</div>
               ${campo({ id: "quem", rotulo: "Quem acompanhou (engenheiro, arquiteto)", valor: v.quem, modo: "text" })}
-              ${pz.length ? `<ul class="prazos">${pz.map(([t, d, base]) => `<li><b>${t}</b><span>${d ? `até ${dataTxt(d)} · ${faltam(d) > 0 ? faltam(d) + " dias restantes" : "prazo encerrado"}` : "conta a partir da descoberta"}</span><small>${esc(base)}</small></li>`).join("")}</ul>` : `<p class="nota">Informe a data das chaves para ver os prazos de garantia.</p>`}
+              ${pz.length ? `<ul class="prazos">${pz.map(([t, d, base]) => `<li><b>${t}</b><span>${d ? `até ${dataTxt(d)}, ${faltam(d) > 0 ? faltam(d) + " dias restantes" : "prazo encerrado"}` : "conta a partir da descoberta"}</span><small>${esc(base)}</small></li>`).join("")}</ul>` : `<p class="nota">Informe a data das chaves para ver os prazos de garantia.</p>`}
               <p class="nota">📎 Termo de vistoria, manual do proprietário e laudo:</p><div id="anexosVist"></div>`, { sub: "Salvo automaticamente" })}
               <div class="espaco"></div>
               ${card("📋 Como receber as chaves", D.VISTORIA_REGRAS.map(([t, d]) => `<div class="texto"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("") + `<div class="pad2">${window.UI.fontes("vistoriaRessalva", "vistoriaCreci", "entregaLegitima", "nbr14037")}</div>`, { pad: false })}
               <div class="espaco"></div>
               ${card("🧰 Leve no dia da vistoria", `<ul class="lista">${D.VISTORIA_LEVAR.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p class="nota">Siga os grupos na ordem: energia e documentos primeiro, depois do teto ao piso, e por fim acabamentos e áreas comuns.</p>`)}
-              ${(() => { const rf = window.Paginas.reforma && window.Paginas.reforma.resumo(id); return rf && rf.iniciada ? `<div class="espaco"></div>${card("📝 Suas anotações de reforma", `<p class="nota">Você registrou ${rf.feitas} etapa(s) e ${window.UI.brl(rf.orcado)} orçados na guia Reforma. Elas continuam guardadas.</p><div class="botoes"><a class="btn" href="#reforma">Abrir anotações</a></div>`)}` : ""; })()}
+              ${(() => { const rf = window.Paginas.reforma && window.Paginas.reforma.resumo(id); return rf && rf.iniciada ? `<div class="espaco"></div>${card("📝 Suas anotações de reforma", `<p class="nota">Você registrou ${window.UI.qtd(rf.feitas, "etapa", "etapas")} e ${window.UI.brl(rf.orcado)} orçados em Reforma. Elas continuam guardadas.</p><div class="botoes"><a class="btn" href="#reforma">Abrir anotações</a></div>`)}` : ""; })()}
               <div class="espaco"></div>
-              ${card("🚩 Pendências para a construtora", p.length ? alertas(p.map((x) => ["perigo", `${x.grupo}: ${x.item}`, x.nota || "Sem anotação: descreva o defeito"])) + `<div class="botoes pad2"><button class="btn primario" id="copiarPend">📋 Copiar carta de pendências</button></div>`
+              ${card("🚩 Pendências para a construtora", p.length ? alertas(p.map((x) => ["perigo", `${x.grupo}: ${x.item}`, x.nota || "Sem anotação: descreva o defeito"])) + `<div class="botoes pad2"><button class="btn primario" id="copiarPend">Copiar carta de pendências</button></div>`
                 : `<div class="empty">Nenhum defeito marcado.</div>`, { pad: false, sub: "Envie por escrito e guarde o protocolo" })}
               <div class="espaco"></div>
               ${card("🏗️ Obrigações da construtora", `<ul class="lista">${window.Analise.OBRIGACOES.construtora.map(([t, base]) => `<li>${esc(t)} <span class="dim">(${esc(base)})</span></li>`).join("")}</ul>
                 <p class="nota">Se ela não reparar: registre no Procon e no Consumidor.gov, envie notificação extrajudicial e procure o Juizado Especial (até 40 salários mínimos) ou um advogado. No MCMV, a Caixa pode responder junto.</p>`)}</div>
             <div class="c7"><div class="barra"><div class="abas">${[["todos", "📚 Todos"], ["essenciais", "⭐ Essenciais"], ["pendentes", "⏳ Pendentes"], ["defeitos", "🚩 Defeitos"]].map(([f, t]) => `<button data-filtro="${f}" class="${filtroAtual() === f ? "ativo" : ""}" aria-pressed="${filtroAtual() === f}">${t}</button>`).join("")}</div>
-              <button class="btn" id="imprimir">🖨️ Imprimir</button></div>
+              <button class="btn" id="imprimir">Imprimir</button></div>
               ${grupos || card("Nada neste filtro", `<div class="empty">Escolha outro filtro.</div>`)}</div></div>`;
 
         window.App.ligarSeletor(raiz, desenhar);

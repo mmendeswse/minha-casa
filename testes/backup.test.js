@@ -51,6 +51,14 @@ const M = require("../js/migracao.js");
   assert.deepStrictEqual(m3.estado.vistoria, v3.vistoria); assert.strictEqual(m3.estado.perfil.renda, "8000");
   assert.deepStrictEqual(M.migrar({ versao: 3, imoveis: [], reforma: { i3: { etapas: { art: { s: "feito" } } } } }).estado.reforma, { i3: { etapas: { art: { s: "feito" } } } });
   assert.deepStrictEqual(M.migrar({ versao: 2, imoveis: [], mapa: { lat: 1, raio: 5 } }).estado.mapa, { lat: 1, raio: 5 });
+  // Migração v4 -> v5: cria plano, agenda, simulações e planta; o que já existia fica igual
+  const v4 = { versao: 4, perfil: { renda: "9000", dinheiro: "25.000,00" }, imoveis: [{ id: "i4", nome: "Apto", historico: [{ d: "2026-12-01", t: "Visita" }] }], construtoras: [{ id: "c1", nome: "X" }], calc: { planta: { preco: "300.000,00" } }, checks: { i4: { d1: { s: "ok" } } }, docs: { i4: { a: 1 } } };
+  const m4 = M.migrar(v4);
+  assert.deepStrictEqual([m4.estado.plano, m4.estado.planta, m4.estado.agenda, m4.estado.simulacoes], [{}, {}, [], []]);
+  ["perfil", "imoveis", "construtoras", "calc", "checks", "docs"].forEach((k) => assert.deepStrictEqual(m4.estado[k], v4[k], k + " não muda"));
+  // o que já houver nos blocos novos fica
+  const meio = M.migrar({ versao: 4, imoveis: [], plano: { compra: "2027-09" }, agenda: [{ id: "g1" }], simulacoes: [{ id: "s1" }], planta: { i4: { fluxo: {} } } }).estado;
+  assert.deepStrictEqual([meio.plano, meio.agenda, meio.simulacoes, meio.planta], [{ compra: "2027-09" }, [{ id: "g1" }], [{ id: "s1" }], { i4: { fluxo: {} } }]);
   assert.strictEqual(v1.versao, 1, "o original não é alterado");
   // Sem versão = v1; versão atual não muda; versão futura é recusada
   assert.strictEqual(M.migrar({ imoveis: [] }).de, 1);

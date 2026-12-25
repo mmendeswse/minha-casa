@@ -1,99 +1,82 @@
-# Minha Casa — Primeiro imóvel
+# Minha Casa
 
-Aplicativo web para quem vai comprar a primeira casa ou apartamento, com foco nas regras do Minha Casa, Minha Vida.
+App para comprar o primeiro imóvel, do primeiro cálculo às chaves, com foco no Minha Casa, Minha Vida e na cidade de São Paulo. Instala no celular e no computador pelo navegador, abre sem internet e não tem cadastro.
 
-## Guias
+**Abrir:** https://mmendeswse.github.io/minha-casa/
 
-O app segue a ordem da compra em 5 etapas: **1 💰 Planejar** (perfil, MCMV, simular, calculadoras) → **2 🔎 Pesquisar** (antes de comprar, imóveis, mapa e anúncios, construtoras) → **3 ✅ Conferir** (checklist, documentos) → **4 ✍️ Fechar** (negociação, contrato, golpes e cuidados) → **5 🔑 Receber** (vistoria e garantias, 📋 resumo final). Cada guia termina com o botão do próximo passo.
+## Instalar
 
-| Guia | O que faz |
+- **Android:** abra o endereço no Chrome e toque em *Instalar* no Início do app (ou no menu do Chrome, *Instalar app*).
+- **iPhone:** abra no Safari, toque em *Compartilhar* e em *Adicionar à Tela de Início*.
+- **Computador:** no Chrome ou no Edge, clique no ícone de instalar no fim da barra de endereço.
+
+Instalado no Android, o Minha Casa aparece na lista do **Compartilhar**: no ZAP, no QuintoAndar ou no WhatsApp, compartilhe o anúncio com ele e o cadastro abre preenchido. Segurar o ícone mostra os atalhos: colar anúncio, registrar depósito, marcar visita e preços pagos.
+
+Quando há versão nova, o app avisa e atualiza com um toque. Em Ajustes dá para ligar os avisos de prazos: no Android, o app instalado confere uma ou duas vezes por dia, mesmo fechado; no iPhone e no computador, só ao abrir.
+
+## O que tem em cada área
+
+| Área | O que faz |
 |---|---|
-| 👤 Meu perfil | Renda, idade, entrada e FGTS; parcela máxima, faixa do programa, valor aproximado do imóvel e passo a passo |
-| 🔎 Antes de comprar | 28 pesquisas e regras legais para conferir antes do sinal (crédito, banco, vendedor, imóvel, leis), com progresso e itens essenciais |
-| 📊 Simular | Casa ou apartamento, novo, usado ou na planta; SAC x Price, avisos e saldo devedor |
-| 🏠 Imóveis | Casas e apartamentos com fotos, vídeos, nota, status, pontos positivos e de atenção, histórico automático, comparação lado a lado (🏆 melhor em cada critério) e selo "acima do bolso" |
-| 🗺️ Mapa e anúncios | Busca de endereço ou toque no mapa, raio de 1 a 10 km, seus imóveis no mapa, o preço máximo que cabe no seu perfil e a busca dos portais (QuintoAndar, Lopes, Imovelweb, Nestoria, ZAP, Viva Real, OLX, Imóveis da Caixa) já aberta no bairro ou na cidade e no tipo de imóvel |
-| 🏢 Construtoras | Site e CNPJ, buscas prontas (Receita, Reclame Aqui, Jusbrasil, notícias...), risco calculado pelos 9 problemas que mais geram processos, verificações, fatos ✅/⚠️ classificados automaticamente e pedido de pesquisa para colar no Claude |
-| 🧮 Calculadoras | Método do banco passo a passo (juros nominal e efetivo, TR, MIP, DFI, taxa de administração, cota, 30% da renda, CET), comparar bancos (com os juros de cada banco no Banco Central), FGTS, conversor de taxas, orçamento, planta, custos, entrada, amortização e aluguel |
-| 🏛️ Minha Casa, Minha Vida | Triagem, faixas, tudo que é preciso para usar o programa, passo a passo no banco, FGTS, regras e HIS/HMP |
-| ✅ Checklist do imóvel | Verificação do imóvel ou empreendimento, adaptada ao tipo e à situação |
-| 📂 Documentos | Comprador, vendedor, imóvel, planta e assinatura |
-| 🤝 Negociação | Corretor (CRECI, contato) e linha do tempo datada de visitas, propostas e promessas, com fotos, vídeos e documentos |
-| ✍️ Contrato | Envio do PDF (lido no próprio aparelho); orientação completa (não assine ainda, cláusulas abusivas, de atenção, ambíguas e favoráveis, o que o contrato não define, prazos perigosos, o que negociar, o que levar ao advogado e perguntas); cláusula por cláusula com o que significa e o que diz a lei; pedido de análise para o Claude com dados pessoais escondidos; obrigações, checklist e direitos |
-| 🛡️ Golpes e cuidados | Golpes, erros comuns, perguntas ao corretor e links para conferir |
-| 🔦 Vistoria e garantias | 27 itens com fotos dos defeitos, prazos de garantia a partir das chaves, carta de pendências e obrigações da construtora |
-| 📋 Resumo final | Tudo o que foi preenchido, na ordem da compra, com o painel "Pronto para assinar?", impressão em PDF, cópia em texto e dossiê para advogado ou processo |
-| ⚙️ Ajustes e backup | Sincronização entre aparelhos, taxas automáticas, modo simples ou completo, backup completo em .zip (dados + fotos, vídeos e documentos), backup só de dados em .json, restauração, espaço usado e regras editáveis |
+| 🏠 Início | O prédio do roteiro (cada janela acesa é um passo feito), o próximo passo, a entrada, os melhores imóveis e a agenda |
+| 🏢 Imóveis | **Meus imóveis**, com nota de oportunidade de 0 a 100 e comparação lado a lado. **Colar anúncio**: lê preço, área, quartos, condomínio e endereço do texto. **Preços pagos**: quanto as pessoas pagaram de verdade em São Paulo, na planta (por endereço e bairro) e em prédios prontos (por CEP). **Mapa e anúncios**: metrô, compras pelo programa e a busca dos portais já no bairro. **Construtoras**: investigação e risco |
+| 🎯 Plano | **Meta e entrada**: mês da compra, quanto juntar, FGTS previsto, ITBI e cartório de São Paulo, gráfico até lá e depósitos. **Agenda**: visitas, parcelas e prazos, com envio para o Google Agenda ou arquivo .ics. **Meu perfil**: renda, gastos, FGTS e o preço que você alcança |
+| 🧮 Contas | **Simulador** SAC x Price. **Na planta**: ato, mensais com INCC, intermediárias, chaves e juros de obra, mês a mês, se cabe no bolso, medições da obra e o que já foi pago. **Planta x pronto**: até que preço um pronto compensa a espera. **Simulações do banco**: o que digitar no site da Caixa e a conferência com o app. **Minha Casa, Minha Vida**: triagem e faixas de 2027. **Calculadoras** avulsas |
+| 🪜 Roteiro | **O prédio**: 5 andares (planejar, pesquisar, conferir, fechar, receber) com 6 passos cada; muitos acendem sozinhos com o que você preencheu. Antes do sinal, checklist, documentos, negociação, contrato (lê o PDF no aparelho), golpes, vistoria, reforma, resumo final e **glossário** |
+| ⚙️ Ajustes | Sincronização, backup, instalação e avisos, tema, modo simples ou completo, pesos da nota e taxas usadas nas contas |
 
-## Visual
+A busca (lupa no topo ou Ctrl K) acha telas, imóveis, itens e palavras do glossário. O "?" ao lado de um termo explica o que ele quer dizer.
 
-Tema "papel e planta": fundo cor de papel, azul de planta baixa e amarelo de janela acesa, títulos em serifa (Fraunces, servida pelo próprio app). O tema escuro vira uma planta azul com destaques amarelos; ele segue o aparelho e o botão 🌙 no topo alterna e guarda a escolha.
+## Como as contas funcionam
 
-No topo ficam a trilha das 5 etapas e, logo abaixo, as seções da etapa em abas. No celular, uma doca embaixo leva para a seção anterior, para a próxima ou abre o roteiro inteiro. Cards de consulta (regras, fontes, obrigações) começam recolhidos.
+- **Quanto você alcança:** o menor entre o que a parcela de 30% da renda financia, a entrada possível (dinheiro, FGTS e, na planta, o que dá para pagar durante a obra) e o teto da faixa. Tenta SAC primeiro; se só couber na Price, diz isso.
+- **Nota de oportunidade:** preço contra a região, peso no bolso, metrô, condomínio, distância do trabalho, checklist e quanto você gostou. Você muda os pesos em Ajustes. Com poucos dados, a nota não sai ou aparece como "Promissor".
+- **Regras de 2027:** Resolução CCFGTS 1.171 (vale a partir de 4 de janeiro de 2027), ITBI da cidade de São Paulo e desconto de cartório do primeiro imóvel. Tudo em `js/dados.js`, com a fonte de cada número.
 
-## Modo simples e modo completo
+São estimativas: não substituem a simulação do banco, a proposta da construtora nem um advogado.
 
-O botão **Simples / Completo** no topo escolhe quanto o app mostra. O modo simples deixa só o essencial de cada etapa: esconde calculadoras, construtoras e negociação, abre as listas nos itens essenciais e tira os cards de detalhe (saldo devedor ano a ano, todas as fontes, históricos). Quem ainda não preencheu nada começa no simples; quem já usa começa no completo. A escolha vale só para aquele aparelho e não apaga nada.
+## Dados de São Paulo
 
-## Sincronização entre aparelhos
+`dados/sp` guarda só números já somados por endereço, prédio ou CEP, sempre com 3 compras ou mais, sem nome de ninguém:
 
-Opcional, em ⚙️ Ajustes. Os dados vão para um **repositório privado do seu GitHub**, criptografados (AES-GCM 256) com uma chave que só os seus aparelhos têm; quem abrir o repositório vê só arquivos embaralhados. Fotos e documentos de até 20 MB também sincronizam.
+- guias de ITBI pagas e GeoSampa, da Prefeitura de São Paulo;
+- índice FipeZap, da Fipe;
+- estações de metrô e trem do OpenStreetMap (© colaboradores do OpenStreetMap, licença ODbL).
 
-1. Crie um repositório **privado** (sugestão: `minha-casa-dados`). Quem já usa a sincronização do Meu Controle pode usar o mesmo repositório: o Minha Casa grava na pasta `minha-casa/`.
-2. Crie uma chave de acesso *fine-grained* em GitHub → Settings → Developer settings → Personal access tokens, só para esse repositório, com a permissão **Contents: Read and write**.
-3. No app, em ⚙️ Ajustes → 🔄 Sincronização, toque em **Criar conta de sincronização** e cole a chave.
-4. No outro aparelho, toque em **Entrar com código** e leia o QR code (ou cole o código, ou abra o link). O código da conta funciona como uma senha: guarde só para você.
-
-O app junta as mudanças dos aparelhos campo a campo e sincroniza ao abrir, alguns segundos depois de cada mudança e a cada minuto e meio com a tela aberta. Ele também avisa quando a chave do GitHub está para vencer.
+O workflow `.github/workflows/dados-sp.yml` procura guias novas toda segunda-feira. Se a Prefeitura recusar o acesso ou os números não passarem no teste, o app segue com os dados que já tem.
 
 ## Taxas automáticas
 
-O workflow `.github/workflows/indicadores.yml` roda todo dia, busca no Banco Central (séries SGS e juros por banco) a Selic, a TR, o IPCA, o INCC-M e as taxas de financiamento imobiliário de cada banco, e grava `dados/indicadores.json` quando algo muda. O app lê esse arquivo e, se ele faltar, consulta o Banco Central direto do navegador. Sem internet, usa os valores conferidos em `js/dados.js`.
+`.github/workflows/indicadores.yml` busca todo dia no Banco Central a Selic, a TR, o IPCA, o INCC-M e os juros imobiliários de cada banco e grava `dados/indicadores.json` quando algo muda. Se o arquivo faltar, o app consulta o Banco Central direto; sem internet, usa os valores de `js/dados.js`. Entram nas contas a TR e o INCC-M; o resto aparece para comparar. O que você ajustar à mão continua valendo.
 
-Entram nas contas a TR e o INCC-M. A Selic, o IPCA e os juros médios de cada banco aparecem para comparar: nas linhas do SFH o Banco Central soma contratos com FGTS (Minha Casa, Minha Vida e Pró-Cotista), então a média fica abaixo da taxa de balcão, e os juros fora do programa continuam vindo de `js/dados.js`. Em ⚙️ Ajustes → 📈 Taxas automáticas dá para ver a data de cada taxa e atualizar na hora. O que você ajustar à mão (nas regras ou nas calculadoras) continua valendo.
+## Sincronização entre aparelhos
 
-## Mapa e anúncios
+Opcional, em Ajustes. Os dados vão para um **repositório privado do seu GitHub**, criptografados (AES-GCM 256) com uma chave que só os seus aparelhos têm. Fotos e documentos de até 20 MB também sincronizam.
 
-O mapa usa [Leaflet](https://leafletjs.com) com o mapa e a busca de endereços do [OpenStreetMap](https://www.openstreetmap.org) (Nominatim). Os portais de imóveis não liberam os anúncios para outros apps (e a lista de imóveis da Caixa fica atrás de verificação contra robôs), então o app abre a busca de cada portal já no bairro (ZAP e Viva Real, na cidade) e no tipo de imóvel, e mostra o preço máximo para usar no filtro do portal. Achou um bom anúncio, é só guardar em 🏠 Imóveis.
+1. Crie um repositório **privado** (sugestão: `minha-casa-dados`). Quem já usa a sincronização do Meu Controle pode usar o mesmo: o Minha Casa grava na pasta `minha-casa/`.
+2. Crie uma chave *fine-grained* em GitHub, Settings, Developer settings, Personal access tokens, só para esse repositório, com a permissão **Contents: Read and write**.
+3. No app, em Ajustes, toque em **Criar conta de sincronização** e cole a chave.
+4. No outro aparelho, toque em **Entrar com código** e leia o QR code (ou cole o código). O código funciona como uma senha: guarde só para você.
+
+O app junta as mudanças campo a campo, ao abrir, segundos depois de cada mudança e a cada minuto e meio com a tela aberta. Ele avisa quando a chave está para vencer.
 
 ## Privacidade
 
-Não há servidor nem cadastro. Os dados ficam no navegador (`localStorage`); fotos, vídeos e documentos ficam no IndexedDB do aparelho e entram no backup completo (.zip), que abre em qualquer computador. Com a sincronização ligada, uma cópia criptografada vai para o seu repositório privado no GitHub. No mapa, só o endereço ou a região que você procura vai para o OpenStreetMap; nas taxas, o app só baixa números públicos do Banco Central. **Não envie arquivos de backup, holerites ou documentos para este repositório.**
+Não há servidor nem cadastro. Os dados ficam no navegador (`localStorage`); fotos, vídeos e documentos ficam no IndexedDB do aparelho e entram no backup completo (.zip). Com a sincronização ligada, uma cópia criptografada vai para o seu repositório privado. No mapa e no botão Localizar, só o endereço procurado vai para o OpenStreetMap. O texto do anúncio e o contrato são lidos no próprio aparelho. **Não envie arquivos de backup, holerites ou documentos para este repositório.**
 
-## Como usar
-
-Abra o endereço publicado pelo GitHub Pages, ou rode localmente:
+## Rodar e testar
 
 ```
 python3 -m http.server 8000
+for t in testes/*.test.js; do node "$t"; done
 ```
 
-No celular, use "Adicionar à tela de início" para abrir como aplicativo. Depois do primeiro acesso funciona sem internet (o mapa e a sincronização precisam de conexão).
-
-## Publicar no GitHub Pages
-
-Settings → Pages → Source: *Deploy from a branch* → branch `main`, pasta `/ (root)` → Save.
-
-## Testes
-
-```
-node testes/calculos.test.js
-node testes/analise.test.js
-node testes/backup.test.js
-node testes/sync.test.js
-node testes/indicadores.test.js
-```
-
-O workflow `.github/workflows/testes.yml` roda todos a cada envio para a `main`.
-
-## Aviso
-
-Os valores são estimativas educativas. As regras do programa foram conferidas em 30/11/2026 (MCMV de abril/2026, teto do SFH de R$ 2,25 milhões); TR e INCC-M vêm do Banco Central quando há internet; os juros de balcão fora do programa foram conferidos na mesma data. As taxas mudam com frequência, parte das regras veio de fontes não oficiais e os seguros MIP e DFI são estimativas. Confirme no banco e, antes de assinar, consulte um profissional de sua confiança.
+O workflow `.github/workflows/testes.yml` roda os testes a cada envio para a `main`. Para publicar: Settings, Pages, *Deploy from a branch*, `main`, `/ (root)`.
 
 ## Bibliotecas
 
-- `vendor/pdfjs` — [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 (Apache-2.0), lê o texto do contrato no próprio aparelho.
-- `vendor/leaflet` — [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2-Clause), o mapa.
-- `vendor/fontes` — [Fraunces](https://github.com/undercasetype/Fraunces) (SIL Open Font License 1.1), a fonte dos títulos.
-- `vendor/qrcode` — [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT), o QR code da sincronização.
-- `vendor/jsqr` — [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0), lê o QR code onde o navegador não tem leitor próprio.
+- `vendor/pdfjs`: [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 (Apache-2.0), lê o texto do contrato.
+- `vendor/leaflet`: [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2-Clause), o mapa.
+- `vendor/fontes`: [Archivo](https://github.com/Omnibus-Type/Archivo) (SIL Open Font License 1.1), a letra do app.
+- `vendor/qrcode`: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT), o QR code da sincronização.
+- `vendor/jsqr`: [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0), lê o QR code onde o navegador não tem leitor próprio.

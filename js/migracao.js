@@ -3,7 +3,7 @@
    Antes de migrar, base.js guarda uma cópia dos dados antigos no próprio navegador. */
 (function (raiz) {
   "use strict";
-  const VERSAO = 4;
+  const VERSAO = 5;
 
   // MIGRACOES[n] leva os dados da versão n para a n + 1.
   const MIGRACOES = {
@@ -26,6 +26,17 @@
       e.reforma = e.reforma && typeof e.reforma === "object" && !Array.isArray(e.reforma) ? e.reforma : {};
       e.meta = { ...(e.meta && typeof e.meta === "object" ? e.meta : {}) };
       e.meta.migracoes = [...(Array.isArray(e.meta.migracoes) ? e.meta.migracoes : []), { de: 3, para: 4, em: new Date().toISOString() }];
+      return e;
+    },
+    // v4 → v5: cria o plano de compra (meta, depósitos, passos), a agenda, as simulações do banco e o acompanhamento da
+    // compra na planta por imóvel. Os imóveis podem ganhar cep, areaIptu, trabalho e entrega. Nada do que existia muda.
+    4(e) {
+      const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+      e.plano = obj(e.plano); e.planta = obj(e.planta);
+      e.agenda = Array.isArray(e.agenda) ? e.agenda : [];
+      e.simulacoes = Array.isArray(e.simulacoes) ? e.simulacoes : [];
+      e.meta = { ...obj(e.meta) };
+      e.meta.migracoes = [...(Array.isArray(e.meta.migracoes) ? e.meta.migracoes : []), { de: 4, para: 5, em: new Date().toISOString() }];
       return e;
     }
   };

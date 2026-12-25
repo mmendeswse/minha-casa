@@ -69,7 +69,7 @@
           ${campo({ id: "preco", rotulo: "Preço do imóvel (R$)", valor: s.preco, dica: "ex.: 250.000" })}
           <div class="par">${campo({ id: "entrada", rotulo: "Entrada em dinheiro (R$)", valor: s.entrada })}${campo({ id: "fgts", rotulo: "FGTS usado (R$)", valor: s.fgts })}</div>
           ${campo({ id: "subsidio", rotulo: "Subsídio confirmado (R$)", valor: s.subsidio, ajuda: "Só Faixas 1 e 2. Use o valor da simulação do banco." })}
-          <h4>Financiamento</h4>
+          <h3 class="h4">Financiamento</h3>
           <div class="par">${campo({ id: "taxa", rotulo: "Juros ao ano (%)", valor: s.taxa, dica: "automático" })}${campo({ id: "prazo", rotulo: "Prazo (meses)", valor: s.prazo, dica: "máximo", modo: "numeric" })}</div>
           <div class="par">${campo({ id: "seguro", rotulo: "Seguros e taxas/mês (R$)", valor: s.seguro, dica: "estimado pela idade" })}${campo({ id: "extra", rotulo: "Amortização extra/mês (R$)", valor: s.extra })}</div>
           ${selecao({ id: "sistema", rotulo: "Detalhar o sistema", valor: s.sistema, opcoes: [["SAC", "SAC (parcela cai)"], ["PRICE", "Price (parcela fixa)"]] })}`, { sub: "Preencha com a proposta que recebeu" })}
@@ -81,7 +81,14 @@
         const x = calcular(), alvo = raiz.querySelector("#res");
         const esc1 = x[x.s.sistema] || x.SAC;
         if (!x.preco) {
-          alvo.innerHTML = card("Resultado", `<div class="empty">Digite o preço do imóvel para simular.${x.renda ? `<br><br>Com os dados atuais, o imóvel pode custar até aproximadamente<br><b>${x.SAC.imovelMax ? brl0(x.SAC.imovelMax) + " no SAC e " + brl0(x.PRICE.imovelMax) + " na Price" : "— informe a entrada"}</b>.` : ""}</div>`);
+          alvo.innerHTML = card("Resultado", `<div class="empty">Digite o preço do imóvel para simular.${x.renda && x.SAC.imovelMax ? `<br><br>Com a entrada informada, ele pode custar até cerca de<br><b>${brl0(x.SAC.imovelMax)} no SAC e ${brl0(x.PRICE.imovelMax)} na Price</b>.` : x.renda ? "<br><br>Com a entrada também, o app mostra até que preço você alcança." : ""}${num(p.dinheiro) + num(p.fgts) > 0 && window.Paginas.plano.contas().preco ? `<div class="botoes" style="justify-content:center;margin-top:16px"><button type="button" class="btn" id="doPlano">Usar os números do meu plano</button></div>` : ""}</div>`);
+          const b = alvo.querySelector("#doPlano");
+          if (b) b.onclick = () => {
+            const pl = window.Paginas.plano.contas(), m = (v) => window.Calc.moedaExibir(v || 0, num);
+            const fg = Math.min(Math.round(pl.noDia.fgts), pl.entrada); // o mesmo financiamento do plano, com o FGTS previsto para o dia
+            Object.assign(s, { preco: m(pl.preco), entrada: m(Math.round(pl.entrada - fg)), fgts: m(fg), subsidio: pl.cap.subsidio ? m(pl.cap.subsidio) : "", sistema: pl.price ? "PRICE" : "SAC", situacao: pl.caminho === "planta" ? "planta" : s.situacao });
+            Loja.salvar(); window.App.desenhar();
+          };
           return;
         }
         const av = [];
@@ -94,7 +101,7 @@
         if (x.renda && comp > x.R.limiteRenda + 0.0001) av.push(["perigo", "Parcela acima do limite", `A 1ª parcela usa ${pct(comp)} da renda. Para caber, a entrada total (dinheiro + FGTS) precisa ser de cerca de ${brl0(esc1.entradaNecessaria)}.`]);
         if (x.prazo <= 0) av.push(["perigo", "Sem prazo disponível", "Pela idade informada não há prazo de financiamento."]);
         else if (num(x.s.prazo) > x.prazoIdade) av.push(["aviso", "Prazo reduzido", `O máximo para os dados informados é ${x.prazoIdade} meses.`]);
-        if (x.s.situacao === "usado") av.push(["aviso", "Imóvel usado", "A cota financiada pode ser menor, principalmente no Sul e Sudeste, e as fontes divergem sobre a regra de 2026. Confirme no banco e ajuste em Ajustes."]);
+        if (x.s.situacao === "usado") av.push(["aviso", "Imóvel usado", "Nas Faixas 1 a 3 vale a cota comum do programa, segundo a norma de 2026; na Faixa 4, até 60% no Sul e Sudeste. Confirme na simulação do banco e, se for diferente, troque a cota em Ajustes."]);
         if (x.s.situacao === "planta") av.push(["aviso", "Compra na planta", "O saldo é corrigido pelo INCC durante a obra. Use a calculadora Na planta."]);
         if (!x.seguro) av.push(["info", "Seguros estimados", `Sem valor informado, usei MIP de ${pct(x.E.mip, 4)} do saldo (pela idade) e DFI de ${pct(x.E.dfi, 4)} do imóvel ao mês, mais TR de ${pct(x.E.tr, 2)} ao ano. Troque pelos valores da simulação do banco.`]);
         if (x.PRICE.t.linhas.some((l) => l.saldo > x.precisa + 1)) av.push(["aviso", "Price com TR: saldo sobe no começo", "No início a correção pela TR é maior que a amortização da Price, e a dívida cresce por alguns anos antes de cair. No SAC isso não acontece."]);
@@ -110,7 +117,7 @@
         alvo.innerHTML = `<div class="kpi-row">
           ${kpi({ rotulo: "Valor a financiar", valor: brl0(x.precisa), sub: pct(x.precisa / x.preco, 0) + " do preço", fracao: x.precisa / x.preco, cor: x.precisa > x.preco * x.R.cotaPadrao + .5 ? "var(--down)" : "var(--cy)" })}
           ${kpi({ rotulo: "1ª parcela " + (x.s.sistema === "PRICE" ? "Price" : "SAC"), valor: brl(esc1.primeira), sub: x.renda ? pct(comp) + " da renda" : "informe a renda", fracao: x.renda ? comp : 0, cor: comp > x.R.limiteRenda + .0001 ? "var(--down)" : "var(--up)" })}
-          ${kpi({ rotulo: "Faixa", valor: x.faixa ? x.faixa.nome : "—", sub: `${pct(x.taxa, 2)} ao ano · ${x.prazo} meses` })}
+          ${kpi({ rotulo: "Faixa", valor: x.faixa ? x.faixa.nome : "—", sub: `${pct(x.taxa, 2)} ao ano, ${x.prazo} meses` })}
         </div>
         ${card("🚨 Atenção", alertas(av), { pad: false })}<div class="espaco"></div>
         ${card("⚖️ SAC x Price", tabela(["Item", "SAC", "Price"], rot.map((r, i) => [r, a[i], b[i]])), { sub: `Com TR de ${pct(x.E.tr, 2)} ao ano e seguros ${x.E.manual ? "informados" : "estimados"}`, pad: false })}<div class="espaco"></div>

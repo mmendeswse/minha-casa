@@ -7,7 +7,7 @@
   const padrao = () => ({
     versao: M.VERSAO,
     meta: {},
-    perfil: { renda: "", liquida: "", despesas: "", idade: "", dinheiro: "", fgts: "", guarda: "", cotista: false, norte: false },
+    perfil: { renda: "", liquida: "", despesas: "", idade: "", dinheiro: "", fgts: "", guarda: "", cotista: false, norte: false, salario: "", aluguel: "", primeiro: true },
     sim: { tipo: "apto", situacao: "novo", preco: "", entrada: "", fgts: "", subsidio: "", taxa: "", prazo: "", seguro: "", extra: "", sistema: "SAC" },
     imoveis: [],
     construtoras: [],
@@ -22,8 +22,13 @@
     calc: {},
     regras: {},
     mapa: {},
-    reforma: {}
+    reforma: {},
+    plano: { compra: "", caminho: "planta", preco: "", reserva: "", rend: "", mudanca: "", aportes: [], passos: {}, pesos: {} },
+    agenda: [],
+    simulacoes: [],
+    planta: {}
   });
+  const LISTAS = ["imoveis", "construtoras", "agenda", "simulacoes"]; // listas de registros com id
 
   const objeto = (v) => v && typeof v === "object" && !Array.isArray(v);
 
@@ -33,7 +38,7 @@
     if (!objeto(bruto)) return base;
     for (const k of Object.keys(base)) {
       if (k === "versao") continue;
-      if (k === "imoveis" || k === "construtoras") {
+      if (LISTAS.includes(k)) {
         if (Array.isArray(bruto[k])) base[k] = bruto[k].filter(objeto)
           .map((i) => ({ ...i, id: /^[\w-]{1,40}$/.test(i.id) ? i.id : novoId() }));
       } else if (objeto(bruto[k])) base[k] = { ...base[k], ...bruto[k] };
@@ -123,12 +128,17 @@
   /* ---------- HTML ---------- */
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Rótulo com um "?" quando há explicação do termo no glossário (js/glossario.js).
+  function comAjuda(texto, esconder = false) {
+    const t = window.Glossario && !esconder ? window.Glossario.achar(texto) : null;
+    return esc(texto) + (t ? `<button type="button" class="ajuda-termo" data-termo="${t.id}" aria-label="O que é ${esc(t.nome)}?" title="O que é ${esc(t.nome)}?">?</button>` : "");
+  }
   // Campo de texto. Rótulo com "(R$)" (ou moeda: true) vira campo de moeda: R$ à esquerda e pontos de milhar ao digitar.
   function campo({ id, rotulo, valor, ajuda, dica, modo = "decimal", tipo = "text", moeda }) {
     const ehMoeda = moeda !== undefined ? moeda : /\(R\$[^)]*\)/.test(rotulo || "");
     const v = ehMoeda ? window.Calc.moedaExibir(valor, num) : valor;
     const input = `<input id="${id}" data-k="${id}" type="${tipo}" inputmode="${modo}" autocomplete="off" value="${esc(v)}" placeholder="${esc(dica || (ehMoeda ? "0,00" : ""))}"${ehMoeda ? ' class="moeda"' : ""}>`;
-    return `<div class="campo"><label for="${id}">${esc(rotulo)}</label>
+    return `<div class="campo"><label for="${id}">${comAjuda(rotulo)}</label>
       ${ehMoeda ? `<div class="moeda-caixa"><span aria-hidden="true">R$</span>${input}</div>` : input}
       ${ajuda ? `<div class="ajuda">${esc(ajuda)}</div>` : ""}</div>`;
   }
@@ -205,52 +215,86 @@
   }
   const alerta = (tipo, titulo, texto) => `<div class="alerta-card ${tipo}"><div class="ic">${{ perigo: "🚨", aviso: "⚠️", sucesso: "✅", info: "💡" }[tipo]}</div><div><b>${esc(titulo)}</b><p>${esc(texto)}</p></div></div>`;
   const alertas = (lista) => (lista.length ? `<div class="alertas-lista">${lista.map((a) => alerta(...a)).join("")}</div>` : "");
-  const kv = (linhas) => linhas.map(([a, b, c]) => `<div class="kv"><span>${esc(a)}</span><b class="${c || ""}">${esc(b)}</b></div>`).join("");
+  const kv = (linhas) => linhas.map(([a, b, c]) => `<div class="kv"><span>${comAjuda(a)}</span><b class="${c || ""}">${esc(b)}</b></div>`).join("");
   // compacta: tabela curta (poucas colunas) que continua tabela no celular, sem virar cartões.
   function tabela(cabecalho, linhas, { compacta = false } = {}) {
-    return `<div class="tabela-scroll"><table class="t${compacta ? " compacta" : ""}"><thead><tr>${cabecalho.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
-      ${linhas.map((l) => `<tr>${l.map((c, i) => `<td data-th="${esc(cabecalho[i])}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="tabela-scroll"><table class="t${compacta ? " compacta" : ""}"><thead><tr>${cabecalho.map((h) => `<th scope="col">${esc(h) || '<span class="so-leitor">Item</span>'}</th>`).join("")}</tr></thead><tbody>
+      ${linhas.map((l) => `<tr>${l.map((c, i) => `<td data-th="${esc(cabecalho[i])}">${i ? esc(c) : comAjuda(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
-  const fontes = (...chaves) => `<p class="fontes">Fontes: ${chaves.map((k) => `<a href="${D.F[k][1]}" target="_blank" rel="noopener noreferrer">${esc(D.F[k][0])}</a>`).join(" · ")}</p>`;
+  const fontes = (...chaves) => `<p class="fontes">Fontes: ${chaves.map((k) => `<a href="${D.F[k][1]}" target="_blank" rel="noopener noreferrer">${esc(D.F[k][0])}</a>`).join("; ")}</p>`;
 
   /* ---------- janela e avisos ---------- */
-  let focoAnterior = null;
+  let focoAnterior = null, vigia = null;
+  // No Android, o botão voltar fecha a janela aberta (CloseWatcher) em vez de sair da tela.
+  function vigiar(fn) {
+    soltar();
+    if (!("CloseWatcher" in window)) return;
+    try { vigia = new window.CloseWatcher(); vigia.onclose = () => { vigia = null; fn(); }; } catch (e) { vigia = null; }
+  }
+  function soltar() { if (vigia) { const v = vigia; vigia = null; v.onclose = null; v.destroy(); } }
   function modal(titulo, corpo, { ok = "Salvar", aoSalvar, perigo = false, soFechar = false } = {}) {
     const m = document.getElementById("modal"), s = document.getElementById("scrim");
-    focoAnterior = document.activeElement;
+    focoAnterior = document.activeElement; calar();
     m.innerHTML = `<h3 id="modalTitulo">${esc(titulo)}</h3><div>${corpo}</div><div class="modal-acoes">
       <button type="button" class="btn" data-fechar${soFechar ? " hidden" : ""}>Cancelar</button>
       <button type="button" class="btn ${perigo ? "perigo" : "primario"} salvar" data-ok>${esc(ok)}</button></div>`;
-    m.classList.add("on"); s.classList.add("on");
+    m.className = "modal on"; s.classList.add("on"); m.scrollTop = 0;
+    document.body.classList.add("com-janela");
+    vigiar(fechar);
     m.querySelector("[data-fechar]").onclick = fechar;
     s.onclick = fechar;
     m.querySelector("[data-ok]").onclick = () => { if (!aoSalvar || aoSalvar(m) !== false) fechar(); };
-    const primeiro = m.querySelector("input,select,textarea,[data-fechar]:not([hidden]),[data-ok]");
-    if (primeiro) primeiro.focus();
+    // No celular, abrir a janela não deve abrir o teclado sozinho.
+    const toque = window.matchMedia && window.matchMedia("(hover: none)").matches;
+    const primeiro = m.querySelector(toque ? "[data-ok]" : "input,select,textarea,[data-fechar]:not([hidden]),[data-ok]");
+    if (primeiro) primeiro.focus({ preventScroll: true });
     return m;
   }
   function fechar() {
     const m = document.getElementById("modal"), aberta = m.classList.contains("on");
     m.classList.remove("on");
     document.getElementById("scrim").classList.remove("on");
+    document.body.classList.remove("com-janela");
+    if (aberta) soltar();
     if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus();
     if (aberta) document.dispatchEvent(new Event("modal-fechado"));
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
 
   let relogio;
-  function aviso(texto) {
+  // acao: [rótulo, função] mostra um botão no aviso (desfazer, atualizar...).
+  function aviso(texto, acao, tempo) {
     const t = document.getElementById("toast");
-    t.textContent = texto; t.classList.add("on");
-    clearTimeout(relogio); relogio = setTimeout(() => t.classList.remove("on"), 3200);
+    t.textContent = texto;
+    if (acao) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = acao[0];
+      b.onclick = () => { t.classList.remove("on"); acao[1](); };
+      t.appendChild(b);
+    }
+    t.classList.toggle("com-acao", !!acao);
+    t.classList.add("on");
+    clearTimeout(relogio); relogio = setTimeout(() => t.classList.remove("on"), tempo || (acao ? 8000 : 3200));
   }
+  // Uma janela que abre cobre o aviso anterior.
+  const calar = () => document.getElementById("toast").classList.remove("on");
+  // Toque curto ao concluir algo (celulares que vibram).
+  const vibrar = (ms = 12) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração */ } };
   function copiar(texto) {
     const falhou = () => modal("Copie o texto", `<div class="campo"><textarea rows="10" readonly>${esc(texto)}</textarea></div>`, { ok: "Pronto" });
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(() => aviso("Texto copiado"), falhou);
     else falhou();
   }
 
+  // Valores grandes sem centavos, para textos e gráficos: "R$ 290.000" e "R$ 290 mil".
+  const inteiro = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const reais = (v) => inteiro.format(Number.isFinite(v) ? Math.round(v) : 0).replace("-R$", "−R$");
+  const curto = (v) => { const a = Math.abs(v), s = v < 0 ? "−" : ""; return a >= 1e6 ? `${s}R$ ${(a / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} mi` : a >= 10000 ? `${s}R$ ${Math.round(a / 1000)} mil` : a >= 1000 ? `${s}R$ ${(a / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : reais(v); };
+  const qtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`; // "1 anexo", "3 anexos"
+  const hojeISO = () => new Date().toLocaleDateString("sv");
+  const dataBR = (iso, op) => { const d = new Date(String(iso).length === 10 ? iso + "T12:00:00" : iso); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", op || { day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, ""); };
+  const diasAte = (iso) => Math.round((new Date(iso + "T12:00:00") - new Date(hojeISO() + "T12:00:00")) / 864e5);
+
   window.Loja = Loja;
-  window.UI = { regras, encargos, num, brl, brl0, pct, prazoTxt, esc, campo, selecao, marca, ligar, card, kpi, alerta, alertas, kv, tabela, fontes, modal, fechar, aviso, copiar };
+  window.UI = { regras, encargos, num, brl, brl0, reais, curto, qtd, pct, prazoTxt, esc, comAjuda, campo, selecao, marca, ligar, card, kpi, alerta, alertas, kv, tabela, fontes, modal, fechar, vigiar, soltar, aviso, calar, vibrar, copiar, hojeISO, dataBR, diasAte };
   window.Paginas = {};
 })();

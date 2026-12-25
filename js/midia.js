@@ -102,7 +102,7 @@
         const m = l.find((x) => x.id === b.dataset.ver), u = URL.createObjectURL(m.blob); urls.add(u);
         if (m.tipo === "doc") { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; if (!/pdf|text/.test(m.blob.type)) a.download = m.nome || "documento"; document.body.appendChild(a); a.click(); a.remove(); return; }
         const md = window.UI.modal(m.tipo === "video" ? "🎬 Vídeo" : "📷 Foto", (m.tipo === "video" ? `<video class="midia-grande" src="${u}" controls playsinline autoplay></video>` : `<img class="midia-grande" src="${u}" alt="">`)
-          + `<p class="nota">${esc(m.nome)} · ${new Date(m.data).toLocaleString("pt-BR")}</p>`, { ok: "Fechar", soFechar: true });
+          + `<p class="nota">${esc(m.nome)}, ${new Date(m.data).toLocaleString("pt-BR")}</p>`, { ok: "Fechar", soFechar: true });
         md.classList.add("largo");
       }));
       el.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => window.UI.modal("Apagar anexo", "<p>Apagar este arquivo do aparelho? Não dá para desfazer.</p>", {
