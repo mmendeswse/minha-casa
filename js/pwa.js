@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const { esc, aviso, card } = window.UI;
-  const VERSAO_APP = "24"; // a mesma do CACHE no sw.js
+  const VERSAO_APP = "25"; // a mesma do CACHE no sw.js
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const instalado = () => (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) || navigator.standalone === true;
   let pedido = null, registro = null;
@@ -78,11 +78,11 @@
   let pediuTroca = false;
   function oferecer(w) { setTimeout(() => { if (w.state === "installed") aviso("Há uma versão nova do app", ["Atualizar", () => { pediuTroca = true; w.postMessage({ tipo: "ativar" }); }], 60000); }, 800); }
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    const tinha = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (pediuTroca) { pediuTroca = false; location.reload(); } });
     navigator.serviceWorker.register("sw.js").then((r) => {
       registro = r;
-      const ver = (w) => { if (w && tinha) { if (w.state === "installed") oferecer(w); else w.addEventListener("statechange", () => { if (w.state === "installed") oferecer(w); }); } };
+      // sem controlador, é a primeira instalação: não há versão velha para trocar
+      const ver = (w) => { if (w && navigator.serviceWorker.controller) { if (w.state === "installed") oferecer(w); else w.addEventListener("statechange", () => { if (w.state === "installed") oferecer(w); }); } };
       ver(r.waiting || r.installing); r.addEventListener("updatefound", () => ver(r.installing));
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") r.update().catch(() => {}); });
       guardarLembretes().then(() => { if (avisos.quer() && avisos.pode() && r.active) r.active.postMessage({ tipo: "lembrar" }); });
@@ -104,7 +104,7 @@
         try { if (avisos.quer()) { await desligarAvisos(); aviso("Avisos desligados"); } else { const f = await ligarAvisos(); aviso(f ? "Avisos ligados, mesmo com o app fechado" : "Avisos ligados: aparecem quando você abrir o app", null, 5000); } } catch (e) { aviso(e.message, null, 6000); }
         depois();
       }
-      if (b.dataset.pwa === "atualizar") { if (!registro) { aviso("Este navegador não guarda o app"); return; } b.disabled = true; registro.update().then(() => setTimeout(() => { b.disabled = false; if (!registro.waiting && !registro.installing) aviso("Você já está na versão mais nova"); }, 1200), () => { b.disabled = false; aviso("Sem internet para conferir"); }); }
+      if (b.dataset.pwa === "atualizar") { if (!registro) { aviso("Este navegador não guarda o app"); return; } b.disabled = true; registro.update().then(() => setTimeout(() => { b.disabled = false; if (registro.waiting) oferecer(registro.waiting); else aviso(registro.installing ? "Baixando a versão nova…" : "Você já está na versão mais nova"); }, 1200), () => { b.disabled = false; aviso("Sem internet para conferir"); }); }
     }));
   }
 

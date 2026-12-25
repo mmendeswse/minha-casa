@@ -1,7 +1,7 @@
 /* sw.js — service worker: abre o app na hora e sem internet, recebe o "Compartilhar" de outros apps e avisa dos prazos.
    O app vem do que está guardado no aparelho; a versão nova é baixada por trás e só entra quando a pessoa aceita (ou na próxima abertura).
    Mudou qualquer arquivo do app? Aumente o número aqui e em VERSAO_APP (js/pwa.js). */
-const CACHE = "minha-casa-v24";
+const CACHE = "minha-casa-v25";
 const DADOS = "mc-dados-v1"; // preços e estações de São Paulo: continuam guardados de uma versão para outra
 const ARQUIVOS = [
   "./", "./index.html", "./css/style.css", "./manifest.json", "./favicon.svg", "./vendor/fontes/archivo.woff2",
